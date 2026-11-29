@@ -12,3 +12,10 @@ Site lancé le 22.11 : peu de données, les décisions portent sur la découvert
 | 36 pages vues en `noindex` par Google le 22.11 : aucun changement. | — | Vues avant le lancement ; toutes en `index, follow` aujourd'hui, sitemap resoumis. |
 
 Mesure : aucune page du sitemap en noindex périmé, indexation des pages à données, pages d'entrée et canaux dans PostHog.
+# 29 novembre 2026 — Données structurées des jeux de données
+
+Search Console confirme sur les comparateurs FR et EN une description absente dans le `Dataset` source OFSP, un auteur non résolu pour notre jeu et des champs auteur/éditeur incomplets dans la source. L’inspection du 29 novembre porte sur les explorations Google du 28 novembre ; ce sont des défauts vérifiés, pas une hypothèse de classement.
+
+Correction : description et auteur explicites de la source, type `Organization` reconnu pour l’OFSP, et définition des organisations dans chaque graphe de page qui les référence. Même défaut corrigé dans la source des primes UE/AELE. Aucun chiffre, offre ou contenu éditorial modifié. Les droits des sources restent ceux déjà documentés ; aucune licence inventée pour supprimer un avertissement facultatif.
+
+Un contrôle du HTML généré examine tous les `Dataset`, y compris ceux imbriqués : nom, description de 50 à 5 000 caractères, auteur nommé et résolu dans la page, et éditeur valide s’il existe. Il reproduit 68 défauts sur le HTML antérieur, puis les deux sources incomplètes des pages UE/AELE au premier rebuild. La disparition des alertes Google reste à confirmer après une exploration postérieure à la mise en ligne.

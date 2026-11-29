@@ -151,8 +151,8 @@ export function datasetBarometreLd(l: "fr" | "en", id: string, code?: string) {
   const i = code ? infoCanton(code) : null;
   const lieu = i ? (fr ? i.fr : i.en) : fr ? "Suisse romande" : "French-speaking Switzerland";
   const ofsp = fr
-    ? { "@type": "GovernmentOrganization", name: "Office fédéral de la santé publique (OFSP)", url: "https://www.bag.admin.ch/fr" }
-    : { "@type": "GovernmentOrganization", name: "Federal Office of Public Health (FOPH)", url: "https://www.bag.admin.ch/en" };
+    ? { "@type": "Organization", additionalType: "https://schema.org/GovernmentOrganization", name: "Office fédéral de la santé publique (OFSP)", url: "https://www.bag.admin.ch/fr" }
+    : { "@type": "Organization", additionalType: "https://schema.org/GovernmentOrganization", name: "Federal Office of Public Health (FOPH)", url: "https://www.bag.admin.ch/en" };
   return {
     "@type": "Dataset",
     "@id": id,

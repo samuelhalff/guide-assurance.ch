@@ -348,7 +348,16 @@ export function PagePrimesUe({ locale }: { locale: Locale }) {
       creator: { "@id": ORG_ID },
       creditText: fr ? "Source : OFSP, primes 2027 UE/AELE/UK (Prämien_EU), opendata.swiss" : "Source: FOPH, 2027 EU/EFTA/UK premiums (Prämien_EU), opendata.swiss",
       isBasedOn: [
-        { "@type": "Dataset", name: "Prämien der obligatorischen Krankenpflegeversicherung", url: "https://opendata.swiss/fr/dataset/health-insurance-premiums", license: "https://opendata.swiss/terms-of-use#terms_by" },
+        {
+          "@type": "Dataset",
+          name: "Prämien der obligatorischen Krankenpflegeversicherung",
+          description: fr
+            ? "Primes de l’assurance obligatoire des soins examinées et approuvées par l’Office fédéral de la santé publique, y compris celles des assurés résidant dans l’UE, l’AELE ou au Royaume-Uni."
+            : "Compulsory health insurance premiums examined and approved by the Federal Office of Public Health, including premiums for insured people living in the EU, EFTA or the UK.",
+          creator: { "@type": "Organization", name: fr ? "Office fédéral de la santé publique (OFSP)" : "Federal Office of Public Health (FOPH)", url: "https://www.bag.admin.ch/" },
+          url: "https://opendata.swiss/fr/dataset/health-insurance-premiums",
+          license: "https://opendata.swiss/terms-of-use#terms_by",
+        },
         { "@type": "CreativeWork", name: fr ? "Aperçu des primes 2027 UE/AELE/UK" : "2027 EU/EFTA/UK premium overview", url: "https://www.priminfo.admin.ch/downloads/gesamtbericht_eu-2027.pdf" },
       ],
       variableMeasured: fr ? "Prime mensuelle de l’assurance obligatoire des soins (CHF)" : "Monthly compulsory health insurance premium (CHF)",

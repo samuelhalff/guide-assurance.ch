@@ -1,4 +1,5 @@
 import { SITE_URL, abs } from "@/lib/site";
+import { jsonLdAccueil } from "@/lib/jsonld-accueil";
 
 /* Données structurées (schema.org). Les entités communes portent un @id stable, référencé par chaque page. */
 export const ORG_ID = `${SITE_URL}/#organization`;
@@ -54,7 +55,10 @@ export function itemListLd(opts: { id: string; name: string; order: "Ascending" 
 }
 
 export function graph(...nodes: object[]) {
-  return { "@context": "https://schema.org", "@graph": nodes };
+  // Google résout les références dans la page inspectée, pas dans le graphe de l'accueil.
+  const ids = new Set(nodes.map((node) => (node as { "@id"?: string })["@id"]));
+  const organisations = jsonLdAccueil["@graph"].slice(0, 2).filter((node) => !ids.has(node["@id"]));
+  return { "@context": "https://schema.org", "@graph": [...nodes, ...organisations] };
 }
 
 /* Jeu de données des primes LAMal 2027 (comparateur et page « Primes 2027 ») : primes approuvées par l'OFSP,
@@ -62,8 +66,8 @@ export function graph(...nodes: object[]) {
    déclarée : la source et son éditeur sont décrits (isBasedOn, creditText). */
 const CANTONS_PRIMES = ["GE", "VD", "VS", "FR", "NE", "JU", "BE"] as const;
 const OFSP = {
-  fr: { "@type": "GovernmentOrganization", name: "Office fédéral de la santé publique (OFSP)", url: "https://www.bag.admin.ch/fr" },
-  en: { "@type": "GovernmentOrganization", name: "Federal Office of Public Health (FOPH)", url: "https://www.bag.admin.ch/en" },
+  fr: { "@type": "Organization", additionalType: "https://schema.org/GovernmentOrganization", name: "Office fédéral de la santé publique (OFSP)", url: "https://www.bag.admin.ch/fr" },
+  en: { "@type": "Organization", additionalType: "https://schema.org/GovernmentOrganization", name: "Federal Office of Public Health (FOPH)", url: "https://www.bag.admin.ch/en" },
 };
 export function datasetPrimesLd(locale: "fr" | "en", id: string, dateIso: string) {
   const fr = locale === "fr";
@@ -88,7 +92,16 @@ export function datasetPrimesLd(locale: "fr" | "en", id: string, dateIso: string
       : "Source: FOPH, approved 2027 premiums (priminfo.admin.ch) and 2027 premium regions",
     isBasedOn: [
       { "@type": "WebSite", name: "Priminfo", url: "https://www.priminfo.admin.ch/", publisher: OFSP[locale] },
-      { "@type": "Dataset", name: fr ? "Primes d’assurance-maladie" : "Health insurance premiums", url: "https://opendata.swiss/fr/dataset/health-insurance-premiums", publisher: OFSP[locale] },
+      {
+        "@type": "Dataset",
+        name: fr ? "Primes d’assurance-maladie" : "Health insurance premiums",
+        description: fr
+          ? "Primes de l’assurance obligatoire des soins examinées et approuvées par l’Office fédéral de la santé publique, publiées sur Priminfo et dans le catalogue opendata.swiss."
+          : "Compulsory health insurance premiums examined and approved by the Federal Office of Public Health, published on Priminfo and in the opendata.swiss catalogue.",
+        url: "https://opendata.swiss/fr/dataset/health-insurance-premiums",
+        creator: OFSP[locale],
+        publisher: OFSP[locale],
+      },
       { "@type": "CreativeWork", name: fr ? "Régions de primes 2027" : "2027 premium regions", url: "https://www.priminfo.admin.ch/downloads/praemienregionen-2027.xlsx", publisher: OFSP[locale] },
     ],
     variableMeasured: fr ? "Prime mensuelle de l’assurance obligatoire des soins (CHF)" : "Monthly compulsory health insurance premium (CHF)",

@@ -152,6 +152,31 @@ for (const [page, id] of refsSite) if (!definisSite.has(id)) ko(R3, page, `réf�
 for (const [id, m] of typesParId) if (m.size > 1)
   ko(R3, id, `@type incohérent selon les pages : ${[...m].map(([t, ps]) => `${t} (${[...ps].slice(0, 3).join(', ')}${ps.size > 3 ? ', …' : ''})`).join(' / ')}`);
 
+// Régression Search Console du 29.11.2026 : contrôler aussi les Dataset imbriqués dans isBasedOn.
+// La licence reste facultative : ne pas inventer de droits sur les données d'un tiers.
+for (const p of pages.values()) {
+  const definitions = new Map<string, Noeud>();
+  parcourir(p.ld, (n) => { if (typeof n['@id'] === 'string' && n['@type']) definitions.set(n['@id'], n); });
+  const entite = (v: unknown): Noeud | undefined => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const n = v as Noeud;
+    return typeof n['@id'] === 'string' && !n['@type'] ? definitions.get(n['@id']) : n;
+  };
+  parcourir(p.ld, (n) => {
+    if (![n['@type']].flat().includes('Dataset')) return;
+    const nom = String(n.name ?? n['@id'] ?? 'Dataset sans nom');
+    if (typeof n.name !== 'string' || !n.name.trim()) ko(R3, p.url, `${nom} : name absent`);
+    if (typeof n.description !== 'string' || n.description.trim().length < 50 || n.description.length > 5000)
+      ko(R3, p.url, `${nom} : description attendue entre 50 et 5 000 caractères`);
+    for (const champ of ['creator', 'publisher']) {
+      if (champ === 'publisher' && n[champ] === undefined) continue;
+      const e = entite(n[champ]);
+      if (!e || ![e['@type']].flat().some((t) => t === 'Organization' || t === 'Person') || typeof e.name !== 'string' || !e.name.trim())
+        ko(R3, p.url, `${nom} : ${champ} doit décrire une Organization ou Person nommée et résolue dans la page`);
+    }
+  });
+}
+
 /* ---------- 4. FAQPage : texte visible exact ---------- */
 // Rendu (faq-sections.tsx, guide-page.tsx) : <section><h2|h3>question</h2|h3><p>réponse</p>…[<p class="src">sources</p>]</section>
 type Bloc = { q: string; a: string };
