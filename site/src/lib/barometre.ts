@@ -3,7 +3,7 @@
    phrases de chaque canton à partir des comparaisons ; aucun chiffre n'est écrit à la main ici.
    Pour l'année suivante : relancer le script, le build suit (voir docs/decisions.md, baromètre). */
 import B from "@/data/barometre.json";
-import { ORG_ID, WEBSITE_ID } from "@/lib/jsonld";
+import { ORG_ID } from "@/lib/jsonld";
 import { chf as chfBase, pct as pctBase, ESPACE_FINE as T, INSECABLE as NB } from "@/lib/nombres";
 
 export type Stat = { n: number; min: number; q1: number; med: number; q3: number; max: number };
@@ -166,7 +166,6 @@ export function datasetBarometreLd(l: "fr" | "en", id: string, code?: string) {
     dateModified: DATE_BAROMETRE,
     isAccessibleForFree: true,
     creator: { "@id": ORG_ID },
-    includedInDataCatalog: { "@id": WEBSITE_ID },
     creditText: fr ? `Source : OFSP, primes ${ANNEE_BAROMETRE} approuvées et primes moyennes cantonales` : `Source: FOPH, approved ${ANNEE_BAROMETRE} premiums and cantonal average premiums`,
     isBasedOn: [
       { "@type": "WebSite", name: "Priminfo", url: "https://www.priminfo.admin.ch/", publisher: ofsp },

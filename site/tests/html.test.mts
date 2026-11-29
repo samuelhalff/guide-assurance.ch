@@ -174,6 +174,11 @@ for (const p of pages.values()) {
       if (!e || ![e['@type']].flat().some((t) => t === 'Organization' || t === 'Person') || typeof e.name !== 'string' || !e.name.trim())
         ko(R3, p.url, `${nom} : ${champ} doit décrire une Organization ou Person nommée et résolue dans la page`);
     }
+    if (n.includedInDataCatalog !== undefined) {
+      const catalogue = entite(n.includedInDataCatalog);
+      if (!catalogue || ![catalogue['@type']].flat().includes('DataCatalog') || typeof catalogue.name !== 'string' || !catalogue.name.trim())
+        ko(R3, p.url, `${nom} : includedInDataCatalog doit décrire un DataCatalog nommé, pas un WebSite`);
+    }
   });
 }
 
