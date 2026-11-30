@@ -217,6 +217,117 @@
      "lu_le": "2026-11-22"
     }
    ]
+  },
+  {
+   "date": "2026-11-30",
+   "source": "relevé automatique (infra/refresh/taux3a.py)",
+   "comptes": [
+    {
+     "id": "bas",
+     "banque": "ABS",
+     "taux": 0.2,
+     "taux_valable_des": null
+    },
+    {
+     "id": "bcf",
+     "banque": "BCF",
+     "taux": 0.4,
+     "taux_valable_des": null
+    },
+    {
+     "id": "bcge",
+     "banque": "BCGE",
+     "taux": 0.25,
+     "taux_valable_des": "2026-11-01"
+    },
+    {
+     "id": "bcj",
+     "banque": "BCJ",
+     "taux": 0.1,
+     "taux_valable_des": "2026-09-01"
+    },
+    {
+     "id": "bcn",
+     "banque": "BCN",
+     "taux": 0.25,
+     "taux_valable_des": null,
+     "lu_le": "2026-11-22"
+    },
+    {
+     "id": "bcv",
+     "banque": "BCV",
+     "taux": 0.05,
+     "taux_valable_des": null,
+     "lu_le": "2026-11-22"
+    },
+    {
+     "id": "bcvs",
+     "banque": "BCVs",
+     "taux": 0.15,
+     "taux_valable_des": null
+    },
+    {
+     "id": "ca-next-bank",
+     "banque": "CA next bank",
+     "taux": 0.65,
+     "taux_valable_des": "2026-08-01"
+    },
+    {
+     "id": "cic",
+     "banque": "Banque CIC",
+     "taux": 0.6,
+     "taux_valable_des": "2025-05-01"
+    },
+    {
+     "id": "cler",
+     "banque": "Banque Cler",
+     "taux": 0.2,
+     "taux_valable_des": null
+    },
+    {
+     "id": "migros",
+     "banque": "Banque Migros",
+     "taux": 0.2,
+     "taux_valable_des": null
+    },
+    {
+     "id": "postfinance",
+     "banque": "PostFinance",
+     "taux": 0.05,
+     "taux_valable_des": null
+    },
+    {
+     "id": "raiffeisen",
+     "banque": "Raiffeisen",
+     "taux": 0.2,
+     "taux_valable_des": "2026-02-01"
+    },
+    {
+     "id": "swissquote",
+     "banque": "Swissquote",
+     "taux": 0.1,
+     "taux_valable_des": null
+    },
+    {
+     "id": "ubs",
+     "banque": "UBS",
+     "taux": 0.1,
+     "taux_valable_des": "2026-06-24"
+    },
+    {
+     "id": "valiant",
+     "banque": "Valiant",
+     "taux": 0.2,
+     "taux_valable_des": "2026-09-22"
+    },
+    {
+     "id": "wir",
+     "banque": "Banque WIR",
+     "taux": 0.3,
+     "taux_valable_des": "2026-10-21",
+     "lu_le": "2026-11-22"
+    }
+   ]
   }
  ],
  "notes_bns": []
