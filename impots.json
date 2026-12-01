@@ -1,0 +1,13 @@
+{
+ "disponible_2027": {
+  "barème cantonal du revenu GE": true,
+  "barème cantonal du revenu VD": true,
+  "impôt fédéral direct": true,
+  "coefficients communaux GE": true,
+  "coefficients communaux VD": true
+ },
+ "dernier_releve": "2026-12-01T07:03:56+01:00",
+ "dernier_statut": "alerte",
+ "dernier_message": "Le calculateur de l'AFC publie des données 2027 : barème cantonal du revenu GE, barème cantonal du revenu VD, impôt fédéral direct, coefficients communaux GE, coefficients communaux VD. L'outil « Économie d'impôt 3a » calcule toujours avec les barèmes 2026.",
+ "dernier_succes": "2026-12-01T07:03:56+01:00"
+}
