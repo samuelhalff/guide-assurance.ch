@@ -56,6 +56,8 @@ jobs:
             lighthouse.txt
             liens.txt
           if-no-files-found: ignore
+          # .lighthouseci est un dossier caché : sans cette option, upload-artifact v4 n'envoie que les .txt.
+          include-hidden-files: true
           retention-days: 90
 
       - name: Issue et e-mail si régression
