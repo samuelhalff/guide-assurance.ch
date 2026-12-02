@@ -44,8 +44,9 @@ def lire(T, url: str, temoins: list[str] = ()) -> str:
 
     PDF : téléchargé directement et lu avec PyMuPDF, jamais ouvert dans le navigateur sans tête (Chromium ne
     « charge » pas un PDF, il le télécharge : page.goto échoue). Page HTML : HTTP simple, navigateur sans tête en
-    secours si HTTP est refusé ou si des témoins manquent (certains sites servent aux adresses des serveurs
-    d'intégration continue une page de contrôle ou une autre version de la page).
+    secours si HTTP est refusé ou si la page reçue est trop courte pour être la vraie (page de contrôle ou de
+    blocage servie aux serveurs d'intégration continue). Une page complète à laquelle il manque un témoin n'est
+    jamais remplacée par le rendu du navigateur : une version en cache pourrait masquer un vrai changement.
     """
     if T.is_pdf_url(url):
         raw, _ = T.get_pdf(url)
@@ -57,7 +58,7 @@ def lire(T, url: str, temoins: list[str] = ()) -> str:
     if raw.startswith(b"%PDF"):
         return " ".join(T.pdf_to_lines(raw))
     texte = " ".join(T.html_to_lines(T.decode(raw, ctype)))
-    if manquants(temoins, texte):
+    if manquants(temoins, texte) and len(texte) < PAGE_MIN:
         try:
             rendu = " ".join(T.html_to_lines(T.render(url)))
         except RuntimeError:
