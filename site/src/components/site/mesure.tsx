@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
-import { CONSENTEMENT_REQUIS, GTM_ID, MESURE_ACTIVE, apresChargement, demarrerPostHog, ecrireChoix, lireChoix, memoriserAttribution, memoriserUtm, persistantNavigateur, versGA } from "@/lib/analytics";
+import { CONSENTEMENT_REQUIS, GTM_ID, MESURE_ACTIVE, demarrerPostHog, ecrireChoix, lireChoix, memoriserAttribution, memoriserUtm, persistantNavigateur, versGA } from "@/lib/analytics";
 import { utmDepuis } from "@/lib/mesure-regles";
+import { chargerApresAffichage } from "@/lib/charge-differee";
 import { Button } from "@/components/ui/button";
 
 /* Une seule règle partout : sans choix, tout est actif ; seul « Refuser » l'arrête. */
@@ -35,12 +36,18 @@ export function Mesure({ locale = "fr", rouvrir: rouvertAuMontage = false }: { l
     if (!MESURE_ACTIVE) return;
     /* Attribution au premier contact (sessionStorage, sauf refus), avant tout événement. */
     memoriserAttribution();
-    /* PostHog (environ 220 Ko) se charge après l'affichage ; les événements antérieurs attendent dans la file. */
-    apresChargement(() => void demarrerPostHog(persistantNavigateur()));
+    /* PostHog (environ 220 Ko, une tâche d'une centaine de ms sur un téléphone) démarre au premier geste du visiteur
+       (appui, touche, défilement) ou 5 s après l'arrivée de ce module, lui-même chargé après l'affichage : sa
+       compilation ne tombe plus dans la fenêtre de chargement mesurée par Lighthouse (TBT). Les événements antérieurs
+       attendent dans la file ; au départ de la page, ils passent à la suivante. */
+    const sansPostHog = chargerApresAffichage(() => void demarrerPostHog(persistantNavigateur()), { interaction: true, delaiMax: 5000 });
     if (CONSENTEMENT_REQUIS && lireChoix() === null) setVisible(true);
     const rouvrir = () => setVisible(true);
     window.addEventListener("mesure:rouvrir", rouvrir);
-    return () => window.removeEventListener("mesure:rouvrir", rouvrir);
+    return () => {
+      sansPostHog();
+      window.removeEventListener("mesure:rouvrir", rouvrir);
+    };
   }, []);
   useMesureGA();
   if (!visible) return null;
