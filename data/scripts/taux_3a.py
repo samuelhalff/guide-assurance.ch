@@ -92,7 +92,7 @@ BANKS: list[dict] = [
     {"id": "bcf", "url": "https://www.bcf.ch/fr/prives/prevoyance-et-assurances/comptes-de-prevoyance/compte-epargne3",
      "method": "http",
      "rule": r"Tarifs et conditions Monnaie CHF Taux d'intérêt (?P<taux>" + NUM[1:-1] + r") ?%"},
-    {"id": "bcn", "url": "https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/epargne-3",
+    {"id": "bcn", "url": "https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/3e-pilier",
      "method": "http",
      "rule": r"Taux d'intérêt créditeur (?P<taux>" + NUM[1:-1] + r") ?%"},
     {"id": "bcj", "url": "https://www.bcj.ch/fr/La-BCJ/Tarif-des-prestations/Tarif-des-prestations.html",
@@ -227,6 +227,33 @@ def http_get(url: str, retries: int = 2) -> tuple[bytes, str, str]:
     raise RuntimeError(f"HTTP {url}: {last}")
 
 
+def is_pdf_url(url: str) -> bool:
+    return urllib.parse.urlsplit(url).path.lower().endswith(".pdf")
+
+
+def get_pdf(url: str) -> tuple[bytes, str]:
+    """Télécharge un PDF directement (jamais par le navigateur sans tête, qui ne sait pas « ouvrir » un PDF).
+
+    Second essai avec curl, sous son propre nom de client, si urllib est refusé : certains pare-feu (UBS, Akamai)
+    refusent un client qui se dit Chrome sans en avoir l'empreinte TLS (403), mais servent curl tel quel.
+    Une réponse qui n'est pas un PDF (page de blocage, de maintenance) est une erreur, pas une page à lire.
+    """
+    try:
+        raw, final, ctype = http_get(url)
+    except RuntimeError as e:
+        r = subprocess.run(["curl", "-fsSL", "--max-time", "120", "--retry", "2",
+                            "-H", f"Accept-Language: {HEADERS['Accept-Language']}",
+                            "-w", "\n%{url_effective}", "-o", "-", url], capture_output=True, timeout=400)
+        if r.returncode != 0:
+            raise RuntimeError(f"{e} ; curl : {r.stderr.decode(errors='replace').strip()[-200:]}") from e
+        raw, _, final = r.stdout.rpartition(b"\n")
+        final, ctype = final.decode(errors="replace") or url, ""
+    if not raw.startswith(b"%PDF"):
+        debut = " ".join(html_to_lines(decode(raw[:20000], ctype)))[:120]
+        raise RuntimeError(f"la réponse n'est pas un PDF ({ctype or 'type inconnu'}) : « {debut} »")
+    return raw, final
+
+
 def render(url: str, retries: int = 1) -> str:
     err = ""
     for attempt in range(retries + 1):
@@ -281,9 +308,7 @@ def fetch_bank(cfg: dict, save: bool = True) -> dict:
                 if not m:
                     raise RuntimeError("lien PDF introuvable sur la page")
                 pdf_url = urllib.parse.urljoin(final, m.group(1).replace("&amp;", "&"))
-            raw, read_url, _ = http_get(pdf_url)
-            if not raw.startswith(b"%PDF"):
-                raise RuntimeError("la réponse n'est pas un PDF")
+            raw, read_url = get_pdf(pdf_url)
             lines, ext = pdf_to_lines(raw), "pdf"
         else:
             try:

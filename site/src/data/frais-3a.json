@@ -91,11 +91,11 @@
    "transfert_chf": 50,
    "note_fr": "50 CHF pour un transfert vers un autre établissement.",
    "note_en": "CHF 50 for a transfer to another provider.",
-   "url": "https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/epargne-3",
+   "url": "https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/3e-pilier",
    "extrait": "Frais de tenue de compte Sans frais … Conditions particulières CHF 50.- lors d'un transfert à un autre institut de prévoyance.",
-   "lu_le": "2026-11-23",
+   "lu_le": "2026-12-02",
    "temoins": [
-    "50"
+    "CHF 50.- lors d'un transfert"
    ]
   },
   "bcj": {

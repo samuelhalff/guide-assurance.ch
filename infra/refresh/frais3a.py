@@ -26,6 +26,7 @@ from taux3a import load_module  # noqa: E402
 
 DS = "frais3a"
 DATA = C.SITE / "src" / "data" / "frais-3a.json"
+PAGE_MIN = 1500  # en dessous, une page qui n'a aucun témoin est tenue pour illisible (maintenance, blocage)
 
 
 def sources(data: dict) -> list[dict]:
@@ -34,14 +35,37 @@ def sources(data: dict) -> list[dict]:
     return out
 
 
-def lire(T, url: str) -> str:
-    """Texte normalisé d'une page ou d'un PDF (mêmes fonctions que le relevé des taux 3a)."""
+def manquants(temoins: list[str], texte: str) -> list[str]:
+    return [w for w in temoins if w.lower() not in texte.lower()]
+
+
+def lire(T, url: str, temoins: list[str] = ()) -> str:
+    """Texte normalisé d'une page ou d'un PDF (mêmes fonctions que le relevé des taux 3a).
+
+    PDF : téléchargé directement et lu avec PyMuPDF, jamais ouvert dans le navigateur sans tête (Chromium ne
+    « charge » pas un PDF, il le télécharge : page.goto échoue). Page HTML : HTTP simple, navigateur sans tête en
+    secours si HTTP est refusé ou si la page reçue est trop courte pour être la vraie (page de contrôle ou de
+    blocage servie aux serveurs d'intégration continue). Une page complète à laquelle il manque un témoin n'est
+    jamais remplacée par le rendu du navigateur : une version en cache pourrait masquer un vrai changement.
+    """
+    if T.is_pdf_url(url):
+        raw, _ = T.get_pdf(url)
+        return " ".join(T.pdf_to_lines(raw))
     try:
         raw, _, ctype = T.http_get(url)
-        lines = T.pdf_to_lines(raw) if raw.startswith(b"%PDF") else T.html_to_lines(T.decode(raw, ctype))
     except RuntimeError:
-        lines = T.html_to_lines(T.render(url))
-    return " ".join(lines)
+        return " ".join(T.html_to_lines(T.render(url)))
+    if raw.startswith(b"%PDF"):
+        return " ".join(T.pdf_to_lines(raw))
+    texte = " ".join(T.html_to_lines(T.decode(raw, ctype)))
+    if manquants(temoins, texte) and len(texte) < PAGE_MIN:
+        try:
+            rendu = " ".join(T.html_to_lines(T.render(url)))
+        except RuntimeError:
+            return texte
+        if len(manquants(temoins, rendu)) < len(manquants(temoins, texte)):
+            return rendu
+    return texte
 
 
 def empreinte(texte: str) -> str:
@@ -59,7 +83,7 @@ def run(log: C.Log, a) -> int:
     for s in sources(data):
         url = s["url"]
         try:
-            texte = lire(T, url)
+            texte = lire(T, url, s["temoins"])
         except Exception as e:  # noqa: BLE001
             illisibles.append(f"{s['id']} ({url}) : {e}")
             continue
@@ -69,6 +93,13 @@ def run(log: C.Log, a) -> int:
         if len(texte) < 200:
             illisibles.append(f"{s['id']} ({url}) : texte vide ou presque")
             continue
+        absents = manquants(s["temoins"], texte)
+        if absents and len(absents) == len(s["temoins"]) and len(texte) < PAGE_MIN:
+            # Aucun témoin et page très courte : maintenance, blocage ou erreur, pas une modification des frais.
+            illisibles.append(f"{s['id']} ({url}) : page de {len(texte)} caractères sans aucun témoin "
+                              f"(maintenance ou blocage ?) : « {texte[:150]} »")
+            log(f"  {s['id']} : page courte sans témoin ({len(texte)} car.)")
+            continue
         h = empreinte(texte)
         if a.simulate_change and not changees:
             h = "0" * 64
@@ -76,11 +107,11 @@ def run(log: C.Log, a) -> int:
         apres[url] = h
         if url in avant and avant[url] != h:
             changees.append(f"{s['id']} : <a href='{url}'>{url}</a>")
-        manquants = [w for w in s["temoins"] if w.lower() not in texte.lower()]
-        if manquants:
-            temoins.append(f"{s['id']} : « {' », « '.join(manquants)} » introuvable sur <a href='{url}'>la page</a>")
+        if absents:
+            temoins.append(f"{s['id']} : « {' », « '.join(absents)} » introuvable sur <a href='{url}'>la page</a>"
+                           f" (début du texte lu : « {texte[:120]} »)")
         log(f"  {s['id']} : {'nouvelle' if url not in avant else ('modifiée' if avant[url] != h else 'identique')}"
-            + (f", témoins absents : {manquants}" if manquants else ""))
+            + (f", témoins absents : {absents}" if absents else ""))
 
     # Les empreintes des pages lues sont gardées ; celles des pages illisibles restent celles du passage précédent.
     C.save_state(DS, empreintes={**avant, **apres})
