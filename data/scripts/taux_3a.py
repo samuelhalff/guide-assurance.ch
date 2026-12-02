@@ -238,19 +238,28 @@ def get_pdf(url: str) -> tuple[bytes, str]:
     refusent un client qui se dit Chrome sans en avoir l'empreinte TLS (403), mais servent curl tel quel.
     Une réponse qui n'est pas un PDF (page de blocage, de maintenance) est une erreur, pas une page à lire.
     """
-    try:
-        raw, final, ctype = http_get(url)
-    except RuntimeError as e:
+    def par_curl(cause: str) -> tuple[bytes, str, str]:
         r = subprocess.run(["curl", "-fsSL", "--max-time", "120", "--retry", "2",
                             "-H", f"Accept-Language: {HEADERS['Accept-Language']}",
                             "-w", "\n%{url_effective}", "-o", "-", url], capture_output=True, timeout=400)
         if r.returncode != 0:
-            raise RuntimeError(f"{e} ; curl : {r.stderr.decode(errors='replace').strip()[-200:]}") from e
-        raw, _, final = r.stdout.rpartition(b"\n")
-        final, ctype = final.decode(errors="replace") or url, ""
+            raise RuntimeError(f"{cause} ; curl : {r.stderr.decode(errors='replace').strip()[-200:]}")
+        corps, _, fin = r.stdout.rpartition(b"\n")
+        return corps, fin.decode(errors="replace") or url, ""
+
+    def pas_un_pdf(corps: bytes, typ: str) -> str:
+        debut = " ".join(html_to_lines(decode(corps[:20000], typ)))[:120]
+        return f"la réponse n'est pas un PDF ({typ or 'type inconnu'}) : « {debut} »"
+
+    try:
+        raw, final, ctype = http_get(url)
+    except RuntimeError as e:
+        raw, final, ctype = par_curl(str(e))
+    else:
+        if not raw.startswith(b"%PDF"):  # page de blocage servie à urllib (BCV depuis GitHub Actions) : essai curl
+            raw, final, ctype = par_curl(pas_un_pdf(raw, ctype))
     if not raw.startswith(b"%PDF"):
-        debut = " ".join(html_to_lines(decode(raw[:20000], ctype)))[:120]
-        raise RuntimeError(f"la réponse n'est pas un PDF ({ctype or 'type inconnu'}) : « {debut} »")
+        raise RuntimeError(pas_un_pdf(raw, ctype))
     return raw, final
 
 
