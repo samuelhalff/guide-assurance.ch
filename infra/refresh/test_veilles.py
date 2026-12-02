@@ -96,5 +96,49 @@ class Annonces(unittest.TestCase):
         self.assertEqual([r["id"] for r in L.separer_annonces(ok, dt.date(2026, 12, 25))[1]], [], "appliqué à sa date d'effet")
 
 
+class FraisLecture(unittest.TestCase):
+    """frais3a.lire : un PDF est téléchargé et lu, jamais ouvert dans le navigateur sans tête."""
+
+    def setUp(self):
+        import frais3a as F
+        self.F, self.T = F, F.load_module()
+        self.saved = {k: getattr(self.T, k) for k in ("http_get", "render", "pdf_to_lines")}
+        self.rendus = []
+        self.T.render = lambda url, *a: self.rendus.append(url) or "<p>rendu Gratuite</p>"
+        self.T.pdf_to_lines = lambda raw: ["Tenue de compte par mois Gratuite"]
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            setattr(self.T, k, v)
+
+    def test_pdf_lu_sans_navigateur(self):
+        self.T.http_get = lambda url, *a: (b"%PDF-1.7 ...", url, "application/pdf")
+        self.assertIn("Gratuite", self.F.lire(self.T, "https://x.ch/a/prix-fr.PDF", ["Gratuite"]))
+        self.assertEqual(self.rendus, [])
+
+    def test_pdf_refuse_pas_de_navigateur(self):
+        def refus(url, *a):
+            raise RuntimeError("HTTP 403")
+        self.T.http_get = refus
+        orig = self.T.subprocess.run
+        self.T.subprocess.run = lambda *a, **k: SimpleNamespace(returncode=22, stdout=b"", stderr=b"403")
+        try:
+            with self.assertRaises(RuntimeError):
+                self.F.lire(self.T, "https://x.ch/prix.pdf", ["Gratuite"])
+        finally:
+            self.T.subprocess.run = orig
+        self.assertEqual(self.rendus, [])
+
+    def test_pdf_attendu_page_html_recue(self):
+        self.T.http_get = lambda url, *a: (b"<html><p>Access denied</p></html>", url, "text/html")
+        with self.assertRaisesRegex(RuntimeError, "pas un PDF"):
+            self.F.lire(self.T, "https://x.ch/prix.pdf", ["Gratuite"])
+
+    def test_html_temoin_absent_navigateur_en_secours(self):
+        self.T.http_get = lambda url, *a: (b"<p>page de controle</p>", url, "text/html")
+        self.assertIn("Gratuite", self.F.lire(self.T, "https://x.ch/page", ["Gratuite"]))
+        self.assertEqual(self.rendus, ["https://x.ch/page"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
