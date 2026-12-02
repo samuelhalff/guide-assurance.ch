@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 
 # jeu -> (libellé, âge maximal attendu du dernier succès en jours, selon le calendrier)
+# Un jeu ajouté récemment n'est pas « en retard » tant que son premier relevé n'est pas dû (MISE_EN_SERVICE).
 DATASETS = {
     "taux3a": ("Taux 3a (hebdomadaire, publication automatique)", 8),
     "tauxlp": ("Taux de libre passage (hebdomadaire, publication automatique)", 8),
@@ -24,6 +25,7 @@ DATASETS = {
     "frais3a": ("Frais 3a : pages tarifaires des fournisseurs (mensuel, alerte seulement)", 32),
     "subsides": ("Subsides d'assurance maladie : barèmes officiels des cantons (mensuel, alerte seulement)", 32),
 }
+MISE_EN_SERVICE = {"tauxsnb": "2026-11-25", "frais3a": "2026-11-23"}
 STATUTS = {"ok": "aucun changement", "publie": "publié", "ecrit_non_publie": "écrit, non publié",
            "alerte": "alerte envoyée", "echec": "échec de lecture", "invalide": "valeurs invraisemblables"}
 
@@ -34,7 +36,10 @@ def run(log: C.Log, a) -> int:
     for ds, (label, max_days) in DATASETS.items():
         st = C.load_state(ds)
         ok = st.get("dernier_succes")
-        if not ok or now - dt.datetime.fromisoformat(ok) > dt.timedelta(days=max_days):
+        ref = dt.datetime.fromisoformat(ok or MISE_EN_SERVICE.get(ds) or "1970-01-01")
+        if ref.tzinfo is None:
+            ref = ref.replace(tzinfo=now.tzinfo)
+        if now - ref > dt.timedelta(days=max_days):
             late.append(label.split(" (")[0])
         rows.append(f"<b>{label}</b><br>dernier relevé réussi : {C.fr_date(ok)}"
                     f" · dernière publication : {C.fr_date(st.get('derniere_publication'))}"
