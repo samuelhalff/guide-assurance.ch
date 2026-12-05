@@ -30,7 +30,7 @@
   "conditions_fr": "https://www.snb.ch/fr/srv/disclaimer_copyright",
   "conditions_en": "https://www.snb.ch/en/srv/disclaimer_copyright"
  },
- "publie_le": "2026-11-02",
+ "publie_le": "2026-12-01",
  "series": {
   "GVG_S3A": {
    "libelle_fr": "Prévoyance liée (pilier 3a)",
@@ -819,6 +819,13 @@
      "q25": 0.1,
      "mediane": 0.175,
      "q75": 0.2
+    },
+    {
+     "mois": "2026-10",
+     "moyenne": 0.2011,
+     "q25": 0.1,
+     "mediane": 0.2,
+     "q75": 0.2
     }
    ]
   },
@@ -1606,6 +1613,13 @@
     {
      "mois": "2026-09",
      "moyenne": 0.0644,
+     "q25": 0.01,
+     "mediane": 0.05,
+     "q75": 0.0875
+    },
+    {
+     "mois": "2026-10",
+     "moyenne": 0.0612,
      "q25": 0.01,
      "mediane": 0.05,
      "q75": 0.0875
