@@ -17,7 +17,7 @@ export const jsonLdAccueil = {
         "width": 512,
         "height": 512
       },
-      "description": "Guide Assurance explique les assurances en Suisse romande, à partir des données officielles.",
+      "description": "Guide Assurance explique les assurances en Suisse romande à partir des données officielles et compare les primes LAMal sans recommander d'assureur.",
       "parentOrganization": {
         "@id": "https://guide-assurance.ch/#west-bay-sa"
       },

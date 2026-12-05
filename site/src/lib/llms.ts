@@ -55,7 +55,9 @@ const CANTONS: { cle: string; fr: string; en: string }[] = [
 const liste = (x: string[], et: string) => (x.length > 1 ? `${x.slice(0, -1).join(", ")} ${et} ${x[x.length - 1]}` : x.join(""));
 const cantonsImpot = (l: Locale) => liste(CANTONS.filter((c) => c.cle in IMPOTS).map((c) => c[l]), l === "fr" ? "et" : "and");
 
-const RESUME_FR = `> Guide Assurance (guide-assurance.ch) explique les assurances en Suisse romande à partir des données officielles (OFSP, Fedlex, Urssaf). Il compare les primes LAMal 2027 publiées par l'OFSP selon les critères du visiteur, sans recommander d'assureur${N}; aucun assureur ne paie pour figurer sur le site ni pour l'ordre des résultats. Pour les branches sans prix publics, le visiteur peut demander à être rappelé par un conseiller d'un courtier partenaire, gratuitement. Chaque page indique sa date de mise à jour et ses sources. Les outils calculent dans le navigateur${N}: aucune donnée saisie n'est envoyée.`;
+const RESUME_FR = `> Guide Assurance explique les assurances en Suisse romande à partir des données officielles et compare les primes LAMal sans recommander d'assureur.
+
+Sources${N}: OFSP, Fedlex, Urssaf. Les primes LAMal 2027 comparées sont celles publiées par l'OFSP, triées selon les critères du visiteur${N}; aucun assureur ne paie pour figurer sur le site ni pour l'ordre des résultats. Pour les branches sans prix publics, le visiteur peut demander à être rappelé par un conseiller d'un courtier partenaire, gratuitement. Chaque page indique sa date de mise à jour et ses sources. Les outils calculent dans le navigateur${N}: aucune donnée saisie n'est envoyée.`;
 
 const DATES_FR = `Dates des données${N}: primes LAMal 2027 relevées le ${dateCh(DATE_PRIMES)} sur priminfo.admin.ch, taux 3a relevés le ${dateCh(DATE_TAUX_3A)}, barèmes d'impôt vérifiés le ${dateCh(DATE_IMPOTS)}.`;
 const DATES_EN = `Data dates: 2027 LAMal premiums retrieved on ${dateCh(DATE_PRIMES)} from priminfo.admin.ch, pillar 3a rates read on ${dateCh(DATE_TAUX_3A)}, tax scales checked on ${dateCh(DATE_IMPOTS)}.`;
