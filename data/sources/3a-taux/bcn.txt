@@ -1,16 +1,242 @@
-URL: https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/epargne-3
-Relevé: 2026-11-30T05:35:34+00:00
+URL: https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/3e-pilier
+Relevé: 2026-12-07T05:33:58+00:00
 Méthode: http
-Extrait retenu: -
+Extrait retenu: Taux d'intérêt créditeur 0,2500%
 Validité: -
-Lignes 1-9 sur 9 (texte normalisé)
+Lignes 80-314 sur 314 (texte normalisé)
 ------------------------------------------------------------------------
-BCN - votre banque près de chez vous
-Petite pause technique
-Notre site est temporairement indisponible.
-Pas d'inquiétude, nos équipes s'activent pour que tout revienne à la normale au plus vite.
-En attendant, vous avez toujours accès à vos finances par ici :
+Harmonisation du trafic des paiements
+Terminaux de paiement
+2e pilier
+Comptes
+Compte courant
+Compte Construction
+Compte de Gestion
+Compte Epargne Entreprise
+Compte Fonds de rénovation
+Consignation société en formation
+Cartes
+Debit Mastercard BCN
+Carte de crédit Commercial Argent
+Carte de crédit Commercial Or
+Emprunter
+Financement immobilier
+EcoPME
+Crédits
+Trésorerie
+Investissement
+PME Plus
+MEDICAL Plus
+Leasing Entreprises
+Garanties bancaires
+Cours et taux
+Investir
+Compte à terme
+Placements
+Fonds de placement
+Monétaires et métaux
+Obligations
+Bourse en ligne
+Cours et taux
+Devises et billets
+Métaux et pièces
+Obligations + fonds
+Calculateurs de change
+La BCN
+Portrait
+Informations clés
+Direction
+Conseil d'administration
+Certification EcoEntreprise
+Garantie des dépôts
+Résultats 2025
+RSE
+Vue globale RSE
+Notre responsabilité sociétale d'entreprise
+Actualités et médias
+Actualités
+Abonnement à la newsletter
+Publications
+Brochures
+Contact presse
+Carrières
+Mission des RH
+Postes ouverts
+Apprentissage d'employé·e de commerce
+Apprentissage d'agent·e d'exploitation
+Engagement
+Notre engagement
+Sport
+Culture
+Economie, innovation et formation
+Patrimoines et vie sociale
+PassionNE
+Demande de sponsoring
+Contact
+Service à la clientèle
+Contact général
+Formulaire de contact
+Agences et Bancomats
+e-services
+e-banking
+Banque en ligne
 BCN-Netbanking
-Nos tutoriels et FAQ d'aide en ligne sont aussi disponibles par ici :
-Tutoriels & FAQ
-Code d'erreur: 4561304613265245524
+MyBCN
+Paiements mobiles
+Paiements mobiles
+BCN TWINT
+Viseca one
+Solutions entreprises
+Solutions Entreprise
+BCN-Direct
+Digi-bill
+Lecteurs et scanners
+Sécurité
+Sécurité en ligne
+Actualités sécurité
+Aide
+Aide e-services
+Tutoriels et FAQ
+Contact et support
+Contact général
+Urgences cartes
+Hotline e-services
+Service à la clientèle
+BCN-Netbanking Rechercher PassionNE
+Contact et support PassionNE
+BCN-Netbanking
+Contact général
+Urgences cartes
+Hotline e-services
+Service à la clientèle
+Entête
+Privés Prevoyance Comptes de prevoyance 3e pilier
+3e pilier
+Body
+Le compte Epargne 3
+Bon pour vos impôts et votre retraite!
+Le 3e pilier, ou épargne libre, permet de combler les lacunes de l'AVS et de la LPP (2e pilier) et d'améliorer votre niveau de vie à la retraite. Les versements sont également déductibles de votre revenu imposable et vous permettent ainsi de faire des économies.
+Ouvrir un compte Epargne 3a
+Contenu
+Impôt ristretto ou retraite lungo?
+Avec le compte Epargne 3a de la BCN, vous n'avez pas besoin de choisir!
+Vous préférez un espresso serré ou un allongé avec un nuage de lait? Le 3e pilier, c'est comme le café, chacun y trouve son compte.
+Plus les cotisations sur votre compte Epargne 3a sont élevées, plus votre réduction d'impôts sera importante. On parle là des adeptes de l'impôt ristretto. Si vous préférez une retraite lungo, commencez à cotiser au plus tôt au 3e pilier afin que vos revenus baissent le moins possible au moment de prendre votre longue et belle retraite.
+Mais rappelez-vous, vous n'êtes pas obligé de choisir.
+Barista, un impôt ristretto et une retraite lungo, s'il vous plaît!
+Informations sur le compte
+Taux d'intérêt créditeur 0,2500%
+Conditions de retrait Selon législation
+Frais de tenue de compte Sans frais
+Périodicité du bouclement Annuel
+Relevé de compte Extrait annuel offert
+Taxes postales Frais à la charge du bénéficiaire
+Frais de port Offert
+Impôt anticipé Les intérêts versés sont nets d'impôt anticipé et ne sont pas soumis à l'impôt sur le revenu.
+Conditions particulières CHF 50.- lors d'un transfert à un autre institut de prévoyance.
+Ecritures correctives (extournes) sur l'année en cours : (> 6 mois entre le versement et l'extourne : CHF 50.- ; ≤ 6 mois entre le versement et l'extourne : CHF 0.-)
+CHF 50.- pour les restitutions concernant les années fiscales précédentes sur la base d'un courrier des impôts.
+Frais de transactions
+Transactions en Suisse et en CHF
+BCN-Netbanking Sans frais
+Ordre BCNpay Sans frais
+Ordre papier Sans frais
+Modification d'ordre permanent Sans frais
+LSV Sans frais
+Transactions pour l'étranger ou en monnaie étrangère
+Paiement e-banking en monnaie étrangère en Suisse Sans frais
+Paiement papier en monnaie étrangère en Suisse Sans frais
+Paiement e-banking en Europe en EUR/SEPA Sans frais
+Paiement papier en Europe en EUR/SEPA Sans frais
+Paiement e-banking à l'étranger en monnaie étrangère ou CHF Sans frais
+Paiement papier à l'étranger en monnaie étrangère ou CHF Sans frais
+Frais au donneur d'ordre (forfait) - paiement à l'étranger Sans frais
+Ordre permanent papier à l'étranger Sans frais
+Versements 2026
+Le versement de cotisations sur un compte 3e pilier est plafonné par la législation.
+Pour 2026, les versements annuels maximum possibles sont les suivants:
+Personnes actives disposant d'une caisse de pension (2e pilier): CHF 7'258.-
+Personnes sans caisse de pension: 20% du revenu déclaré, max CHF 36'288.-
+Fiche informative Epargne 3
+Avantage
+Il s'agit d'un placement sûr, rémunéré à taux préférentiel, et qui, combiné au gain fiscal, vous fait bénéficier d'un rendement élevé.
+Le montant annuel versé sur votre compte Epargne 3 est déductible de votre revenu imposable
+Le capital de votre compte Epargne 3 n'est pas soumis à l'impôt sur la fortune
+Les intérêts versés sont nets d'impôt anticipé et ne sont pas soumis à l'impôt sur le revenu
+Votre compte Epargne 3 est exonéré d'impôts durant la période de capitalisation. Une imposition réduite est perçue uniquement au retrait du capital
+Règlement de placement
+Retrait
+Les avoirs sont versés à l'âge de référence de retraite AVS ou, sur demande, dans les cinq ans qui la précèdent.
+Il est également possible de les retirer si vous répondez à l'une des conditions suivantes:
+Vous êtes au bénéfice d'une rente entière de l'assurance invalidité fédérale
+Vous devenez propriétaire de votre résidence principale
+Vous amortissez partiellement ou totalement la dette hypothécaire de votre résidence principale
+Vous devenez indépendant
+Vous quittez définitivement la Suisse
+Informations travaux Epargne 3
+Trois solutions adaptées
+La BCN vous propose trois solutions Epargne 3 permettant de constituer un capital de prévoyance complémentaire aux 1er et 2e piliers.
+simple - pour la souplesse
+Vous décidez librement du montant et du rythme de vos versements et n'avez ainsi pas de cotisations fixes.
+Vous avez le loisir de différer le versement de vos prestations et poursuivre vos cotisations Epargne 3 jusqu'à 5 ans après l'âge terme AVS si vous exercez une activité lucrative dépendante ou indépendante.
+Votre capital Epargne 3 peut être libéré lorsque:
+vous devenez indépendant
+vous atteignez l'âge donnant droit à la rente AVS, ou dans les 5 ans qui précèdent
+vous êtes au bénéfice d'une rente totale de l'assurance invalidité fédérale
+vous quittez définitivement la Suisse
+avec couverture de risques - pour la sécurité
+En plus des avantages du compte Epargne 3 simple, la solution avec couverture risques, vous permet d'assurer:
+un capital décès
+une rente invalidité
+une libération totale des cotisations
+En cas de succession, votre capital est protégé et versé aux ayants droit conformément au règlement de la Fondation Epargne 3 de la BCN; il n'entre pas dans la masse successorale.
+avec dépôt - pour le rendement
+Donnez une impulsion nouvelle au rendement de votre épargne en investissant une partie de vos avoirs dans des titres.
+Avec les fonds de placement BCN Durable et Swisscanto, tout ou une partie de votre capital Epargne 3 est géré sous forme de titres de placement par des spécialistes. Vous générez ainsi un rendement supérieur sur le long terme.
+Quant au plan d'épargne BCN en fond de placement, il vous permet d'investir de manière automatique et régulière les sommes versées sur votre compte Epargne 3.
+Plan d'épargne en fonds
+Conditions
+L'ouverture d'un compte Epargne 3 est soumise aux conditions suivantes:
+Être âgé de 18 ans au moins
+Exercer une activité lucrative soumise à l'AVS / AI (possible jusqu'à 70 ans).
+Pas de frais de tenue de compte
+Pas de frais sur les transactions
+Règlement Epargne 3
+Ceci pourrait aussi vous intéresser
+Planification financière
+Voir plus
+Compte Epargne 3
+Voir plus
+Brochure Epargne 3
+Voir plus
+Nous contacter
+Lundi à Vendredi
+de 07h30 à 18h30
+Depuis la Suisse (numéro gratuit):
+0800 820 620
+Depuis l'étranger (tarif national)
++41 32 723 61 11
+Demande e-services
+Contact général
+Tutoriels et FAQ
+Privés
+Flexipack
+3e pilier
+Prêt hypothécaire
+e-services
+Cours et taux
+Simulateurs
+Entreprises
+Gérer vos paiements
+Comptes
+Cartes
+La BCN
+Informations clés
+Garantie des dépôts
+Actualités
+Agences et bancomats
+Postes ouverts
+PassionNE.ch
+© 2026 - Banque Cantonale Neuchâteloise, tous droits réservés.
+Informations légales et juridiques
+Cookies | Politique de protection des données | Traitement des données personnelles | Informations juridiques | Identification et prévention des conflits d'intérêts

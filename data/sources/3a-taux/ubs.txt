@@ -1,13 +1,10 @@
 URL: https://www.ubs.com/ch/fr/services/accounts-and-cards/interest-rates-privates.html
-Relevé: 2026-11-30T05:33:45+00:00
+Relevé: 2026-12-07T05:33:36+00:00
 Méthode: playwright
 Extrait retenu: Compte Fisca 3a UBS CHF 0,100%
 Validité: Valable à partir du 24e juin 2026
-Lignes 200-405 sur 405 (texte normalisé)
+Lignes 204-409 sur 409 (texte normalisé)
 ------------------------------------------------------------------------
-KeyClub
-Aperçu
-Comment ça marche
 Echanger des points
 Calculateur de points
 Prendre rendez-vous
@@ -49,16 +46,19 @@ Guides
 Guides
 Aperçu
 Guide hypothèques
+Lexique hypothèques
 Guides prévoyance
 Guides prévoyance
 Aperçu
 Webcasts
 Études et analyses
+Lexique prévoyance
 Guides placements
 Guides placements
 Aperçu
 Brochures et publications
 Webcasts
+Lexique de l'investissement
 Guide des finances au quotidien
 Guide famille
 YUMO by UBS

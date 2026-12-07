@@ -1,7 +1,7 @@
 URL: https://www.migrosbank.ch/fr/personnes-privees/prevoyance/pilier-3a/compte-3a.html
-Relevé: 2026-11-30T05:35:38+00:00
+Relevé: 2026-12-07T05:34:01+00:00
 Méthode: http
-Extrait retenu: Compte de prévoyance 3a rémunéré à 0,20% d'intérêts
+Extrait retenu: Compte de prévoyance 3a rémunéré à 0,200% d'intérêts
 Validité: -
 Lignes 241-458 sur 458 (texte normalisé)
 ------------------------------------------------------------------------
@@ -125,7 +125,7 @@ Activité indépendante
 Taux d'intérêt, frais et conditions
 Taux d'intérêt, frais et conditions
 Condition préalable: ce compte est réservé aux personnes privées âgées de 18 ans ou plus, qui perçoivent un revenu soumis à l'AVS et sont domiciliées en Suisse.
-Compte de prévoyance 3a rémunéré à 0,20% d'intérêts
+Compte de prévoyance 3a rémunéré à 0,200% d'intérêts
 Frais et conditions: ouverture, clôture, tenue de compte et relevés de compte entièrement gratuits
 Autres informations sur le prix et le produit
 Autres informations sur le prix et le produit

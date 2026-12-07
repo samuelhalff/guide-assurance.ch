@@ -1,5 +1,5 @@
 URL: https://www.bas.ch/fr/conditions-pour-personnes-privees
-Relevé: 2026-11-30T05:35:42+00:00
+Relevé: 2026-12-07T05:34:06+00:00
 Méthode: http
 Extrait retenu: Compte de prévoyance BAS 3 Taux d'intérêt Taux d'intérêt 0.200 %
 Validité: -
@@ -162,7 +162,7 @@ Durée 10 ans 1.00 %
 Le taux d'intérêt étant fixé pour toute la durée
 Le taux d'intérêt étant fixé pour toute la durée d'une obligation de caisse, vous ne pourrez pas bénéficier d'une éventuelle augmentation du niveau général des taux. Les obligations de caisse ne se négocient pas en bourse et ne peuvent être livrées physiquement.
 Offre pour les nouveaux fonds
-L'offre est valable pour les obligations de caisse souscrites grâce à l'apport de nouveaux fonds que vous déposez à la BAS dès le 1er avril Elle court jusqu'à fin 2026 au plus tard, sous réserve de modification des taux d'intérêts sur le marché et des besoins en fonds de la BAS.
+L'offre est valable pour les obligations de caisse souscrites grâce à l'apport de nouveaux fonds que vous déposez à la BAS dès le 1er avril. Les bulletins de souscription doivent nous parvenir jusqu'au 18 décembre 2026 afin que nous puissions les traiter à temps avant la fin de l'année.
 Livraison et dépôt des obligations de caisse BAS
 Mise sous dépôt
 Avec un compte BAS, la mise sous dépôt auprès de la BAS est gratuite.
