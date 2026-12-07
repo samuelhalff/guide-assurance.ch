@@ -1,0 +1,29 @@
+{
+ "_lisezmoi": "Recherches Google vues sans page adaptée, ajoutées chaque mois par scripts/seo/seo_mensuel.py. infra/refresh/actualites.py en prend une par semaine au plus (déclencheur « seo ») et la fait rédiger avec les contrôles habituels ; statut : en attente, essaye.",
+ "sujets": [
+  {
+   "requete": "how to work out contents insurance amount",
+   "angle": "Comment estimer le montant de l’assurance ménage nécessaire en Suisse romande : méthodes et critères à prendre en compte.",
+   "impressions": 14,
+   "position": 57.4,
+   "ajoute": "2026-12-07",
+   "statut": "en attente"
+  },
+  {
+   "requete": "primes assurance maladie 2027",
+   "angle": "Ce qu’il faut savoir sur l’évolution possible des primes d’assurance maladie en Suisse romande pour 2027  : explications et facteurs d’influence.",
+   "impressions": 13,
+   "position": 67.2,
+   "ajoute": "2026-12-07",
+   "statut": "en attente"
+  },
+  {
+   "requete": "choix de l'assurance obligatoire",
+   "angle": "Comprendre les critères à considérer pour choisir son assurance maladie obligatoire (LAMal) en Suisse romande.",
+   "impressions": 10,
+   "position": 22.1,
+   "ajoute": "2026-12-07",
+   "statut": "en attente"
+  }
+ ]
+}
