@@ -56,6 +56,7 @@ ok('vérif : West Bay', regles({ markdown: base.markdown + ' West Bay SA.' }).in
 ok('vérif : commission', regles({ markdown: base.markdown + ' Une commission est versée.' }).includes('mots interdits'));
 ok('vérif : recommandation', regles({ markdown: base.markdown + ' Nous recommandons ce modèle.' }).includes('mots interdits'));
 ok('vérif : envoi recommandé permis', regles({ markdown: base.markdown + ' Un envoi recommandé laisse une marge.' }).length === 0);
+ok('vérif : lettres recommandées et « en recommandé » permis', regles({ markdown: base.markdown + ' Les lettres recommandées partent en recommandé.' }).length === 0);
 ok('vérif : nom d’assureur', regles({ markdown: base.markdown + ' Selon Helsana.' }, { noms: ['Helsana'] }).includes('entreprise nommée'));
 ok('vérif : tiret long', regles({ markdown: base.markdown + ' Un tiret — ici.' }).includes('typographie'));
 ok('vérif : pas X mais Y', regles({ markdown: base.markdown + ' Ce n’est pas une hausse mais une baisse.' }).includes('tournure'));

@@ -19,7 +19,7 @@ const INTERDITS: { re: RegExp; motif: string }[] = [
   { re: new RegExp(["lem", "anis"].join(""), "i"), motif: "nom interdit (courtier partenaire)" },
   { re: /west\s*bay/i, motif: "West Bay hors pied de page" },
   { re: /\bcommissions?\b|\bcourtage\b|\bcourtier/i, motif: "rémunération ou courtage" },
-  { re: /(?<!(envoi|lettre|courrier|pli|par) )\brecommand\w*|\brecommend\w*/i, motif: "recommandation" }, // « envoi recommandé » permis
+  { re: /(?<!(envois?|lettres?|courriers?|plis?|par|en) )\brecommand\w*|\brecommend\w*/i, motif: "recommandation" }, // « envoi recommandé », « lettres recommandées », « en recommandé » permis
   { re: /\bnous conseillons\b|\bwe advise\b/i, motif: "conseil" },
   { re: /\bmeilleur(e|s|es)?\b|\bbest\b/i, motif: "superlatif commercial" },
   { re: /\b(le|la|les) moins cher(e|s|es)?\b|\bcheapest\b/i, motif: "« moins cher » (classement)" },

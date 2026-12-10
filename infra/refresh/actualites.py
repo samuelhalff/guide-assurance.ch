@@ -710,6 +710,9 @@ def nettoyer_en(art: dict) -> dict:
         if isinstance(x, str):
             x = re.sub(r"(?<=\d)\s*[–—]\s*(?=\d)", "-", x)
             x = re.sub(r"\s*[–—]\s*", ", ", x)
+            # « lettre recommandée » se dit registered letter ; recommended letter est un calque (et un mot refusé).
+            x = re.sub(r"\b([Rr])ecommended (letter|mail|post|delivery)", lambda m: ("R" if m[1] == "R" else "r") + "egistered " + m[2], x)
+            x = re.sub(r"\bby recommended\b", "by registered", x)
             x = re.sub(r"[\u202f\u00a0]+([;:!?])", r"\1", x)
             return x.replace("\u202f", " ").replace("\u00a0", " ")
         if isinstance(x, list):
