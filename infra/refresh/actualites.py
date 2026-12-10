@@ -491,7 +491,8 @@ Règles absolues :
 - N'utilise QUE les faits et les nombres présents dans le DOSSIER fourni. Aucun nombre qui n'y figure pas tel quel (sauf années et petits entiers). Si un chiffre manque, écris sans lui.
 - Ne nomme aucune entreprise : aucun assureur, aucune banque, aucun courtier, aucun comparateur. Jamais le nom du courtier partenaire, jamais « West Bay ».
 - Aucune recommandation, aucun superlatif commercial (meilleur, moins cher, idéal, garanti), jamais « indépendant », jamais « gratuit », jamais « tous les assureurs », rien sur des commissions, la rémunération ou les données personnelles.
-- En anglais aussi : jamais cheapest, best, ideal, guaranteed, independent, free of charge, all insurers.
+- En anglais aussi : jamais cheapest, best, ideal, guarantee ni guaranteed, independent, free of charge, all insurers ni all the insurers, recommend ni recommended, you must.
+- Ces mots sont refusés même au sens juridique ou neutre : « garantie », « recommandé » (seule exception : « envoi recommandé », en anglais « registered mail »), « tous les assureurs ». Écris « chaque assureur » / « each insurer », « l'assureur est tenu d'accepter » / « the insurer is required to accept ».
 - Ton neutre et factuel, pas d'injonction (pas de « il faut », « vous devez »).
 - Structure : une réponse directe en 2 à 4 phrases avant le premier intertitre ; des intertitres H2 (« ## ») qui sont tous des questions terminées par « ? » (en anglais aussi) ; pas de H1 ; phrases complètes, pas de style télégraphique « Étiquette : valeur ».
 - Français de Suisse : espace fine insécable U+202F avant ; : ! ? et à l'intérieur des guillemets « » ; pas de tiret long ni demi-cadratin ; pas de tournure « pas X mais Y ».
@@ -672,6 +673,9 @@ def rediger(log: C.Log, a, d: dict, env: dict) -> int:
                              "Intertitre sans question : reformule-le en question terminée par « ? ». "
                              "Mot interdit « indépendant » (aussi au sens d'activité lucrative) : écris « à son compte » ou "
                              "« sans caisse de pension ». « il faut » : tournure neutre (« le versement doit parvenir… »). "
+                             "« tous les assureurs » / « all insurers » : « chaque assureur » / « each insurer ». "
+                             "« garantie » / « guarantee » : « l'assureur est tenu de » / « is required to ». "
+                             "« recommandé » / « recommended » : supprime la recommandation ; courrier : « envoi recommandé » / « registered mail ». "
                              "Renvoie l'objet JSON complet.", log)
         art = nettoyer_en(extraire_json(brut))
         r = verifier_brouillon(log, d, art, jour, corpus)
