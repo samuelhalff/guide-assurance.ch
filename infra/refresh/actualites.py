@@ -473,8 +473,8 @@ REGLES = """Tu rédiges un article d'actualité pour guide-assurance.ch, un site
 Règles absolues :
 - N'utilise QUE les faits et les nombres présents dans le DOSSIER fourni. Aucun nombre qui n'y figure pas tel quel (sauf années et petits entiers). Si un chiffre manque, écris sans lui.
 - Ne nomme aucune entreprise : aucun assureur, aucune banque, aucun courtier, aucun comparateur. Jamais le nom du courtier partenaire, jamais « West Bay ».
-- Aucune recommandation, aucun superlatif commercial (meilleur, moins cher, idéal, garanti), jamais « indépendant », jamais « tous les assureurs », rien sur des commissions, la rémunération ou les données personnelles.
-- En anglais aussi : jamais cheapest, best, ideal, guaranteed, independent, all insurers.
+- Aucune recommandation, aucun superlatif commercial (meilleur, moins cher, idéal, garanti), jamais « indépendant », jamais « gratuit », jamais « tous les assureurs », rien sur des commissions, la rémunération ou les données personnelles.
+- En anglais aussi : jamais cheapest, best, ideal, guaranteed, independent, free of charge, all insurers.
 - Ton neutre et factuel, pas d'injonction (pas de « il faut », « vous devez »).
 - Structure : une réponse directe en 2 à 4 phrases avant le premier intertitre ; des intertitres H2 (« ## ») qui sont tous des questions terminées par « ? » (en anglais aussi) ; pas de H1 ; phrases complètes, pas de style télégraphique « Étiquette : valeur ».
 - Français de Suisse : espace fine insécable U+202F avant ; : ! ? et à l'intérieur des guillemets « » ; pas de tiret long ni demi-cadratin ; pas de tournure « pas X mais Y ».
@@ -683,9 +683,12 @@ def slugs(art: dict, jour: str) -> tuple[str, str]:
 
 
 def nettoyer_en(art: dict) -> dict:
-    """Anglais : pas d'espace fine (U+202F) ni insécable ; ponctuation collée au mot."""
+    """Anglais : pas d'espace fine (U+202F) ni insécable ; ponctuation collée au mot ; tirets longs et demi-cadratins
+    remplacés (intervalle chiffré : trait d'union ; incise : virgule), le contrôle typographique les refuse."""
     def n(x):
         if isinstance(x, str):
+            x = re.sub(r"(?<=\d)\s*[–—]\s*(?=\d)", "-", x)
+            x = re.sub(r"\s*[–—]\s*", ", ", x)
             x = re.sub(r"[\u202f\u00a0]+([;:!?])", r"\1", x)
             return x.replace("\u202f", " ").replace("\u00a0", " ")
         if isinstance(x, list):
