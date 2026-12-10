@@ -37,9 +37,9 @@
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_3_komplett"
  ],
  "mensuel": "2026-12",
- "dernier_releve": "2026-12-10T07:47:54+01:00",
- "dernier_statut": "ok",
- "dernier_message": "aucun déclencheur",
+ "dernier_releve": "2026-12-10T10:25:07+01:00",
+ "dernier_statut": "invalide",
+ "dernier_message": "FR, sources : moins de 2 sources officielles; EN, sources : moins de 2 sources officielles",
  "dernier_succes": "2026-12-10T07:47:54+01:00",
  "publication_en_attente": {
   "depuis": "2026-11-26T16:01:27+01:00",
