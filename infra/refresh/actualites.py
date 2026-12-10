@@ -66,8 +66,12 @@ SOURCES = {
         "https://www.bag.admin.ch/fr/assurance-maladie-comparaison-des-primes",
         "https://www.priminfo.admin.ch/fr/zahlen-und-fakten/praemiengenehmigung",
     ],
+    # Fedlex (OPP 3) ne rend qu'un message « activez JavaScript » : la page n'apportait rien au dossier et ne pouvait
+    # pas compter comme source lue. Pages officielles lisibles à la place (OFAS, État de Genève, décisions de la BNS).
     "taux3a": [
-        "https://www.fedlex.admin.ch/eli/cc/1985/1778_1778_1778/fr",
+        "https://www.bsv.admin.ch/fr/le-troisieme-pilier",
+        "https://www.ge.ch/taux-donnees-fiscales/deduction-cotisations-au-3e-pilier",
+        "https://www.snb.ch/fr/the-snb/mandates-goals/monetary-policy/decisions",
     ],
     # Le communiqué de la décision (lien du flux RSS) est ajouté au moment du déclenchement. Seul, il ne fait qu'une
     # source officielle et le contrôle en exige 2 : la page des décisions de la BNS et celle de l'OFAS sur le 3e pilier
