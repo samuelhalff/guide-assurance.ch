@@ -69,7 +69,13 @@ SOURCES = {
     "taux3a": [
         "https://www.fedlex.admin.ch/eli/cc/1985/1778_1778_1778/fr",
     ],
-    "bns": [],  # le communiqué de la décision (lien du flux RSS) est ajouté au moment du déclenchement
+    # Le communiqué de la décision (lien du flux RSS) est ajouté au moment du déclenchement. Seul, il ne fait qu'une
+    # source officielle et le contrôle en exige 2 : la page des décisions de la BNS et celle de l'OFAS sur le 3e pilier
+    # (lisibles sans JavaScript, contrairement à Fedlex) complètent le dossier.
+    "bns": [
+        "https://www.snb.ch/fr/the-snb/mandates-goals/monetary-policy/decisions",
+        "https://www.bsv.admin.ch/fr/le-troisieme-pilier",
+    ],
     "mensuel": [
         "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr",
     ],
