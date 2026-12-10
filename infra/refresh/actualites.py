@@ -80,8 +80,12 @@ SOURCES = {
         "https://www.snb.ch/fr/the-snb/mandates-goals/monetary-policy/decisions",
         "https://www.bsv.admin.ch/fr/le-troisieme-pilier",
     ],
+    # Fedlex (LAMal) ne rend qu'un message « activez JavaScript » : pages de l'OFSP et de Priminfo à la place, lisibles
+    # sans JavaScript ; SOURCES_MENSUEL_MOIS ajoute la page propre au thème du mois.
     "mensuel": [
-        "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr",
+        "https://www.bag.admin.ch/fr/assurance-maladie-lessentiel-en-bref",
+        "https://www.priminfo.admin.ch/fr/versicherungen/grundversicherung",
+        "https://www.priminfo.admin.ch/fr/versicherungen/infos",
     ],
     "seo": [],  # les sources des pages du site les plus proches de la requête sont ajoutées (dossier())
 }
@@ -96,6 +100,17 @@ SOURCES_MENSUEL_3A = [
     "https://faq.bsv.admin.ch/fr/prevoyance-professionnelle-et-3e-pilier/rachats-dans-le-pilier-3a/quel-est-le-montant-maximal-dun",
     "https://faq.bsv.admin.ch/fr/3e-pilier/rachats-dans-le-pilier-3a/quelle-est-lecheance-pour-effectuer-un-rachat",
 ]
+SOURCES_MENSUEL_MOIS = {  # page officielle propre au thème du mois (MENSUEL), en plus des pages du dossier mensuel
+    3: ["https://www.priminfo.admin.ch/fr/versicherungen/verbilligung"],
+    4: ["https://www.bag.admin.ch/fr/assurance-maladie-assurances-impliquant-un-choix-limite-des-fournisseurs-de-prestations"],
+    5: ["https://www.bag.admin.ch/fr/assurance-maladie-assures-domicilies-en-suisse"],
+    6: ["https://www.bag.admin.ch/fr/assurance-maladie-assurances-complementaires",
+        "https://www.priminfo.admin.ch/fr/versicherungen/zusatzversicherungen"],
+    7: ["https://www.bag.admin.ch/fr/assurance-maladie-comparaison-des-primes"],
+    9: ["https://www.bag.admin.ch/fr/assurance-maladie-comparaison-des-primes"],
+    10: ["https://www.priminfo.admin.ch/fr/sparen/grundversicherung"],
+    11: ["https://www.priminfo.admin.ch/fr/sparen/grundversicherung"],
+}
 DONNEES_MENSUEL_3A = ["site/src/data/taux-3a.json", "site/src/data/taux-3a-historique.json"]
 COMMUNES_3A = C.ROOT / "data" / "csv" / "economie-impot-3a-communes-2026.csv"
 DONNEES = {
@@ -381,9 +396,11 @@ def est_3a(d: dict, seul: bool = False) -> bool:
 
 def dossier_mensuel(d: dict, cle: str) -> list[str]:
     """Sources (cle « sources ») ou données (« donnees ») du dossier, selon le sujet et le mois du rendez-vous."""
-    base = (SOURCES if cle == "sources" else DONNEES)[d["sujet"]]
+    base = list((SOURCES if cle == "sources" else DONNEES)[d["sujet"]])
+    if cle == "sources" and d["sujet"] == "mensuel":
+        base = list(dict.fromkeys(base + SOURCES_MENSUEL_MOIS.get(d.get("mois") or 0, [])))
     if not est_3a(d):
-        return list(base)
+        return base
     trois_a = SOURCES_MENSUEL_3A if cle == "sources" else DONNEES_MENSUEL_3A
     return list(dict.fromkeys(trois_a + ([] if est_3a(d, seul=True) else list(base))))
 
