@@ -27,6 +27,7 @@
   "https://www.snb.ch/fr/publications/communication/press-releases-restricted/pre_20260319",
   "https://www.snb.ch/fr/publications/communication/press-releases-restricted/pre_20260618",
   "https://www.snb.ch/fr/publications/communication/press-releases-restricted/pre_20260924",
+  "https://www.snb.ch/fr/publications/communication/press-releases-restricted/pre_20261210",
   "https://www.snb.ch/fr/publications/communication/press-releases/2025/pre_20251023_1",
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2025/quartbul_2025_1_komplett",
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2025/quartbul_2025_2_komplett",
@@ -37,28 +38,10 @@
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_3_komplett"
  ],
  "mensuel": "2026-12",
- "dernier_releve": "2026-12-10T10:25:07+01:00",
- "dernier_statut": "invalide",
- "dernier_message": "FR, sources : moins de 2 sources officielles; EN, sources : moins de 2 sources officielles",
- "dernier_succes": "2026-12-10T07:47:54+01:00",
- "publication_en_attente": {
-  "depuis": "2026-11-26T16:01:27+01:00",
-  "raison": "Déployé, mais la vérification en ligne a échoué : https://guide-assurance.ch/actualites/versement-3a-montant-maximal-et-deduction-avant-31-decembre/ répond HTTP 404 ; https://guide-assurance.ch/en/news/pillar-3a-maximum-amount-and-tax-deduction-before-year-end/ répond HTTP 404",
-  "checks": [
-   {
-    "url": "/actualites/versement-3a-montant-maximal-et-deduction-avant-31-decembre/",
-    "out": "actualites/versement-3a-montant-maximal-et-deduction-avant-31-decembre/index.html",
-    "values": [
-     "versement\\-3a\\-montant\\-maximal\\-et\\-deduction\\-avant\\-31\\-decembre"
-    ]
-   },
-   {
-    "url": "/en/news/pillar-3a-maximum-amount-and-tax-deduction-before-year-end/",
-    "out": "en/news/pillar-3a-maximum-amount-and-tax-deduction-before-year-end/index.html",
-    "values": [
-     "pillar\\-3a\\-maximum\\-amount\\-and\\-tax\\-deduction\\-before\\-year\\-end"
-    ]
-   }
-  ]
- }
+ "dernier_releve": "2026-12-10T10:54:32+01:00",
+ "dernier_statut": "publie",
+ "dernier_message": "bns-taux-directeur-3a-decembre-2026 publié",
+ "dernier_succes": "2026-12-10T10:54:32+01:00",
+ "publication_en_attente": null,
+ "derniere_publication": "2026-12-10T10:54:32+01:00"
 }
