@@ -1,5 +1,5 @@
 URL: https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/3e-pilier
-Relevé: 2026-12-07T05:33:58+00:00
+Relevé: 2026-12-14T05:38:51+00:00
 Méthode: http
 Extrait retenu: Taux d'intérêt créditeur 0,2500%
 Validité: -
