@@ -35,13 +35,14 @@
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2025/quartbul_2025_4_komplett",
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_1_komplett",
   "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_2_komplett",
-  "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_3_komplett"
+  "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_3_komplett",
+  "https://www.snb.ch/fr/publications/quarterly-bulletin/2026/quartbul_2026_4_komplett"
  ],
  "mensuel": "2026-12",
- "dernier_releve": "2026-12-16T10:18:36+01:00",
+ "dernier_releve": "2026-12-17T07:38:59+01:00",
  "dernier_statut": "ok",
  "dernier_message": "aucun déclencheur",
- "dernier_succes": "2026-12-16T10:18:36+01:00",
+ "dernier_succes": "2026-12-17T07:38:59+01:00",
  "publication_en_attente": null,
  "derniere_publication": "2026-12-10T10:54:32+01:00"
 }
