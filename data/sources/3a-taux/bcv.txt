@@ -1,5 +1,5 @@
 URL: https://www.bcv.ch/fr/home/informations-financieres/taux-et-tarifs/taux-et-tarifs-clientele-privee.html
-Relevé: 2026-12-14T05:38:47+00:00
+Relevé: 2026-12-21T05:33:06+00:00
 Méthode: http
 Extrait retenu: Comptes de prévoyance Rémunération actuelle Epargne 3 0,05% Epargne 3 Jeunes 0,50%
 Validité: -

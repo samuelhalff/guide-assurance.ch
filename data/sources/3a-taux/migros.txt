@@ -1,9 +1,9 @@
 URL: https://www.migrosbank.ch/fr/personnes-privees/prevoyance/pilier-3a/compte-3a.html
-Relevé: 2026-12-14T05:38:56+00:00
+Relevé: 2026-12-21T05:33:17+00:00
 Méthode: http
 Extrait retenu: Compte de prévoyance 3a rémunéré à 0,200% d'intérêts
 Validité: -
-Lignes 241-460 sur 460 (texte normalisé)
+Lignes 241-458 sur 458 (texte normalisé)
 ------------------------------------------------------------------------
 Calculateur crédit
 Crédit Privé
@@ -149,8 +149,6 @@ Comment le capital du pilier 3a est-il imposé?
 Comment le capital du pilier 3a est-il imposé?
 Est-il possible de résilier le pilier 3a de manière anticipée?
 Est-il possible de résilier le pilier 3a de manière anticipée?
-Assistant numérique
-En ligne
 Personnes privées
 Comptes
 Hypothèques

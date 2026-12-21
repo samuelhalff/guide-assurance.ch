@@ -1,9 +1,9 @@
 URL: https://www.ubs.com/ch/fr/services/accounts-and-cards/interest-rates-privates.html
-Relevé: 2026-12-14T05:38:34+00:00
+Relevé: 2026-12-21T05:32:49+00:00
 Méthode: playwright
 Extrait retenu: Compte Fisca 3a UBS CHF 0,100%
 Validité: Valable à partir du 24e juin 2026
-Lignes 204-409 sur 409 (texte normalisé)
+Lignes 204-413 sur 413 (texte normalisé)
 ------------------------------------------------------------------------
 Echanger des points
 Calculateur de points
@@ -175,6 +175,10 @@ Bancomat
 Carrière
 Media
 Investor Relations
+Note sur Google au
+16 déc. 2026
+4.2
+UBS, Bahnhofstrasse 45, 8001 Zurich
 Changer de domicile Suisse
 Découvrez UBS.com
 Découvrez UBS.com

@@ -1,9 +1,9 @@
 URL: https://www.bas.ch/fr/conditions-pour-personnes-privees
-Relevé: 2026-12-14T05:39:00+00:00
+Relevé: 2026-12-21T05:33:22+00:00
 Méthode: http
 Extrait retenu: Compte de prévoyance BAS 3 Taux d'intérêt Taux d'intérêt 0.200 %
 Validité: -
-Lignes 144-369 sur 369 (texte normalisé)
+Lignes 143-349 sur 349 (texte normalisé)
 ------------------------------------------------------------------------
 2 0,03 % du montant de l'achat, mais au moins une partie des frais d'émission de CHF 25.–, réparti entre les investisseuses et investisseurs du mois correspondant.
 Hypothèque SARON BAS
@@ -144,25 +144,6 @@ Durée 8 ans 0.55 %
 Durée 9 ans 0.65 %
 Durée 10 ans 0.70 %
 *La durée choisie est ferme.
-Livraison et dépôt des obligations de caisse BAS
-Mise sous dépôt
-Avec un compte BAS, la mise sous dépôt auprès de la BAS est gratuite.
-Livraison
-Nous ne proposons pas la livraison physique d'obligations de caisse BAS et d'obligations de caisse d'encouragement BAS. En effet, la protection des dépôts de la clientèle bancaire ne couvre les obligations de caisse que lorsqu'elles sont mises sous dépôt auprès de la banque émettrice.
-Obligation de caisse BAS Nouveaux fonds
-Obligation de caisse BAS Nouveaux fonds
-Taux d'intérêt
-Durée* Taux d'intérêt
-Durée 2 ans 0.30 %
-Durée 3 ans 0.35 %
-Durée 5 ans 0.50 %
-Durée 7 ans 0.75 %
-Durée 10 ans 1.00 %
-*La durée choisie est ferme.
-Le taux d'intérêt étant fixé pour toute la durée
-Le taux d'intérêt étant fixé pour toute la durée d'une obligation de caisse, vous ne pourrez pas bénéficier d'une éventuelle augmentation du niveau général des taux. Les obligations de caisse ne se négocient pas en bourse et ne peuvent être livrées physiquement.
-Offre pour les nouveaux fonds
-L'offre est valable pour les obligations de caisse souscrites grâce à l'apport de nouveaux fonds que vous déposez à la BAS dès le 1er avril. Les bulletins de souscription doivent nous parvenir jusqu'au 18 décembre 2026 afin que nous puissions les traiter à temps avant la fin de l'année.
 Livraison et dépôt des obligations de caisse BAS
 Mise sous dépôt
 Avec un compte BAS, la mise sous dépôt auprès de la BAS est gratuite.

@@ -1,5 +1,5 @@
 URL: https://www.bcf.ch/fr/prives/prevoyance-et-assurances/comptes-de-prevoyance/compte-epargne3
-Relevé: 2026-12-14T05:38:49+00:00
+Relevé: 2026-12-21T05:33:09+00:00
 Méthode: http
 Extrait retenu: Tarifs et conditions Monnaie CHF Taux d'intérêt 0.400%
 Validité: -
