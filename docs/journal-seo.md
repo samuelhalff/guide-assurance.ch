@@ -26,4 +26,4 @@ L’inspection complète des 136 URLs signale aussi un type invalide pour `inclu
 
 | Changement | Commit | Motif |
 |---|---|---|
-| Page LAA entreprise (FR/EN), section « Ce que cette page ne couvre pas » : un paragraphe sur la solvabilité des employeurs, avec le chiffre OFS des faillites d’entreprises 2025 (communiqué du 21.05.2026, ajouté aux sources) et un lien contextuel vers l’étude de Justeo sur le secteur fiduciaire suisse, administrateur commun signalé dans la phrase. `updated` inchangé : le fond LAA n’a pas changé. | (cette PR) | Lien éditorial unique par langue, ancre descriptive ; à mesurer sur 4 à 6 semaines. |
+| Page LAA entreprise (FR/EN), section « Ce que cette page ne couvre pas » : un paragraphe sur la solvabilité des employeurs, avec le chiffre OFS des faillites d’entreprises 2025 (communiqué du 21.05.2026, ajouté aux sources) et un lien contextuel vers l’étude de Justeo sur le secteur fiduciaire suisse, lien avec l’éditeur signalé dans la phrase. `updated` inchangé : le fond LAA n’a pas changé. | (cette PR) | Lien éditorial unique par langue, ancre descriptive ; à mesurer sur 4 à 6 semaines. |
