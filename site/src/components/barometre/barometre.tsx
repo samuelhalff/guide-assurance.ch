@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { FaqSections, type FaqOutil } from "@/components/site/faq-sections";
 import {
@@ -205,6 +206,15 @@ export function BarometreCanton({ code, l }: { code: string; l: Locale }) {
   return (
     <>
       <p className="intro lead-barometre">{leadCanton(code, l)}</p>
+      {code === "VS" && (
+        <p>
+          {fr ? (
+            <>Vous cherchez le montant d’une aide ? Consultez le <Link href="/assurance-maladie/subsides/#vs">barème des subsides du Valais</Link>.</>
+          ) : (
+            <>Looking for help with your premiums? See the <Link href="/en/health-insurance/premium-subsidies/#vs">Valais subsidy scale</Link>.</>
+          )}
+        </p>
+      )}
       <aside className="faits-barometre" aria-labelledby="t-faits">
         <Alert>
           <AlertTitle id="t-faits">{fr ? "L’essentiel" : "Key facts"}</AlertTitle>
