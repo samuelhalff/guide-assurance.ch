@@ -30,6 +30,7 @@ sources:
   - { label: "Art. 13 OLAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1983/38_38_38/fr#art_13" }
   - { label: "Federal Council, optional LAA for self-employed people (26.08.2026)", url: "https://www.admin.ch/fr/newnsb/P_c0hgxJcfqVQzdzgRJ6z" }
   - { label: "Suva", url: "https://www.suva.ch" }
+  - { label: "FSO, Bankruptcy Statistics 2025 (21.05.2026)", url: "https://www.bfs.admin.ch/news/en/2026-0589" }
   - { label: "Art. 59 LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_59" }
   - { label: "Art. 59a LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_59_a" }
   - { label: "Art. 69 LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_69" }
@@ -81,3 +82,5 @@ For the employee side, the page [Accident insurance](/en/accident-insurance/) ex
 ## What this page does not cover
 
 This page calculates no LAA premium and does not detail the full list of activities subject to Suva. That list is in art. 66 LAA and in the OLAA, and [Suva](https://www.suva.ch) gives information on its scope. Accident insurance statistics are published on [unfallstatistik.ch](https://www.unfallstatistik.ch).
+
+It does not cover employers’ solvency either. On that point, the Federal Statistical Office (FSO, press release of 21.05.2026) counted 12,485 bankruptcy proceedings opened against companies in 2025, 61.2% more than the previous year. The FSO says this rise may be due to a change in legislation that now allows bankruptcy proceedings to be opened for unpaid public-law claims. Justeo, a brand of a fiduciary firm that shares a board member with the publisher of this site, brings these figures together in its [federal statistics on fiduciary firms and bankruptcies](https://justeo.ch/en/guides/swiss-fiduciary-sector-statistics/).

@@ -21,3 +21,9 @@ Correction : description et auteur explicites de la source, type `Organization` 
 Un contrôle du HTML généré examine tous les `Dataset`, y compris ceux imbriqués : nom, description de 50 à 5 000 caractères, auteur nommé et résolu dans la page, et éditeur valide s’il existe. Il reproduit 68 défauts sur le HTML antérieur, puis les deux sources incomplètes des pages UE/AELE au premier rebuild. La disparition des alertes Google reste à confirmer après une exploration postérieure à la mise en ligne.
 
 L’inspection complète des 136 URLs signale aussi un type invalide pour `includedInDataCatalog` sur dix pages du baromètre déjà explorées. La référence pointait vers notre `WebSite`, pas un `DataCatalog`. Cette déclaration facultative incorrecte est retirée ; les auteurs, sources, descriptions et liens des jeux restent présents. Le contrôle HTML reproduit le défaut sur les quatorze pages FR/EN du baromètre et le bloque désormais.
+
+## 22.12.2026
+
+| Changement | Commit | Motif |
+|---|---|---|
+| Page LAA entreprise (FR/EN), section « Ce que cette page ne couvre pas » : un paragraphe sur la solvabilité des employeurs, avec le chiffre OFS des faillites d’entreprises 2025 (communiqué du 21.05.2026, ajouté aux sources) et un lien contextuel vers l’étude de Justeo sur le secteur fiduciaire suisse, administrateur commun signalé dans la phrase. `updated` inchangé : le fond LAA n’a pas changé. | (cette PR) | Lien éditorial unique par langue, ancre descriptive ; à mesurer sur 4 à 6 semaines. |

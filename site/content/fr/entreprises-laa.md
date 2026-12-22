@@ -29,6 +29,7 @@ sources:
   - { label: "Art. 13 OLAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1983/38_38_38/fr#art_13" }
   - { label: "Conseil fédéral, LAA facultative des travailleurs à leur compte (26.08.2026)", url: "https://www.admin.ch/fr/newnsb/P_c0hgxJcfqVQzdzgRJ6z" }
   - { label: "Suva", url: "https://www.suva.ch" }
+  - { label: "OFS, Statistique des poursuites et des faillites 2025 (21.05.2026)", url: "https://www.bfs.admin.ch/news/fr/2026-0589" }
   - { label: "Art. 59 LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_59" }
   - { label: "Art. 59a LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_59_a" }
   - { label: "Art. 69 LAA (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/fr#art_69" }
@@ -80,3 +81,5 @@ Côté salarié, la page [Assurance accident](/assurance-accident/) explique la 
 ## Ce que cette page ne couvre pas
 
 Cette page ne calcule aucune prime LAA et ne détaille pas la liste complète des activités soumises à la Suva. Cette liste figure à l’art. 66 LAA et dans l’OLAA ; la [Suva](https://www.suva.ch) renseigne sur son champ. Les statistiques de l’assurance-accidents sont publiées sur [unfallstatistik.ch](https://www.unfallstatistik.ch).
+
+Elle ne traite pas non plus de la solvabilité des employeurs. Sur ce point, l’Office fédéral de la statistique (communiqué du 21.05.2026) a recensé 12 485 procédures de faillite ouvertes contre des entreprises en 2025, soit 61,2 % de plus que l’année précédente. L’OFS indique que cette hausse pourrait s’expliquer par la modification de la base légale, qui permet désormais d’ouvrir une procédure de faillite en cas de créances de droit public impayées. Justeo, marque d’une fiduciaire qui a un administrateur en commun avec l’éditeur de ce site, réunit ces chiffres dans ses [statistiques fédérales sur les fiduciaires et les faillites](https://justeo.ch/fr/guides/secteur-fiduciaire-suisse-chiffres/).
