@@ -17,7 +17,7 @@
 //  9. rappel sous condition : aucun lien vers le formulaire d’une porte au public surtout en France avant la condition de résidence.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { PUBLIC_HORS_SUISSE, TEXTE_RESIDENCE } from '../src/lib/eligibilite-rappel.ts';
+import { PUBLIC_HORS_SUISSE, RESSOURCES_HORS_SUISSE, TEXTE_RESIDENCE } from '../src/lib/eligibilite-rappel.ts';
 
 const t0 = performance.now();
 const SITE = 'https://guide-assurance.ch';
@@ -314,18 +314,27 @@ else {
 
 /* ---------- 9. Rappel sous condition (src/lib/eligibilite-rappel.ts) ----------
    Un lien vers le formulaire d'une porte dont le public habite surtout en France (frontaliers) n'apparaît jamais avant la
-   phrase qui dit la condition de résidence. Adresses du formulaire : DEMANDE de src/lib/demande.ts (/demande/<porte>/). */
+   phrase qui dit la condition de résidence. Adresses du formulaire : DEMANDE et RAPPEL de src/lib/demande.ts
+   (/demande/<porte>/, formulaire court /demande/rappel/). Pages au public surtout en France : celles des ressources
+   RESSOURCES_HORS_SUISSE et toute page qui dit la condition ; aucun lien d'appel (formulaire de la porte ou formulaire court,
+   tête comprise) n'y précède la condition. */
 const BASE_DEMANDE: Record<string, string> = { fr: '/demande/', en: '/en/request/' };
+// RAPPEL de src/lib/demande.ts (non importable ici : alias @shared) ; une adresse périmée échoue ci-dessous (page absente).
+const RAPPEL: Record<string, string> = { fr: '/demande/rappel/', en: '/en/request/call-back/' };
+for (const u of Object.values(RAPPEL)) if (![...pages.values()].some((p) => p.url === u)) ko(R9, u, 'formulaire court absent de l’export (adresse RAPPEL changée ?)');
+const PAGES_HORS_SUISSE = new Set(Object.values(RESSOURCES_HORS_SUISSE).flatMap((l) => l.map((r) => r.href)));
+for (const href of PAGES_HORS_SUISSE) if (![...pages.values()].some((p) => p.url === href)) ko(R9, href, 'page au public surtout en France absente de l’export');
 for (const p of pages.values()) {
   const loc = p.lang.startsWith('en') ? 'en' : 'fr';
   if (p.url.startsWith(BASE_DEMANDE[loc])) continue;
   const condition = norm(TEXTE_RESIDENCE[loc].condition);
-  for (const porte of PUBLIC_HORS_SUISSE) {
-    const cible = `${BASE_DEMANDE[loc]}${porte}/`;
-    for (const m of p.body.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) {
-      if (m[1].split(/[?#]/)[0] !== cible) continue;
-      if (!texte(p.body.slice(0, m.index)).includes(condition)) ko(R9, p.url, `lien vers ${cible} avant la condition de résidence`);
-    }
+  const horsSuisse = PAGES_HORS_SUISSE.has(p.url) || texte(p.body).includes(condition);
+  const cibles = new Set(PUBLIC_HORS_SUISSE.map((porte) => `${BASE_DEMANDE[loc]}${porte}/`));
+  if (horsSuisse) cibles.add(RAPPEL[loc]);
+  for (const m of p.body.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) {
+    const cible = m[1].split(/[?#]/)[0];
+    if (!cibles.has(cible)) continue;
+    if (!texte(p.body.slice(0, m.index)).includes(condition)) ko(R9, p.url, `lien vers ${cible} avant la condition de résidence`);
   }
 }
 

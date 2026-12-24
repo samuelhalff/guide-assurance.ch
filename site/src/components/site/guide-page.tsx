@@ -146,7 +146,7 @@ export function GuidePage({
   return (
     <div className={landing ? "page-guide page-landing" : "page-guide"}>
       <JsonLd data={ld} />
-      <SiteHeader current={rubrique} locale={locale} altPath={altPath} />
+      <SiteHeader current={rubrique} locale={locale} altPath={altPath} sujet={porte ?? landing?.sujet} />
       <main id="contenu">
         <div className="wrap">
           <Breadcrumbs items={miettes} locale={locale} />

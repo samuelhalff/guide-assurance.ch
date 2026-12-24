@@ -380,7 +380,7 @@ export function PagePrimesUe({ locale }: { locale: Locale }) {
   return (
     <div className="page-outil">
       <JsonLd data={ld} />
-      <SiteHeader current={t.nav} locale={locale} altPath={t.alt} />
+      <SiteHeader current={t.nav} locale={locale} altPath={t.alt} sujet="frontaliers" />
       <main id="contenu">
         <div className="wrap">
           <Breadcrumbs items={t.miettes} locale={locale} />
