@@ -12,6 +12,7 @@
 //  5. sitemap.xml sans <priority> ni <changefreq>, chaque <loc> existe, est indexable et auto-canonique ; chaque page indexable
 //     figure dans le sitemap ; llms.txt et llms-full.txt n'ont que des liens absolus et aucun gabarit non interpolé.
 //  6. noms accessibles : aria-label contenant le texte visible, listes déroulantes nommées (détail en §6 plus bas).
+//  7. tableaux : tableaux du contenu empilables sur mobile (data-label), pas de renseignement répété (détail en §7).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -23,7 +24,7 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>(); // règle → messages
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
-const R6 = '6. noms accessibles';
+const R6 = '6. noms accessibles', R7 = '7. tableaux';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -266,13 +267,37 @@ for (const p of pages.values()) {
   }
 }
 
+/* ---------- 7. Tableaux ---------- */
+// a) Tableau du contenu (Markdown) de trois colonnes ou plus : chaque cellule porte data-label (en-tête de sa colonne), que
+//    le CSS affiche sur mobile où les lignes s'empilent : toutes les valeurs restent visibles sans défilement horizontal.
+// b) Cellule du tableau des solutions 3a en titres : un même renseignement (« minimum ») n'y figure qu'une fois.
+let nbTableaux = 0;
+for (const p of pages.values()) {
+  for (const m of p.body.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)) {
+    // Tableau Markdown (marked) : <table> nu, ou marqué tableau-empile, et en-têtes sans scope (les tableaux écrits en JSX
+    // portent data-slot, une classe propre ou scope="col").
+    if (!/^(\s+class="tableau-empile")?$/.test(m[1]) || /<th\b[^>]*\bscope=/.test(m[2])) continue;
+    nbTableaux++;
+    const nbCol = (/<thead>[\s\S]*?<\/thead>/i.exec(m[2])?.[0].match(/<th\b/gi) ?? []).length;
+    if (nbCol < 3) continue;
+    if (!m[1].includes('tableau-empile')) ko(R7, p.url, `tableau de ${nbCol} colonnes sans classe tableau-empile`);
+    const corps = /<tbody>([\s\S]*?)<\/tbody>/i.exec(m[2])?.[1] ?? '';
+    for (const td of corps.matchAll(/<td\b([^>]*)>/gi)) if (!attrs(`<t ${td[1]}>`)['data-label']) { ko(R7, p.url, `cellule sans data-label dans un tableau de ${nbCol} colonnes`); break; }
+  }
+  for (const m of p.body.matchAll(/<table\b[^>]*\btable-taux\b[\s\S]*?<\/table>/gi))
+    for (const td of m[0].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)) {
+      const n = (texte(td[1]).match(/\bminimum\b/gi) ?? []).length;
+      if (n > 1) ko(R7, p.url, `« minimum » répété dans une cellule : ${texte(td[1]).slice(0, 80)}`);
+    }
+}
+
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5, R6]) {
+for (const r of [R1, R2, R3, R4, R5, R6, R7]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);
 }
-console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${nbNoms} noms accessibles, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
+console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${nbNoms} noms accessibles, ${nbTableaux} tableaux du contenu, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
 process.exit(total ? 1 : 0);

@@ -79,6 +79,22 @@
 .prose table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .prose th,.prose td{white-space:nowrap;padding:8px 12px 8px 0;vertical-align:top}
 .prose td:first-child,.prose th:first-child{white-space:normal;min-width:7em}
+/* Mobile : un tableau de trois colonnes ou plus (lib/content/pages.ts, empilerTableaux) s'empile, une ligne par bloc :
+   la première cellule en titre, puis chaque valeur précédée de l'en-tête de sa colonne (data-label). Plus de défilement
+   horizontal ni de colonne cachée hors écran ; l'en-tête reste dans le tableau pour les lecteurs d'écran. Deux colonnes :
+   le texte passe à la ligne au lieu de déborder. */
+@media (max-width:719px){
+  .prose td,.prose th{white-space:normal}
+  .prose table.tableau-empile{display:block;overflow:visible}
+  .prose table.tableau-empile thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .prose table.tableau-empile tbody,.prose table.tableau-empile tr{display:block}
+  .prose table.tableau-empile tr{padding:var(--s2) 0;border-top:1px solid var(--filet)}
+  .prose table.tableau-empile tr:last-child{border-bottom:1px solid var(--filet)}
+  .prose table.tableau-empile td{display:grid;grid-template-columns:minmax(5.5em,38%) minmax(0,1fr);gap:var(--s2);padding:2px 0;min-width:0;text-align:left;border-bottom:0}
+  .prose table.tableau-empile td::before{content:attr(data-label);font:600 16px var(--font-archivo-narrow);color:var(--encre-2)}
+  .prose table.tableau-empile td:first-child{display:block;font-weight:700;padding-bottom:var(--s1)}
+  .prose table.tableau-empile td:first-child::before{content:none}
+}
 
 /* Pages produit en landing (lib/landing.ts) : tête avec H1, réponse en une ligne, action principale (formulaire du
    comparateur, simulateur ou rappel), ligne d'intégrité, puis deux listes courtes. Mobile d'abord : texte, action, listes ;
