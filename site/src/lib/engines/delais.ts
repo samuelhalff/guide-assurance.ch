@@ -127,6 +127,12 @@ export function aujourdhuiZurich(maintenant: Date = new Date()): Date {
   return new Date(v("year"), v("month") - 1, v("day"));
 }
 
+/* Même jour au format AAAA-MM-JJ (date initiale passée du HTML statique aux calculateurs). */
+export const isoZurich = (maintenant: Date = new Date()): string => {
+  const d = aujourdhuiZurich(maintenant);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
 export type Changement = { debut: Date; dl: Date; dlLegal: Date | null; franchise300: boolean };
 export type CalendrierLamal = { echu: Changement | null; janvier: Changement; juillet: Changement };
 const lendemain = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);

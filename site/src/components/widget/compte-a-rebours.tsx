@@ -1,17 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { jours, lamal } from "@/lib/engines/delais";
+import { aujourdhuiZurich, jours, lamal } from "@/lib/engines/delais";
 import type { Locale } from "@/lib/i18n";
 import { d0, dateTexte } from "@/lib/dates";
 import { ESPACE_FINE as T } from "@/lib/nombres";
 
 /* Compte à rebours jusqu'au dernier jour de réception de la résiliation LAMal (30 novembre, art. 7, al. 2, LAMal).
-   Calculé avec la date de l'appareil ; le HTML statique porte la date du build, remplacée dès l'affichage. */
+   Calculé avec le jour de Zurich (aujourdhuiZurich), quel que soit le fuseau de l'appareil ; le HTML statique porte la date du build, remplacée dès l'affichage. */
 
 export function CompteARebours({ l, aujourdhuiIso, lien }: { l: Locale; aujourdhuiIso: string; lien: string }) {
   const fr = l === "fr";
   const [today, setToday] = useState(() => d0(new Date(`${aujourdhuiIso}T00:00`)));
-  useEffect(() => setToday(d0(new Date())), []);
+  useEffect(() => setToday(aujourdhuiZurich()), []);
   const r = lamal(today, false);
   const dl = r.dl!;
   const debut = new Date(r.fin!.getFullYear() + 1, 0, 1);

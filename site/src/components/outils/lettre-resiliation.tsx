@@ -73,7 +73,7 @@ export function LettreResiliation({ aujourdhuiIso, locale = "fr" }: { aujourdhui
   const fmtUI = isEn ? fmtEn : fmt;
   const OUTILS = outils(locale);
   const [today, setToday] = useState(() => d0(new Date(`${aujourdhuiIso}T00:00`)));
-  useEffect(() => setToday(d0(new Date())), []);
+  useEffect(() => setToday(D.aujourdhuiZurich()), []);
   const [type, setType] = useState<"lamal" | "lca">("lamal");
   const [modele, setModele] = useState<"standard" | "autre">("autre");
   const [annuel, setAnnuel] = useState<"non" | "oui">("non");

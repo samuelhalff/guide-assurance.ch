@@ -13,7 +13,7 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
-import { CONDITION_JUILLET, aujourdhuiZurich, majuscule } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule, isoZurich } from "@/lib/engines/delais";
 import { textesDelais } from "@/lib/delais-textes";
 
 /* English version of /lettre-resiliation/: English interface, same engine. The letter itself stays in French. */
@@ -120,7 +120,7 @@ export default function Page() {
             title="Swiss health insurance cancellation letter"
             text="Prepare a LAMal or supplementary insurance cancellation letter, with the deadline calculated under the law."
           />
-          <LettreResiliation locale="en" aujourdhuiIso={new Date().toISOString().slice(0, 10)} />
+          <LettreResiliation locale="en" aujourdhuiIso={isoZurich()} />
           <p className="lien-lettre">
             Several contracts to keep track of (car, household, supplementary)? <Link href="/en/renewal-reminders/">Put their renewal dates in your calendar</Link>, with an alert before each deadline.
           </p>

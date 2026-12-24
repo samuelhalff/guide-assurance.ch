@@ -14,6 +14,7 @@ import { dateLongue, type Locale } from "@/lib/i18n";
 import { MAJ_IDEES, ROUTES_IDEES } from "@/lib/pages-idees";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
 import { ESPACE_FINE as T } from "@/lib/nombres";
+import { isoZurich } from "@/lib/engines/delais";
 
 /* Page « Rappels d'échéance » (idée 1 du rapport 08) : fichier .ics créé dans le navigateur, sans e-mail ni serveur. */
 const LAMAL = "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr#art_7";
@@ -163,7 +164,7 @@ export function PageRappels({ l }: { l: Locale }) {
             {t.prive}
           </p>
           <PartagerOutil path={path} title={t.partageTitre} text={t.partageTexte} locale={l} />
-          <RappelsEcheances locale={l} aujourdhuiIso={new Date().toISOString().slice(0, 10)} />
+          <RappelsEcheances locale={l} aujourdhuiIso={isoZurich()} />
           <p className="note-outil lien-lettre">
             {t.lettre}
             <a href={fr ? OUTILS.lettre : OUTILS_EN.lettre}>{t.lettreLien}</a>.

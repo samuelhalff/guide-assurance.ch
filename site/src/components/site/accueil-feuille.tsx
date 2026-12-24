@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { calculerSaison, type Etat } from "@/components/site/saison";
 import { outils } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
 import { suivre } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import { TEXTE_RAPPEL } from "@/lib/demande";
@@ -34,11 +35,11 @@ const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet
 const MOIS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /* Encadré saisonnier, factuel, sans compte à rebours (research/05). Le HTML statique porte l'état du jour du build ;
-   il est recalculé au chargement. */
+   il est recalculé au chargement, avec le jour de Zurich (jamais la date locale du visiteur). */
 function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
   const OUTILS = outils(locale);
   const [etat, setEtat] = useState<Etat>(initial);
-  useEffect(() => setEtat(calculerSaison(new Date())), []);
+  useEffect(() => setEtat(calculerSaison(aujourdhuiZurich())), []);
   if (etat.mode === "masque") return null;
   if (etat.mode === "pilier")
     return locale === "en" ? (

@@ -106,4 +106,18 @@ eq('saison 27.11.2025 : réception le 28', S.calculerSaison(p('27.11.2025')), { 
   eq('condition du 1er juillet : franchise ordinaire, jamais « 300 CHF » pour tous', fautes, []);
   for (const l of ['fr', 'en']) eq(`${l} CONDITION_JUILLET : adulte 300, enfant 0`, /300 CHF[^)]*0 CHF|CHF 300[^)]*CHF 0/.test(D.CONDITION_JUILLET[l].avec), true);
 }
+/* Jour de référence côté navigateur : celui de Zurich. À 23 h 30 UTC le 30 novembre, Zurich est déjà le 1er décembre. */
+{
+  const minuit = new Date(Date.UTC(2026, 10, 30, 23, 30));
+  eq('isoZurich 30.11 23:30 UTC = 01.12', D.isoZurich(minuit), '2026-12-01');
+  eq('saison 30.11 23:30 UTC : déjà le 3e pilier', S.calculerSaison(D.aujourdhuiZurich(minuit)).mode, 'pilier');
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const racine = new URL('..', import.meta.url).pathname;
+  const fautes = [];
+  const parcourir = (d) => { for (const e of readdirSync(d)) { const x = join(d, e); if (statSync(x).isDirectory()) parcourir(x); else if (/\.tsx?$/.test(e)) { const src = readFileSync(x, 'utf8');
+    for (const m of src.matchAll(/setToday\(d0\(new Date\(\)\)\)|calculerSaison\(new Date\(\)\)|new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/g)) fautes.push(`${x.slice(racine.length)} : ${m[0]}`); } } };
+  parcourir(join(racine, 'src'));
+  eq('dates des calculateurs : jour de Zurich, jamais la date locale ou UTC', fautes, []);
+}
 console.log(`${n - ko}/${n} tests réussis`); process.exit(ko ? 1 : 0);

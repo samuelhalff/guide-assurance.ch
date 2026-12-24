@@ -13,7 +13,7 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS } from "@/lib/nav";
-import { CONDITION_JUILLET, aujourdhuiZurich, majuscule } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule, isoZurich } from "@/lib/engines/delais";
 import { textesDelais } from "@/lib/delais-textes";
 
 const PATH = OUTILS.lettre;
@@ -114,7 +114,7 @@ export default function Page() {
             Ce que vous tapez reste sur votre appareil. La lettre est créée dans votre navigateur ; nous ne recevons ni ne gardons rien.
           </p>
           <PartagerOutil path={PATH} title="Lettre de résiliation d’assurance maladie" text="Préparer sa lettre de résiliation LAMal ou complémentaire, avec la date limite calculée selon la loi." />
-          <LettreResiliation aujourdhuiIso={new Date().toISOString().slice(0, 10)} />
+          <LettreResiliation aujourdhuiIso={isoZurich()} />
           <p className="lien-lettre">
             Plusieurs contrats à suivre (auto, ménage, complémentaire) ? <Link href="/rappels-echeances/">Mettez leurs échéances dans votre agenda</Link>, avec une alerte avant chaque délai.
           </p>

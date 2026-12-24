@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { d0, dateTexte } from "@/lib/dates";
 import { ESPACE_FINE as N } from "@/lib/nombres";
-import { CONDITION_JUILLET } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich } from "@/lib/engines/delais";
 
 /* Page « Rappels d'échéance » : échéances légales cochées, puis contrats saisis par le visiteur.
    Tout reste dans le navigateur : aucune valeur n'est envoyée, gardée ou mesurée. */
@@ -22,7 +22,7 @@ export function RappelsEcheances({ aujourdhuiIso, locale = "fr" }: { aujourdhuiI
   const en = locale === "en";
   const l = en ? "en" : "fr";
   const [today, setToday] = useState(() => d0(new Date(`${aujourdhuiIso}T00:00`)));
-  useEffect(() => setToday(d0(new Date())), []);
+  useEffect(() => setToday(aujourdhuiZurich()), []);
   const fmt = (d: Date) => dateTexte(d, en ? "en" : "fr", { jour: true });
 
   const [fixes, setFixes] = useState<Record<TypeFixe, boolean>>({ lamal: true, "3a": true, semestre: false });
