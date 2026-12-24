@@ -6,7 +6,9 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import { cantonFromNpa } from "@shared/demande/npa";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { DEMANDE, DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { residenceDemande } from "@/lib/eligibilite-rappel";
+import { Case } from "@/components/controle-case";
 import { dureeOuverture, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Turnstile } from "@/components/demande/turnstile";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -71,7 +73,7 @@ const T = {
   },
 } as const;
 
-type Erreurs = Partial<Record<"nom" | "tel" | "npa" | "consent", string>>;
+type Erreurs = Partial<Record<"nom" | "tel" | "residence" | "npa" | "consent", string>>;
 
 export function FormulaireRappel({ locale }: { locale: Locale }) {
   const t = T[locale];
@@ -82,6 +84,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
   const [sujet, setSujet] = useState<string>(RAPPEL_SUJET_DEFAUT);
   const [creneau, setCreneau] = useState<Creneau | null>(null);
   const [npa, setNpa] = useState("");
+  const [habiteSuisse, setHabiteSuisse] = useState(false);
   const [accord, setAccord] = useState(false);
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
@@ -102,12 +105,16 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
   }, []);
 
   const canton = /^\d{4}$/.test(npa) ? cantonFromNpa(npa) : null;
+  /* Sujet dont le public habite surtout en France (lib/eligibilite-rappel.ts) : « J’habite en Suisse » est obligatoire. */
+  const sousCondition = rappelSousCondition(sujet);
+  const residence = () => residenceDemande({ exiger: sousCondition, habiteSuisse, npa });
 
   function valider(): Erreurs {
     const e: Erreurs = {};
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
+    if ("refus" in residence()) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
     if (npa && !npaValide(npa)) e.npa = t.err.npa;
     if (!accord) e.consent = t.err.consent;
     return e;
@@ -119,7 +126,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     const e = valider();
     const restantes = Object.fromEntries(Object.entries(erreurs).filter(([k]) => k in e).map(([k]) => [k, e[k as keyof Erreurs]])) as Erreurs;
     if (Object.keys(restantes).length !== Object.keys(erreurs).length) setErreurs(restantes);
-  }, [nom, tel, npa, accord]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nom, tel, npa, accord, habiteSuisse, sujet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault();
@@ -135,13 +142,15 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
       setEchec(t.err.robot);
       return;
     }
+    const res = residence();
+    if ("refus" in res) return;
     const corps: Demande = {
       porte: PORTE_RAPPEL,
       locale,
       source: "form",
       ...origine(),
       besoin: [sujet],
-      ...(npa ? { residence: { livesInSwitzerland: true as const, npa } } : {}),
+      ...res,
       contact: {
         fullName: nom.trim(),
         phone: verifierTelephone(tel, locale).e164!,
@@ -223,8 +232,27 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
               onChange={setSujet}
               options={def.besoin.choix.map((c) => ({ value: c.code, label: c.label[locale] }))}
             />
-            {/* Sujet dont le public habite surtout en France : la condition de résidence, dite avant l'envoi (lib/demande.ts). */}
-            {rappelSousCondition(sujet) ? <p className="aide" role="status">{TEXTE_RESIDENCE[locale].condition}</p> : null}
+            {/* Sujet dont le public habite surtout en France : la condition de résidence, confirmée avant l'envoi ; sinon les
+                ressources du site pour qui habite en France. */}
+            {sousCondition ? (
+              <div className="residence-rappel">
+                <p className="aide">{TEXTE_RESIDENCE[locale].condition}</p>
+                <Case className="case-demande" caseClassName="size-[22px]" required checked={habiteSuisse} onChange={setHabiteSuisse} invalid={!!erreurs.residence} describedBy={erreurs.residence ? "err-residence" : undefined}>
+                  {TEXTE_RESIDENCE[locale].confirmer}
+                </Case>
+                <Erreur id="err-residence" msg={erreurs.residence} />
+                {!habiteSuisse ? (
+                  <>
+                    <p className="aide">{TEXTE_RESIDENCE[locale].france}</p>
+                    <ul className="aide">
+                      {RESSOURCES_HORS_SUISSE[locale].map((r) => (
+                        <li key={r.href}><a href={r.href}>{r.texte}</a></li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
           </fieldset>
 
           <fieldset>

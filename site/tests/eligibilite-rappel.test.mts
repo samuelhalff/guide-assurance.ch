@@ -40,4 +40,19 @@ t("ressources proposées : mêmes pages en FR et EN, toutes publiées", () => {
       assert.ok(publiees.has(r.href) || existsSync(route), `${loc} ${r.href}`);
     }
 });
+t("demande courte : sans « J’habite en Suisse » coché, un sujet frontaliers ne part pas", () => {
+  assert.deepStrictEqual(E.residenceDemande({ exiger: true, habiteSuisse: false, npa: "" }), { refus: "residence" });
+  assert.deepStrictEqual(E.residenceDemande({ exiger: true, habiteSuisse: false, npa: "1201" }), { refus: "residence" });
+  assert.deepStrictEqual(E.residenceDemande({ exiger: true, habiteSuisse: true, npa: "" }), {});
+  assert.deepStrictEqual(E.residenceDemande({ exiger: true, habiteSuisse: true, npa: "1201" }), { residence: { livesInSwitzerland: true, npa: "1201" } });
+  /* Autre sujet : le NPA tapé (domicile) part seul, rien n'est supposé sans NPA. */
+  assert.deepStrictEqual(E.residenceDemande({ exiger: false, habiteSuisse: false, npa: "" }), {});
+  for (const loc of ["fr", "en"] as const) assert.strictEqual(E.TEXTE_RESIDENCE[loc].confirmer.replace("’", "'"), RESIDENCE.question[loc]);
+});
+t("formulaire court : la résidence vient de residenceDemande, exigée pour un sujet sous condition", () => {
+  const src = readFileSync(new URL("../src/components/demande/formulaire-rappel.tsx", import.meta.url), "utf8");
+  assert.match(src, /residenceDemande\(\{ exiger: sousCondition, habiteSuisse, npa \}\)/);
+  assert.match(src, /const sousCondition = rappelSousCondition\(sujet\)/);
+  assert.doesNotMatch(src, /livesInSwitzerland/, "la résidence ne doit pas être écrite à la main dans le formulaire");
+});
 console.log(`eligibilite-rappel : ${n} tests OK`);

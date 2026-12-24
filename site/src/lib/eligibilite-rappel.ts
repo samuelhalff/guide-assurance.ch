@@ -30,11 +30,25 @@ export const TEXTE_RESIDENCE = {
     france: `Si vous habitez en France${NNBSP}:`,
     suisseQ: `Vous habitez en Suisse${NNBSP}?`,
     suisseLien: "Comparer avec un conseiller",
+    confirmer: "J’habite en Suisse",
+    confirmerErreur: "Cochez cette case si vous habitez en Suisse.",
   },
   en: {
     condition: "For now, our advisers only call back people who live in Switzerland.",
     france: "If you live in France:",
     suisseQ: "Do you live in Switzerland?",
     suisseLien: "Compare with an adviser",
+    confirmer: "I live in Switzerland",
+    confirmerErreur: "Tick this box if you live in Switzerland.",
   },
 } as const;
+
+/* Résidence déclarée par une demande courte (formulaire « Être rappelé », bloc « Recevoir des offres ») : jamais supposée.
+   `exiger` : la personne doit avoir coché « J’habite en Suisse » (sujet au public surtout en France, bloc d'offres) ;
+   sans cette case, rien ne part. Le NPA n'est transmis que s'il a été tapé, et seulement avec la résidence confirmée
+   ou, au formulaire court, comme NPA du domicile (« NPA de votre domicile »). */
+export type ResidenceCourte = { livesInSwitzerland: true; npa: string };
+export function residenceDemande({ exiger, habiteSuisse, npa }: { exiger: boolean; habiteSuisse: boolean; npa: string }): { refus: "residence" } | { residence?: ResidenceCourte } {
+  if (exiger && !habiteSuisse) return { refus: "residence" };
+  return /^\d{4}$/.test(npa) ? { residence: { livesInSwitzerland: true, npa } } : {};
+}
