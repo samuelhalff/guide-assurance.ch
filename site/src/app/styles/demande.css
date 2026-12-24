@@ -101,6 +101,11 @@
     body:has(.consentement) .barre-demande { display: none; }
     /* Place du bouton de l'assistant, rangé dans la barre (assistant.css). */
     body:has(.assistant-bouton[data-visible]) .barre-demande { padding-right: calc(var(--s3) + 56px + var(--s2)); }
+    /* Règle commune des actions flottantes (barre-demande.tsx, BarreFlottante) : un champ qui a le focus (clavier mobile
+       ouvert) fait descendre la barre, et l'assistant avec elle ; un élément qui prend le focus s'arrête au-dessus. */
+    body:has(main :is(input, select, textarea, [role="combobox"], [role="radio"], [role="spinbutton"]):focus) .barre-demande { transform: translateY(110%); }
+    body:has(main :is(input, select, textarea, [role="combobox"], [role="radio"], [role="spinbutton"]):focus) .assistant-bouton { opacity: 0; pointer-events: none; }
+    html:has(.barre-demande[data-visible]) { scroll-padding-bottom: calc(var(--barre-h) + env(safe-area-inset-bottom) + var(--s3)); }
   }
 
   /* ===== Page de remerciement ===== */

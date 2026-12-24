@@ -13,6 +13,7 @@
 //     figure dans le sitemap ; llms.txt et llms-full.txt n'ont que des liens absolus et aucun gabarit non interpolé.
 //  6. noms accessibles : aria-label contenant le texte visible, listes déroulantes nommées (détail en §6 plus bas).
 //  7. tableaux : tableaux du contenu empilables sur mobile (data-label), pas de renseignement répété (détail en §7).
+//  8. CSS : barres flottantes cachées quand un champ a le focus, marge de défilement ; fil d'Ariane sans mot coupé.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -24,7 +25,7 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>(); // règle → messages
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
-const R6 = '6. noms accessibles', R7 = '7. tableaux';
+const R6 = '6. noms accessibles', R7 = '7. tableaux', R8 = '8. éléments flottants et fil';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -291,10 +292,27 @@ for (const p of pages.values()) {
     }
 }
 
+/* ---------- 8. Éléments flottants, fil d'Ariane (CSS exporté) ---------- */
+function* css(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) yield* css(p); else if (e.name.endsWith('.css')) yield readFileSync(p, 'utf8');
+  }
+}
+const CSS = existsSync(join(OUT, '_next')) ? [...css(join(OUT, '_next'))].join('\n') : '';
+const regles = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), decl: m[2] }));
+if (!CSS) ko(R8, '/_next', 'aucune feuille de style exportée');
+else {
+  for (const r of regles) if (/\.fil\b/.test(r.sel) && /text-overflow:\s*ellipsis/.test(r.decl)) ko(R8, 'CSS', `fil d'Ariane coupé par des points de suspension (${r.sel})`);
+  if (!regles.some((r) => /\.fil li:last-child/.test(r.sel) && /display:\s*none/.test(r.decl))) ko(R8, 'CSS', "fil d'Ariane : la page courante n'est pas omise sur mobile");
+  if (!regles.some((r) => /:focus\)/.test(r.sel) && /\.barre-demande/.test(r.sel) && /translateY\(110%\)/.test(r.decl))) ko(R8, 'CSS', 'barre du bas : pas cachée quand un champ a le focus');
+  if (!regles.some((r) => /\.barre-demande\[data-visible\]/.test(r.sel) && /scroll-padding-bottom/.test(r.decl))) ko(R8, 'CSS', 'barre du bas : pas de marge de défilement (un élément focalisé peut passer dessous)');
+}
+
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5, R6, R7]) {
+for (const r of [R1, R2, R3, R4, R5, R6, R7, R8]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);

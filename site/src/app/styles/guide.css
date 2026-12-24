@@ -59,10 +59,13 @@
   }
 }
 
-/* Fil d'Ariane sur une ligne : la page courante se coupe avec des points de suspension */
-.fil ol{display:flex;flex-wrap:nowrap;min-width:0;overflow:hidden}
+/* Fil d'Ariane : jamais de mot coupé. Les miettes passent à la ligne si besoin ; sur mobile, la page courante (répétée
+   par le H1 juste dessous) n'est pas affichée : le fil reste « Accueil / rubrique ». Elle reste dans les données
+   structurées (breadcrumbLd). */
+.fil ol{display:flex;flex-wrap:wrap;min-width:0}
 .fil li{white-space:nowrap;flex:0 0 auto}
-.fil li:last-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fil li:last-child{white-space:normal;flex:0 1 auto;min-width:0}
+@media (max-width:719px){.fil li:last-child:not(:first-child){display:none}}
 
 /* Liste des guides : titre puis durée, filets, sans puces */
 .liste-guides ul{list-style:none;padding:0;margin:var(--s3) 0 0}
