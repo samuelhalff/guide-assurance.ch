@@ -164,7 +164,12 @@ export function suggestions(index: IndexNpa, saisie: string, max = 8): Suggestio
 }
 
 /* ===== Lieu choisi : un NPA dans une région de prime ===== */
-export type Lieu = { npa: string; canton: Canton; region: number; communes: string };
+/* `npaDeduit` : lieu trouvé par un nom de commune ; `npa` n'est alors qu'un NPA de la région de prime (le premier de
+   l'index), pas celui du visiteur : il sert au calcul, jamais à l'affichage ni à une demande (comparateur, préremplissage,
+   lien de profil). */
+export type Lieu = { npa: string; canton: Canton; region: number; communes: string; npaDeduit?: true };
+/* NPA que le visiteur a lui-même donné (tapé ou choisi dans les suggestions), sinon undefined. */
+export const npaDuVisiteur = (l: Pick<Lieu, "npa" | "npaDeduit"> | null | undefined): string | undefined => (l && !l.npaDeduit ? l.npa : undefined);
 /* Clé d'une région de prime, telle qu'elle figure dans un lien de profil : « VD.2 ». */
 export const cleRegion = (l: { canton: Canton; region: number }) => `${l.canton}.${l.region}`;
 const RE_CLE = new RegExp(`^(${CANTONS.join("|")})\\.(\\d{1,2})$`);
@@ -188,8 +193,8 @@ function parRegion(lieux: Lieu[]): Lieu[] {
   for (const l of lieux) if (!vus.has(cleRegion(l))) vus.set(cleRegion(l), l);
   return [...vus.values()];
 }
-function trancher(lieux: Lieu[], cle?: string | null): Resolution {
-  const regions = parRegion(lieux);
+function trancher(lieux: Lieu[], cle?: string | null, parNom = false): Resolution {
+  const regions = parRegion(lieux).map((l): Lieu => (parNom ? { ...l, npaDeduit: true } : l));
   if (regions.length === 1) return { etat: "trouve", lieu: regions[0] };
   const choisi = cle ? regions.find((l) => cleRegion(l) === cle) : undefined;
   return choisi ? { etat: "trouve", lieu: choisi } : { etat: "choisir", choix: regions };
@@ -216,10 +221,10 @@ export function resoudreLieu(index: IndexNpa, saisie: string, cle?: string | nul
   const exactes: Lieu[] = [];
   for (const [npa, lieux] of Object.entries(index))
     for (const x of lieux) if ((CANTONS as string[]).includes(x[0]) && rangTexte(x[2], q) === 0) exactes.push(versLieu(npa, x));
-  if (exactes.length) return trancher(exactes, cle);
+  if (exactes.length) return trancher(exactes, cle, true);
   const sg = suggestions(index, s, 2);
   if (!sg.length) return { etat: "inconnu" };
-  return sg.length === 1 ? { etat: "trouve", lieu: sg[0] } : { etat: "incomplet" };
+  return sg.length === 1 ? { etat: "trouve", lieu: { npa: sg[0].npa, canton: sg[0].canton, region: sg[0].region, communes: sg[0].communes, npaDeduit: true } } : { etat: "incomplet" };
 }
 
 /* ===== Profil dans l'adresse, après le # (jamais transmis au serveur) =====
@@ -230,8 +235,9 @@ export const MAX_PERSONNES = 6;
 export type PersonneLien = { naissance: string; franchise: number | null; accident: boolean | null };
 export type ProfilLien = { npa?: string; cle?: string; q?: string; personnes: PersonneLien[] };
 
-export function ecrireHashProfil(p: { lieu?: Pick<Lieu, "npa" | "canton" | "region"> | null; npa?: string; q?: string; personnes: PersonneLien[] }): string {
-  const npa = p.lieu?.npa ?? p.npa;
+/* Lieu trouvé par un nom (npaDeduit) : le lien garde la saisie (q) et la région, jamais le NPA déduit. */
+export function ecrireHashProfil(p: { lieu?: Pick<Lieu, "npa" | "canton" | "region" | "npaDeduit"> | null; npa?: string; q?: string; personnes: PersonneLien[] }): string {
+  const npa = p.lieu ? npaDuVisiteur(p.lieu) : p.npa;
   const pers = p.personnes
     .slice(0, MAX_PERSONNES)
     .map((x) => (x.franchise === null ? x.naissance : x.accident === null ? `${x.naissance}.${x.franchise}` : `${x.naissance}.${x.franchise}.${x.accident ? 1 : 0}`));
@@ -251,9 +257,9 @@ export function lireHashProfil(hash: string): ProfilLien {
   const npa = h.get("npa");
   if (npa && /^\d{4}$/.test(npa)) out.npa = npa;
   const cle = h.get("lieu");
-  if (out.npa && cleValide(cle)) out.cle = cle;
   const q = h.get("q");
   if (!out.npa && q && q.length <= 80 && /^[^\p{Cc}<>]+$/u.test(q)) out.q = q.trim();
+  if ((out.npa || out.q) && cleValide(cle)) out.cle = cle;
   out.personnes = (h.get("p") ?? "")
     .split(",")
     .filter(Boolean)
@@ -275,7 +281,7 @@ export function hashEntree(index: IndexNpa | null, saisieLieu: string, annee: nu
   const personnes: PersonneLien[] = annee !== null ? [{ naissance: String(annee), franchise: FRANCHISES[classe(annee)][0], accident: null }] : [];
   const npaTete = s.match(/^(\d{4})\b/)?.[1];
   const r = index && s ? resoudreLieu(index, s) : null;
-  if (r?.etat === "trouve") return ecrireHashProfil({ lieu: r.lieu, personnes });
+  if (r?.etat === "trouve") return ecrireHashProfil({ lieu: r.lieu, q: s, personnes });
   if (npaTete) return ecrireHashProfil({ npa: npaTete, personnes });
   return ecrireHashProfil({ q: s.length >= 2 ? s : undefined, personnes });
 }

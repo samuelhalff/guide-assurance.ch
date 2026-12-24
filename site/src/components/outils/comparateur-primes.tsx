@@ -522,19 +522,19 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
     ecrirePreremplissage({
       porte: "sante",
       besoin: ["lamal"],
-      ...(lieu ? { npa: lieu.npa } : {}),
+      ...(P.npaDuVisiteur(lieu) ? { npa: P.npaDuVisiteur(lieu) } : {}),
       ...(p1?.ok ? { birthYear: p1.annee } : {}),
       householdSize: Math.min(4, personnes.length),
     });
   }
   function versRappel() {
     const p1 = lues[0];
-    ecrirePreremplissage({ besoin: ["sante"], ...(lieu ? { npa: lieu.npa } : {}), ...(p1?.ok ? { birthYear: p1.annee } : {}), householdSize: Math.min(4, personnes.length) });
+    ecrirePreremplissage({ besoin: ["sante"], ...(P.npaDuVisiteur(lieu) ? { npa: P.npaDuVisiteur(lieu) } : {}), ...(p1?.ok ? { birthYear: p1.annee } : {}), householdSize: Math.min(4, personnes.length) });
     suivre("rappel_ouvert", { emplacement: "comparateur" }, true);
   }
 
   function copierLien() {
-    const h = P.ecrireHashProfil({ lieu, personnes: lues.map((x) => ({ naissance: x.naissance, franchise: x.fr, accident: x.accident })) });
+    const h = P.ecrireHashProfil({ lieu, q: saisieLieu.trim(), personnes: lues.map((x) => ({ naissance: x.naissance, franchise: x.fr, accident: x.accident })) });
     const url = `${window.location.origin}${window.location.pathname}#${h}`;
     navigator.clipboard?.writeText(url).then(() => setCopie(true), () => setCopie(false));
   }
@@ -722,7 +722,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
             {erreurChoix ? <Alert variant="attention" className="provisoire" role="alert">{erreurChoix}</Alert> : null}
           </div>
         ) : lieu ? (
-          <p className="lieu-trouve" id="cp-lieu-aide" role="status">{lieu.npa} {lieu.communes}{lieu.communes === t.region(lieu.canton, lieu.region) ? "" : ` · ${t.region(lieu.canton, lieu.region)}`}</p>
+          <p className="lieu-trouve" id="cp-lieu-aide" role="status">{P.npaDuVisiteur(lieu) ? `${lieu.npa} ` : ""}{lieu.communes}{lieu.communes === t.region(lieu.canton, lieu.region) ? "" : ` · ${t.region(lieu.canton, lieu.region)}`}</p>
         ) : inconnu ? (
           <Alert variant="attention" className="provisoire" id="cp-lieu-aide" role="status">{t.inconnu}</Alert>
         ) : erreurLieu ? (
@@ -793,7 +793,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
       </form>
 
       <section className="apercu" ref={resultatRef}>
-        <h2 ref={titreRef} tabIndex={-1} className={lieu && tousValides && r ? "titre-resultat" : "visually-hidden"}>{lieu && tousValides && r ? t.titre(`${lieu.npa} ${lieu.communes}`) : t.resultat}</h2>
+        <h2 ref={titreRef} tabIndex={-1} className={lieu && tousValides && r ? "titre-resultat" : "visually-hidden"}>{lieu && tousValides && r ? t.titre(P.npaDuVisiteur(lieu) ? `${lieu.npa} ${lieu.communes}` : lieu.communes) : t.resultat}</h2>
         {/* Seule ligne annoncée aux lecteurs d'écran : attente, erreur, chargement, puis le résumé de la liste (même nœud, toujours présent). */}
         <div aria-live="polite">
           {!lieu || !tousValides ? (
@@ -880,10 +880,11 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                 <OffreComparateur
                   ref={offreRef}
                   locale={locale}
-                  profil={{ npa: lieu.npa, personnes: lues.map((p) => ({ annee: p.annee, franchise: p.fr, accident: p.accident })) }}
+                  profil={{ npa: P.npaDuVisiteur(lieu) ?? "", personnes: lues.map((p) => ({ annee: p.annee, franchise: p.fr, accident: p.accident })) }}
                   ecartAn={r.total > 1 ? chf(r.offres[r.offres.length - 1].annuel - r.offres[0].annuel) : null}
                   onEnvoyee={() => setOffreEnvoyee(true)}
                   onDisponible={setOffreDispo}
+                  npaDansRegion={(v) => Boolean(index) && P.regionsNpa(index!, v).some((x) => P.cleRegion(x) === P.cleRegion(lieu))}
                 />
                 </div>
                 {visibles.length > OFFRES_AVANT_BLOC ? (

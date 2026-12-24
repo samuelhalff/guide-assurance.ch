@@ -4,7 +4,7 @@ import { CaptureRappel, type CaptureRappelHandle } from "@/components/demande/ca
 import { ecrirePreremplissage, lienDemande } from "@/lib/demande";
 import { demandeComparateur, type ProfilComparateur } from "@/lib/demande-comparateur";
 import { listeChampsProfil } from "@/lib/champs-transmis";
-import { profilsTransmissibles } from "@/lib/demande-envoi";
+import { npaValide, profilsTransmissibles } from "@/lib/demande-envoi";
 
 /* Bloc « Recevoir des offres pour ce profil », sous le résumé du comparateur de primes.
    Le résultat reste entièrement visible sans rien donner : ce bloc est une option, jamais une condition.
@@ -28,6 +28,8 @@ const T = {
     aucun: "Ce profil ne contient que des personnes pas encore nées : une demande ne peut pas encore être faite pour elles.",
     complet: `Vous préférez tout décrire vous-même${NNBSP}?`,
     completLien: "Remplir la demande complète",
+    npaFormat: "Entrez le NPA de votre domicile, à 4 chiffres.",
+    npaRegion: "Ce NPA n’est pas dans la région de prime du calcul. Corrigez le lieu dans le comparateur, ou ce NPA.",
   },
   en: {
     titre: "Get offers for this profile",
@@ -40,6 +42,8 @@ const T = {
     aucun: "This profile only contains people not born yet: a request cannot be made for them yet.",
     complet: "Would you rather describe everything yourself?",
     completLien: "Fill in the full request",
+    npaFormat: "Enter your home postcode (4 digits).",
+    npaRegion: "This postcode is not in the premium region used for the calculation. Correct the place in the comparison, or this postcode.",
   },
 } as const;
 
@@ -57,8 +61,10 @@ export const OffreComparateur = forwardRef<
     /** Formulaire présent (true) ou seulement l'explication (false) : le bouton « Recevoir des offres » de la barre du bas
         n'existe que si le formulaire existe (même calcul : demandeComparateur). */
     onDisponible?: (formulaire: boolean) => void;
+    /** Le NPA tapé dans le bloc est-il dans la région de prime du calcul ? */
+    npaDansRegion: (npa: string) => boolean;
   }
->(function OffreComparateur({ locale, profil, ecartAn, onEnvoyee, onDisponible }, ref) {
+>(function OffreComparateur({ locale, profil, ecartAn, onEnvoyee, onDisponible, npaDansRegion }, ref) {
   const t = T[locale];
   const { demande, exclus } = demandeComparateur(profil);
   const formulaire = demande !== null;
@@ -86,14 +92,17 @@ export const OffreComparateur = forwardRef<
       }
       bouton={t.envoyer}
       confirmerResidence
-      demande={({ habiteSuisse }) => demandeComparateur(profil, { habiteSuisse }).demande!}
+      /* NPA demandé dans le bloc, prérempli seulement par un NPA que le visiteur a donné (profil.npa, vide sinon) :
+         un NPA déduit d'un nom de commune n'est jamais transmis. */
+      npa={{ initial: profil.npa, valider: (v) => (!npaValide(v) ? t.npaFormat : !npaDansRegion(v) ? t.npaRegion : null) }}
+      demande={({ habiteSuisse, npa }) => demandeComparateur({ ...profil, npa }, { habiteSuisse }).demande!}
       merciPlus={t.merciPlus}
       evenements={{ vue: "offre_comparateur_vue", envoyee: "offre_comparateur_envoyee" }}
       complet={{
         question: t.complet,
         texte: t.completLien,
         href: lienDemande(locale, "sante"),
-        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], npa: profil.npa, birthYear: transmis[0].annee, householdSize: Math.min(4, transmis.length) }),
+        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], ...(profil.npa ? { npa: profil.npa } : {}), birthYear: transmis[0].annee, householdSize: Math.min(4, transmis.length) }),
       }}
       onFin={(envoyee) => envoyee && onEnvoyee?.()}
     />

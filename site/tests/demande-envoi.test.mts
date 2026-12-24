@@ -89,7 +89,11 @@ t("comparateur : sans « J’habite en Suisse » coché, aucune résidence n'est
   assert.strictEqual(demandeComparateur(profil, { habiteSuisse: true, maintenant }).demande!.residence!.livesInSwitzerland, true);
   const bloc = readFileSync(new URL("../src/components/outils/offre-comparateur.tsx", import.meta.url), "utf8");
   assert.match(bloc, /confirmerResidence\n/, "le bloc d'offres doit demander la case « J’habite en Suisse »");
-  assert.match(bloc, /demandeComparateur\(profil, \{ habiteSuisse \}\)/);
+  assert.match(bloc, /demandeComparateur\(\{ \.\.\.profil, npa \}, \{ habiteSuisse \}\)/);
+  assert.match(bloc, /npa=\{\{ initial: profil\.npa, valider:/, "le NPA du domicile est demandé dans le bloc");
+  /* Sans NPA tapé (lieu donné par un nom de commune), la demande ne part pas. */
+  const sansNpa = demandeComparateur({ ...profil, npa: "" }, { habiteSuisse: true, maintenant }).demande!;
+  assert.ok(E.erreursContrat(complete(sansNpa)).some((c) => c.startsWith("residence")));
 });
 t("comparateur : le bouton « Recevoir des offres » de la barre du bas suit la présence du formulaire", () => {
   const bloc = readFileSync(new URL("../src/components/outils/offre-comparateur.tsx", import.meta.url), "utf8");

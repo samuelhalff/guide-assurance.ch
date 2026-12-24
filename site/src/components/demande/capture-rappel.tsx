@@ -27,6 +27,7 @@ const NNBSP = " ";
 const T = {
   fr: {
     nom: "Prénom et nom",
+    npa: "NPA de votre domicile",
     creneauQ: `Quand préférez-vous être appelé${NNBSP}?`,
     facultatif: "facultatif",
     envoi: "Envoi…",
@@ -45,6 +46,7 @@ const T = {
   },
   en: {
     nom: "First and last name",
+    npa: "Home postcode",
     creneauQ: "When would you prefer us to call?",
     facultatif: "optional",
     envoi: "Sending…",
@@ -63,7 +65,7 @@ const T = {
   },
 } as const;
 
-type Erreurs = Partial<Record<"nom" | "tel" | "residence" | "consent", string>>;
+type Erreurs = Partial<Record<"nom" | "tel" | "npa" | "residence" | "consent", string>>;
 
 /** Ce que l'appelant ajoute à la demande : porte, besoin, profil éventuel (codes et nombres contrôlés par le schéma). */
 export type DemandeCapture = Pick<Demande, "porte" | "besoin"> & Partial<Pick<Demande, "residence" | "details">>;
@@ -80,8 +82,12 @@ export const CaptureRappel = forwardRef<
     /** Paragraphes sous le titre (promesse, explication). */
     intro: React.ReactNode;
     bouton: string;
-    /** `habiteSuisse` : réponse à la case « J’habite en Suisse » (affichée et obligatoire si `confirmerResidence`). */
-    demande: (r: { habiteSuisse: boolean }) => DemandeCapture;
+    /** `habiteSuisse` : réponse à la case « J’habite en Suisse » (affichée et obligatoire si `confirmerResidence`) ;
+        `npa` : NPA du domicile tapé dans le bloc (champ affiché si `npa` est passé), sinon "". */
+    demande: (r: { habiteSuisse: boolean; npa: string }) => DemandeCapture;
+    /** Champ « NPA de votre domicile », obligatoire : valeur de départ (seulement un NPA donné par le visiteur) et
+        contrôle (message d'erreur, ou null). */
+    npa?: { initial: string; valider: (v: string) => string | null };
     /** Case « J’habite en Suisse » obligatoire avant l'envoi (demande qui transmet une résidence). */
     confirmerResidence?: boolean;
     /** Phrase ajoutée au message de succès. */
@@ -94,7 +100,7 @@ export const CaptureRappel = forwardRef<
     /** Affiche le bouton « Masquer ». */
     masquable?: boolean;
   }
->(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, confirmerResidence, merciPlus, evenements, complet, onFin, masquable }, ref) {
+>(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, confirmerResidence, npa: champNpa, merciPlus, evenements, complet, onFin, masquable }, ref) {
   const t = T[locale];
   const id = (s: string) => `${idBase}-${s}`;
   const [ouvert, setOuvert] = useState(false);
@@ -103,6 +109,7 @@ export const CaptureRappel = forwardRef<
   const [creneau, setCreneau] = useState<Creneau | null>(null);
   const [accord, setAccord] = useState(false);
   const [habiteSuisse, setHabiteSuisse] = useState(false);
+  const [npa, setNpa] = useState(champNpa?.initial ?? "");
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -149,6 +156,8 @@ export const CaptureRappel = forwardRef<
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
+    const errNpa = champNpa?.valider(npa);
+    if (errNpa) e.npa = errNpa;
     if (confirmerResidence && !habiteSuisse) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
     if (!accord) e.consent = t.err.consent;
     return e;
@@ -160,7 +169,7 @@ export const CaptureRappel = forwardRef<
     const e = valider();
     const restantes = Object.fromEntries(Object.entries(erreurs).filter(([k]) => k in e).map(([k]) => [k, e[k as keyof Erreurs]])) as Erreurs;
     if (Object.keys(restantes).length !== Object.keys(erreurs).length) setErreurs(restantes);
-  }, [nom, tel, accord, habiteSuisse]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nom, tel, npa, accord, habiteSuisse]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault();
@@ -180,7 +189,7 @@ export const CaptureRappel = forwardRef<
     const chemin = window.location.pathname;
     const { utm } = origine();
     const corps: Demande = {
-      ...demande({ habiteSuisse }),
+      ...demande({ habiteSuisse, npa: champNpa ? npa : "" }),
       locale,
       source: "form",
       ...(/^\/[A-Za-z0-9\-_/.]*$/.test(chemin) && chemin.length <= 300 ? { sourcePage: chemin } : {}),
@@ -258,7 +267,7 @@ export const CaptureRappel = forwardRef<
   }
 
   const invalide = (k: keyof Erreurs) => (erreurs[k] ? { "aria-invalid": true as const, "aria-describedby": id(`err-${k}`) } : {});
-  const porte: Porte = demande({ habiteSuisse }).porte;
+  const porte: Porte = demande({ habiteSuisse, npa }).porte;
 
   return (
     <section className={classes} ref={blocRef} id={idBase} aria-labelledby={id("titre")} data-ouvert={ouvert || undefined}>
@@ -306,6 +315,13 @@ export const CaptureRappel = forwardRef<
                 ))}
               </div>
             </fieldset>
+            {champNpa ? (
+              <div className="champ">
+                <label htmlFor={id("npa")}>{t.npa}</label>
+                <Input id={id("npa")} className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" required value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
+                <Erreur id={id("err-npa")} msg={erreurs.npa} />
+              </div>
+            ) : null}
             {confirmerResidence ? (
               <div className="capture-residence">
                 <Case className="case-demande" caseClassName="size-[22px]" required checked={habiteSuisse} onChange={setHabiteSuisse} invalid={!!erreurs.residence} describedBy={erreurs.residence ? id("err-residence") : undefined}>

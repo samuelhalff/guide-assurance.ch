@@ -82,9 +82,40 @@ t("nom de commune exact avant une sous-chaîne : Vevey, Bulle, Lausanne", () => 
   assert.strictEqual(P.suggestions(NPA, "Bulle", 1)[0].communes.split(" · ")[0], "Bulle");
   const lausanne = P.resoudreLieu(NPA, "Lausanne");
   assert.ok(lausanne.etat === "trouve" && lausanne.lieu.canton === "VD" && lausanne.lieu.region === 1);
-  /* Vevey par le formulaire d'entrée : NPA et région certains. */
+  /* Vevey par le formulaire d'entrée : région certaine, la saisie reste un nom (aucun NPA écrit pour le visiteur). */
   const h = P.lireHashProfil(`#${P.hashEntree(NPA, "Vevey", null)}`);
-  assert.deepStrictEqual([h.npa, h.cle], ["1800", "VD.1"]);
+  assert.deepStrictEqual([h.npa, h.cle, h.q], [undefined, "VD.1", "Vevey"]);
+  const rouvert = P.resoudreLieu(NPA, h.q!, h.cle);
+  assert.ok(rouvert.etat === "trouve" && P.cleRegion(rouvert.lieu) === "VD.1");
+});
+
+t("nom de commune : la région seule, jamais un NPA que le visiteur n'a pas donné", () => {
+  for (const nom of ["Genève", "Lausanne", "Vevey", "bulle"]) {
+    const r = P.resoudreLieu(NPA, nom);
+    assert.ok(r.etat === "trouve", nom);
+    assert.strictEqual(r.lieu.npaDeduit, true, nom);
+    assert.strictEqual(P.npaDuVisiteur(r.lieu), undefined, nom);
+    const lien = P.ecrireHashProfil({ lieu: r.lieu, q: nom, personnes: [] });
+    assert.doesNotMatch(lien, /npa=/, `${nom} : ${lien}`);
+  }
+  /* Genève et Lausanne ont plusieurs NPA dans la même région : le premier de l'index n'est pas celui du visiteur. */
+  for (const nom of ["Genève", "Lausanne"]) {
+    const r = P.resoudreLieu(NPA, nom);
+    assert.ok(r.etat === "trouve");
+    const sa = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const npas = Object.entries(NPA).filter(([, l]) => l.some((x) => x[0] === r.lieu.canton && x[1] === r.lieu.region && sa(x[2]).split(" · ").includes(sa(nom)))).length;
+    assert.ok(npas > 1, nom);
+  }
+  /* NPA tapé (seul, avec la commune, ou libellé d'une suggestion) : c'est celui du visiteur. */
+  for (const saisie of ["1201", "1053 Cugy", "1800 Vevey (VD)"]) {
+    const r = P.resoudreLieu(NPA, saisie);
+    assert.ok(r.etat === "trouve", saisie);
+    assert.strictEqual(P.npaDuVisiteur(r.lieu), saisie.slice(0, 4), saisie);
+  }
+  /* Le comparateur ne passe au bloc d'offres et aux formulaires que le NPA du visiteur. */
+  const src = fs.readFileSync(new URL("../src/components/outils/comparateur-primes.tsx", import.meta.url), "utf8");
+  assert.match(src, /profil=\{\{ npa: P\.npaDuVisiteur\(lieu\) \?\? "",/);
+  assert.doesNotMatch(src, /npa: lieu\.npa/);
 });
 
 t("saisie partielle ou inconnue : rien n'est deviné", () => {
