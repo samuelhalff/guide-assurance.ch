@@ -6,18 +6,21 @@
 //     qui dit le délai passé (« a expiré », « passed ») est admise.
 //  C. Réponses citables seules : la réserve essentielle figure dans la réponse JSON-LD elle-même (acceptedAnswer), et
 //     l'exemple chiffré du foyer frontalier donne la composition du foyer à côté de la fourchette.
+//  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
+//     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import * as C from '../src/lib/couverture.ts';
 import { aujourdhuiZurich } from '../src/lib/engines/delais.ts';
+import { HUBS, filleDe } from '../src/lib/nav.ts';
 
 const OUT = process.env.HTML_OUT ?? join(import.meta.dirname, '..', 'out');
 if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.html absent, lancer npm run build d'abord`); process.exit(1); }
 
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
-const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables';
-const REGLES = [RA, RB, RC];
+const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
+const REGLES = [RA, RB, RC, RD];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -133,6 +136,20 @@ for (const [url, fourchette, exig] of FOYER) {
   const autour = p.texte.slice(Math.max(0, m.index - 300), m.index + 400);
   for (const e of exig) if (!e.test(autour)) ko(RC, url, `exemple du foyer sans ${e} à côté de la fourchette`);
 }
+
+/* ---------- D. Rubriques et pages filles ---------- */
+let liensRubriques = 0;
+for (const hub of [...HUBS.fr, ...HUBS.en]) {
+  const h = pages.get(hub);
+  if (!h || h.noindex) continue;
+  for (const f of pages.values()) {
+    if (f.noindex || !filleDe(hub, f.url)) continue;
+    liensRubriques++;
+    if (!h.hrefs.has(f.url)) ko(RD, hub, `ne lie pas sa page fille ${f.url}`);
+    if (!f.hrefs.has(hub)) ko(RD, f.url, `ne lie pas sa rubrique ${hub}`);
+  }
+}
+if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées : contrôle vide ?`);
 
 /* ---------- Bilan ---------- */
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);

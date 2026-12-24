@@ -10,6 +10,7 @@ import { PRODUITS_LIES, rubriqueDePage } from "@/lib/landing";
 import { COMPTES_3A } from "@/lib/taux3a";
 import { NB_INSTITUTIONS } from "@/lib/tauxlp";
 import { CONFIANCE } from "@/lib/confiance";
+import ASS3A from "@/data/assureurs-3a-3b.json";
 import { enLettres, libelleSubsides } from "@/lib/couverture";
 
 const RUBRIQUES = { particuliers: "Particuliers", entreprises: "Entreprises", situations: "Situations", legal: "Informations" } as const;
@@ -29,6 +30,7 @@ const OUTILS_LIES: Record<string, { href: string; titre: string; detail: string 
   "barometre-primes": { href: "/assurance-maladie/barometre-primes/", titre: "Baromètre des primes LAMal 2027", detail: "Six cantons romands, hausse et écarts, OFSP" },
   "primes-regions": { href: PAGES_DONNEES.regions, titre: "Primes LAMal 2027 par région", detail: `Médiane et quartiles des ${enLettres(CONFIANCE.regions, "fr")} régions romandes` },
   "chiffres-cles": { href: PAGES_DONNEES.chiffres, titre: "Chiffres clés 2027", detail: "Primes, 3e pilier, délais : datés et sourcés" },
+  "assurance-3a": { href: OUTILS.assurance3a, titre: "3a et 3b auprès d’un assureur", detail: `${ASS3A.assureurs.length} assureurs vie, contrats lus dans leurs documents publics, sans classement` },
   "garanties-pj": { href: OUTILS.garantiesPj, titre: "Protection juridique : ce que couvrent les contrats", detail: `${CONFIANCE.contratsPj} contrats lus dans leurs CGA, sans classement` },
 };
 

@@ -32,7 +32,7 @@ sources:
   - { label: "FOPH, 2027 premiums (press release of 29.09.2026)", url: "https://www.bag.admin.ch/fr/newnsb/BfuGvedj0OOX" }
   - { label: "FOPH, models with a limited choice of providers", url: "https://www.bag.admin.ch/fr/assurance-maladie-assurances-impliquant-un-choix-limite-des-fournisseurs-de-prestations" }
   - { label: "Priminfo, frequently asked questions (FOPH)", url: "https://www.priminfo.admin.ch/fr/faq" }
-outils: [comparateur-primes, barometre-primes, primes-regions, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
+outils: [comparateur-primes, barometre-primes, primes-regions, primes-ue, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
 faq:
   - q: "{{LAMAL_FAQ_Q}}"
     a: "{{LAMAL_FAQ_R}}"
@@ -52,7 +52,7 @@ Basic health insurance (LAMal) is compulsory for everyone living in Switzerland.
 
 Anyone who takes up residence in Switzerland, or is born there, must take out insurance within 3 months (art. 3 para. 1 LAMal). Insurers are required to accept anyone who applies to join basic insurance (FOPH press release of 29.09.2026).
 
-For people who have just arrived, the deadline and retroactive cover are explained on the [Moving to Switzerland](/en/moving-to-switzerland/) page. If you live in France and work in Switzerland, the [Cross-border workers](/en/cross-border-workers/) page covers your situation.
+For people who have just arrived, the deadline and retroactive cover are explained on the [Moving to Switzerland](/en/moving-to-switzerland/) page. If you live in France and work in Switzerland, the [Cross-border workers](/en/cross-border-workers/) page covers your situation. Premiums for insured people living in an EU or EFTA country differ from those of Swiss residents: they are listed country by country on the [2027 LAMal premiums for EU and EFTA residents](/en/health-insurance/eu-efta-premiums/) page.
 
 ## How much does basic insurance cost in 2027?
 

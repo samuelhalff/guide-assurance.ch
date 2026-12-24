@@ -10,6 +10,7 @@ import { PRODUITS_LIES, rubriqueDePage } from "@/lib/landing";
 import { COMPTES_3A } from "@/lib/taux3a";
 import { NB_INSTITUTIONS } from "@/lib/tauxlp";
 import { CONFIANCE } from "@/lib/confiance";
+import ASS3A from "@/data/assureurs-3a-3b.json";
 import { enLettres, libelleSubsides } from "@/lib/couverture";
 
 /* Guides in English (content/en/*.md), served under /en/. Each file names its French page (`fr`). */
@@ -30,6 +31,7 @@ const OUTILS_LIES: Record<string, { href: string; titre: string; detail: string 
   "barometre-primes": { href: "/en/health-insurance/premium-barometer/", titre: "2027 LAMal premium barometer", detail: "Six French-speaking cantons, increase and gaps, FOPH" },
   "primes-regions": { href: PAGES_DONNEES_EN.regions, titre: "2027 LAMal premiums by region", detail: `Median and quartiles of the ${enLettres(CONFIANCE.regions, "en")} regions in Romandy` },
   "chiffres-cles": { href: PAGES_DONNEES_EN.chiffres, titre: "Key figures 2027", detail: "Premiums, pillar 3a, deadlines: dated and sourced" },
+  "assurance-3a": { href: OUTILS_EN.assurance3a, titre: "Pillar 3a and 3b with an insurer", detail: `${ASS3A.assureurs.length} life insurers, policies read in their public documents, no ranking` },
   "garanties-pj": { href: OUTILS_EN.garantiesPj, titre: "Legal protection: what the policies cover", detail: `${CONFIANCE.contratsPj} policies read in their terms, no ranking` },
 };
 

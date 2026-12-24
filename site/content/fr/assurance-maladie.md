@@ -31,7 +31,7 @@ sources:
   - { label: "OFSP, primes 2027 (communiqué du 29.09.2026)", url: "https://www.bag.admin.ch/fr/newnsb/BfuGvedj0OOX" }
   - { label: "OFSP, modèles avec choix limité des fournisseurs", url: "https://www.bag.admin.ch/fr/assurance-maladie-assurances-impliquant-un-choix-limite-des-fournisseurs-de-prestations" }
   - { label: "Priminfo, questions fréquentes (OFSP)", url: "https://www.priminfo.admin.ch/fr/faq" }
-outils: [comparateur-primes, barometre-primes, primes-regions, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
+outils: [comparateur-primes, barometre-primes, primes-regions, primes-ue, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
 faq:
   - q: "{{LAMAL_FAQ_Q}}"
     a: "{{LAMAL_FAQ_R}}"
@@ -51,7 +51,7 @@ L’assurance maladie de base (LAMal) est obligatoire pour toute personne domici
 
 Toute personne qui prend domicile en Suisse, ou qui y naît, doit s’assurer dans les 3 mois (art. 3, al. 1, LAMal). Les assureurs sont tenus d’accepter toute personne qui demande à s’affilier à l’assurance de base (communiqué de l’OFSP du 29.09.2026).
 
-Le délai et la couverture rétroactive des personnes qui viennent de s’installer sont expliqués sur la page [Nouveaux arrivants](/nouveaux-arrivants/). Si vous vivez en France et travaillez en Suisse, la page [Frontaliers](/frontaliers/) traite de votre situation.
+Le délai et la couverture rétroactive des personnes qui viennent de s’installer sont expliqués sur la page [Nouveaux arrivants](/nouveaux-arrivants/). Si vous vivez en France et travaillez en Suisse, la page [Frontaliers](/frontaliers/) traite de votre situation. Les primes des assurés qui vivent dans un pays de l’UE ou de l’AELE diffèrent de celles des résidents suisses : elles figurent, pays par pays, sur la page [Primes LAMal 2027 des résidents de l’UE et de l’AELE](/assurance-maladie/primes-ue-aele/).
 
 ## Combien coûte l’assurance de base en 2027 ?
 
