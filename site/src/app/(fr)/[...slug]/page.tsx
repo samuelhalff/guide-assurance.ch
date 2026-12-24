@@ -7,25 +7,29 @@ import { autreLangue, pageParSlug, toutesLesPages } from "@/lib/content/pages";
 import { porteDePage } from "@/lib/demande";
 import { CorpsAvecAppel } from "@/components/demande/corps-avec-appel";
 import { PRODUITS_LIES, rubriqueDePage } from "@/lib/landing";
+import { COMPTES_3A } from "@/lib/taux3a";
+import { NB_INSTITUTIONS } from "@/lib/tauxlp";
+import { CONFIANCE } from "@/lib/confiance";
+import { enLettres, libelleSubsides } from "@/lib/couverture";
 
 const RUBRIQUES = { particuliers: "Particuliers", entreprises: "Entreprises", situations: "Situations", legal: "Informations" } as const;
 const OUTILS_LIES: Record<string, { href: string; titre: string; detail: string }> = {
   "simulateur-frontalier": { href: OUTILS.simulateur, titre: "Frontalier : LAMal ou assurance française ?", detail: "Simulateur, primes 2027" },
   "primes-ue": { href: OUTILS.primesUe, titre: "Primes LAMal 2027 pour résidents de l’UE", detail: "Par pays et par assureur, données OFSP" },
   "comparateur-primes": { href: OUTILS.comparateur, titre: "Comparer les primes LAMal 2027", detail: "Primes approuvées, de la plus basse à la plus haute" },
-  subsides: { href: OUTILS.subsides, titre: "Subsides d’assurance maladie 2027", detail: "Barèmes officiels de six cantons romands, estimation" },
+  subsides: { href: OUTILS.subsides, titre: "Subsides d’assurance maladie 2027", detail: libelleSubsides("fr") },
   "lettre-resiliation": { href: OUTILS.lettre, titre: "Lettre de résiliation", detail: "Date limite et lettre prête à imprimer" },
-  "taux-3a": { href: OUTILS.taux3a, titre: "Comptes 3a : taux d’intérêt", detail: "17 banques, taux relevés sur leurs pages" },
-  "taux-libre-passage": { href: OUTILS.tauxLibrePassage, titre: "Libre passage : taux d’intérêt", detail: "23 institutions, taux relevés sur leurs pages" },
+  "taux-3a": { href: OUTILS.taux3a, titre: "Comptes 3a : taux d’intérêt", detail: `${COMPTES_3A.length} banques, taux relevés sur leurs pages` },
+  "taux-libre-passage": { href: OUTILS.tauxLibrePassage, titre: "Libre passage : taux d’intérêt", detail: `${NB_INSTITUTIONS} institutions, taux relevés sur leurs pages` },
   "economie-impot-3a": { href: OUTILS.impot3a, titre: "Économie d’impôt 3a", detail: "Suisse romande, barèmes 2026" },
   "somme-menage": { href: OUTILS.sommeMenage, titre: "Calculer la somme d’assurance ménage", detail: "Trois questions, méthodes Baloise et Zurich" },
   "caisses-chiffres": { href: OUTILS.caissesChiffres, titre: "Les caisses maladie en chiffres", detail: "Assurés, frais administratifs et solvabilité, OFSP 2024" },
   "historique-3a": { href: PAGES_DONNEES.historique3a, titre: "Historique des taux 3a", detail: "Moyenne BNS depuis 2017, relevés du lundi" },
   "communes-3a": { href: PAGES_DONNEES.communes3a, titre: "Économie d’impôt 3a par commune", detail: "Toutes les communes romandes, barèmes 2026" },
   "barometre-primes": { href: "/assurance-maladie/barometre-primes/", titre: "Baromètre des primes LAMal 2027", detail: "Six cantons romands, hausse et écarts, OFSP" },
-  "primes-regions": { href: PAGES_DONNEES.regions, titre: "Primes LAMal 2027 par région", detail: "Médiane et quartiles des dix régions romandes" },
+  "primes-regions": { href: PAGES_DONNEES.regions, titre: "Primes LAMal 2027 par région", detail: `Médiane et quartiles des ${enLettres(CONFIANCE.regions, "fr")} régions romandes` },
   "chiffres-cles": { href: PAGES_DONNEES.chiffres, titre: "Chiffres clés 2027", detail: "Primes, 3e pilier, délais : datés et sourcés" },
-  "garanties-pj": { href: OUTILS.garantiesPj, titre: "Protection juridique : ce que couvrent les contrats", detail: "12 contrats lus dans leurs CGA, sans classement" },
+  "garanties-pj": { href: OUTILS.garantiesPj, titre: "Protection juridique : ce que couvrent les contrats", detail: `${CONFIANCE.contratsPj} contrats lus dans leurs CGA, sans classement` },
 };
 
 type Params = { slug: string[] };

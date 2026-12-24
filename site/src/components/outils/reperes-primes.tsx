@@ -3,6 +3,7 @@ import { Depliable } from "@/components/controle-depliable";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Locale } from "@/lib/i18n";
 import { itemListLd } from "@/lib/jsonld";
+import { libelleReperes } from "@/lib/couverture";
 import { PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import { chf as chfBase, nombre as formaterNombre, ESPACE_FINE as T, INSECABLE as NB } from "@/lib/nombres";
 
@@ -130,7 +131,7 @@ export function TableauReperes({ locale = "fr", replie = false }: { locale?: Loc
           : `Pour un adulte de 26 ans et plus, avec une franchise de 300${NB}CHF et la couverture accident, la première prime de la liste va de ${chf(min)} à ${chf(max)} par mois selon le canton (région de prime principale). Pour chaque canton, les tableaux ci-dessous donnent quatre profils (franchise de 300 et de 2500${NB}CHF, avec et sans accident), puis les cinq premières offres pour la franchise de 300${NB}CHF avec accident. Source${T}: OFSP, primes 2027.`}
       </p>
       {replie ? (
-        <Depliable className="reperes-details" titre={en ? "Show the reference premiums for all 26 cantons" : "Voir les primes repères des 26 cantons"}>
+        <Depliable className="reperes-details" titre={libelleReperes(locale)}>
           {grille}
         </Depliable>
       ) : grille}

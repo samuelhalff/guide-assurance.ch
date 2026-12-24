@@ -1,0 +1,75 @@
+// node tests/html-faits.test.mts : faits affichés dans le HTML généré (site/out), après `npm run build`.
+//  A. Couverture : les libellés de couverture du comparateur et des cartes d'outils sont ceux que src/lib/couverture.ts
+//     compte dans les données, et la liste JSON-LD des primes repères a autant d'éléments que de blocs affichés.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import * as C from '../src/lib/couverture.ts';
+
+const OUT = process.env.HTML_OUT ?? join(import.meta.dirname, '..', 'out');
+if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.html absent, lancer npm run build d'abord`); process.exit(1); }
+
+const echecs = new Map<string, string[]>();
+const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
+const RA = 'A. couverture';
+const REGLES = [RA];
+
+function* fichiers(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== '_next') yield* fichiers(p); }
+    else if (e.name.endsWith('.html')) yield p;
+  }
+}
+const urlDe = (f: string) => { const r = relative(OUT, f).split('\\').join('/'); return '/' + (r === 'index.html' ? '' : r.endsWith('/index.html') ? r.slice(0, -10) : r); };
+const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+  e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e.toLowerCase()] ?? m);
+const norm = (s: string) => s.replace(/[\u00a0\u202f\u2009\s]+/g, ' ').trim();
+const texte = (html: string) => norm(decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')));
+
+type Noeud = Record<string, unknown>;
+type Page = { url: string; body: string; texte: string; noindex: boolean; ld: unknown[]; hrefs: Set<string> };
+const pages = new Map<string, Page>();
+for (const f of fichiers(OUT)) {
+  const html = readFileSync(f, 'utf8');
+  if (!/<head[\s>]/.test(html)) continue;
+  const fH = html.indexOf('</head>');
+  const head = html.slice(0, fH), apres = html.slice(fH);
+  const body = apres.slice(apres.search(/<body[\s>]/)).replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, '');
+  const ld: unknown[] = [];
+  for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) { try { ld.push(JSON.parse(m[1])); } catch { /* html.test.mts le signale */ } }
+  const hrefs = new Set([...body.matchAll(/<a\b[^>]*\bhref="([^"#?]*)[^"]*"/gi)].map((m) => decode(m[1])));
+  pages.set(urlDe(f), { url: urlDe(f), body, texte: texte(body), noindex: /<meta\b[^>]*name="robots"[^>]*noindex/i.test(head), ld, hrefs });
+}
+const page = (url: string) => { const p = pages.get(url); if (!p) ko('page', url, 'absente de out/'); return p; };
+function parcourir(v: unknown, f: (n: Noeud) => void) {
+  if (Array.isArray(v)) v.forEach((x) => parcourir(x, f));
+  else if (v && typeof v === 'object') { f(v as Noeud); Object.values(v).forEach((x) => parcourir(x, f)); }
+}
+
+/* ---------- A. Couverture ---------- */
+for (const [url, l] of [['/assurance-maladie/comparateur/', 'fr'], ['/en/health-insurance/compare/', 'en']] as const) {
+  const p = page(url); if (!p) continue;
+  if (!p.texte.includes(C.libelleReperes(l))) ko(RA, url, `libellé du dépliant attendu : « ${C.libelleReperes(l)} »`);
+  if (/\b26 cantons\b|\ball 26\b/i.test(p.texte)) ko(RA, url, 'annonce 26 cantons alors que les données en couvrent ' + C.CODES_PRIMES.length);
+  const blocs = (p.body.match(/class="reperes-grille"[\s\S]*?<\/section>/)?.[0].match(/<h3\b/g) ?? []).length;
+  if (blocs !== C.CODES_PRIMES.length) ko(RA, url, `${blocs} blocs de primes repères affichés, ${C.CODES_PRIMES.length} entrées dans les données`);
+  let liste = -1;
+  parcourir(p.ld, (n) => { if (n['@type'] === 'ItemList' && String(n['@id'] ?? '').endsWith('#liste')) liste = [n.itemListElement].flat().length; });
+  if (liste !== C.CODES_PRIMES.length) ko(RA, url, `ItemList des primes repères : ${liste} éléments, ${C.CODES_PRIMES.length} attendus`);
+}
+for (const [url, l] of [['/assurance-maladie/', 'fr'], ['/en/health-insurance/', 'en']] as const) {
+  const p = page(url); if (!p) continue;
+  if (!p.texte.includes(C.libelleSubsides(l))) ko(RA, url, `carte des subsides : « ${C.libelleSubsides(l)} » attendu`);
+}
+
+/* ---------- Bilan ---------- */
+const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
+for (const r of [...REGLES, 'page']) {
+  const l = echecs.get(r) ?? [];
+  if (r === 'page' && !l.length) continue;
+  console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
+  for (const m of l) console.log('  - ' + m);
+}
+console.log(`faits : ${pages.size} pages contrôlées : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
+process.exit(total ? 1 : 0);
