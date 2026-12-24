@@ -13,7 +13,7 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
-import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule } from "@/lib/engines/delais";
 import { textesDelais } from "@/lib/delais-textes";
 
 /* English version of /lettre-resiliation/: English interface, same engine. The letter itself stays in French. */
@@ -38,7 +38,7 @@ const DELAIS = textesDelais(aujourdhuiZurich(), "en");
 const FAQ: FaqOutil[] = [
   {
     q: DELAIS.faq.q,
-    a: [`${DELAIS.essentiel} This one-month period applies after the new premiums are announced.`, "With the CHF 300 deductible and free choice of doctor, a change on 30 June is also possible, with a letter received by 31 March (art. 7 para. 1 LAMal). With another deductible or a family doctor, HMO or Telmed model, a change is possible only at the end of the year (art. 94 and 100 OAMal, Health Insurance Ordinance)."],
+    a: [`${DELAIS.essentiel} This one-month period applies after the new premiums are announced.`, `${majuscule(CONDITION_JUILLET.en.avec)}, a change on 30 June is also possible, with a letter received by 31 March (art. 7 para. 1 LAMal). With an optional deductible or a family doctor, HMO or Telmed model, a change is possible only at the end of the year (art. 94 and 100 OAMal, Health Insurance Ordinance).`],
   },
   {
     q: "When can you cancel supplementary insurance?",

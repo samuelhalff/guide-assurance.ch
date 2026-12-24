@@ -13,7 +13,7 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS } from "@/lib/nav";
-import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule } from "@/lib/engines/delais";
 import { textesDelais } from "@/lib/delais-textes";
 
 const PATH = OUTILS.lettre;
@@ -37,7 +37,7 @@ const DELAIS = textesDelais(aujourdhuiZurich(), "fr");
 const FAQ: FaqOutil[] = [
   {
     q: DELAIS.faq.q,
-    a: [`${DELAIS.essentiel} Ce délai d’un mois s’applique après l’annonce des nouvelles primes.`, "Avec la franchise de 300 francs et le libre choix du médecin, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal)."],
+    a: [`${DELAIS.essentiel} Ce délai d’un mois s’applique après l’annonce des nouvelles primes.`, `${majuscule(CONDITION_JUILLET.fr.avec)}, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une franchise à option ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal).`],
   },
   {
     q: "Quand peut-on résilier une assurance complémentaire ?",

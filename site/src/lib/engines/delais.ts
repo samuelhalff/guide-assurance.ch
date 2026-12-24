@@ -52,7 +52,26 @@ function choisir(today: Date, cands: Cand[]) {
   return { ok, manque };
 }
 
-/* LAMal. std = franchise de 300 francs et libre choix du médecin. */
+/* Changement au 1er juillet (fin de semestre) : seulement avec la franchise ordinaire, 300 CHF pour un adulte et 0 CHF
+   pour un enfant, et le modèle standard (libre choix du médecin) ; une franchise à option (même 300 CHF pour un enfant)
+   ou un modèle alternatif ne permet de changer qu'en fin d'année (art. 7, al. 1, LAMal ; art. 94, al. 2, OAMal ; FAQ
+   priminfo.admin.ch). Formulation unique, reprise par tous les textes qui disent cette condition. */
+export const CONDITION_JUILLET = {
+  fr: {
+    avec: "avec la franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et le libre choix du médecin",
+    libelle: "Franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et libre choix du médecin",
+    court: "franchise ordinaire",
+  },
+  en: {
+    avec: "with the ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and free choice of doctor",
+    libelle: "Ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and free choice of doctor",
+    court: "ordinary deductible",
+  },
+} as const;
+
+export const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* LAMal. std = franchise ordinaire et libre choix du médecin (CONDITION_JUILLET). */
 export function lamal(todayIn: Date, std: boolean): Resultat {
   const today = d0(todayIn);
   const c: Cand[] = [], y = today.getFullYear();
@@ -100,7 +119,7 @@ export function lca(todayIn: Date, o: OptionsLCA): Resultat {
    Le HTML statique est figé au jour du build, à Zurich : aujourdhuiZurich() donne ce jour, quel que soit le fuseau de la
    machine de build. Un délai passé n'est jamais présenté comme à venir : `echu` est le changement au 1er janvier dont le
    délai vient d'expirer (en décembre), `janvier` le prochain changement au 1er janvier encore possible, `juillet` le
-   prochain changement au 1er juillet encore possible, réservé à la franchise de 300 francs avec libre choix du médecin
+   prochain changement au 1er juillet encore possible, réservé à la franchise ordinaire avec libre choix du médecin (CONDITION_JUILLET)
    (art. 7, al. 1, LAMal ; art. 94, al. 2, OAMal). Tests : tests/delais.test.mts (horloge figée). */
 export function aujourdhuiZurich(maintenant: Date = new Date()): Date {
   const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(maintenant);

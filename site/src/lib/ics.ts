@@ -6,6 +6,7 @@
    et TRIGGER (§3.6.6). */
 import { d0, dateTexte, dim } from "./dates.ts";
 import { ESPACE_FINE as N } from "./nombres.ts";
+import { CONDITION_JUILLET } from "./engines/delais.ts";
 
 export type Alarme = { joursAvant: number; heure?: number };
 
@@ -143,10 +144,10 @@ export function evenementFixe(type: TypeFixe, today: Date, l: Langue = "fr"): Ev
       uid: uidIcs("lamal-31-mars", date),
       date,
       annuel: true,
-      titre: fr ? "Dernier jour pour résilier l’assurance de base au 30 juin (franchise de 300 francs)" : "Last day to cancel basic health insurance for 30 June (CHF 300 deductible)",
+      titre: fr ? `Dernier jour pour résilier l’assurance de base au 30 juin (${CONDITION_JUILLET.fr.court})` : `Last day to cancel basic health insurance for 30 June (${CONDITION_JUILLET.en.court})`,
       description: fr
-        ? `Seulement si vous avez la franchise de 300 francs et le libre choix du médecin. Une lettre reçue par l’assureur au plus tard aujourd’hui permet de changer d’assureur au 1er juillet (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle alternatif, le changement n’est possible qu’en fin d’année.\n\nPréparer la lettre${N}: ${k.lettre}\nÊtre rappelé par un conseiller${N}: ${RAPPEL.fr}`
-        : `Only if you have the CHF 300 deductible and free choice of doctor. A letter your insurer receives by today at the latest lets you change insurer on 1 July (art. 7 para. 1 LAMal). With another deductible or an alternative model, you can only change at the end of the year.\n\nPrepare the letter: ${k.lettre}\nGet a call back from an adviser: ${RAPPEL.en}`,
+        ? `Seulement ${CONDITION_JUILLET.fr.avec}. Une lettre reçue par l’assureur au plus tard aujourd’hui permet de changer d’assureur au 1er juillet (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle alternatif, le changement n’est possible qu’en fin d’année.\n\nPréparer la lettre${N}: ${k.lettre}\nÊtre rappelé par un conseiller${N}: ${RAPPEL.fr}`
+        : `Only ${CONDITION_JUILLET.en.avec}. A letter your insurer receives by today at the latest lets you change insurer on 1 July (art. 7 para. 1 LAMal). With another deductible or an alternative model, you can only change at the end of the year.\n\nPrepare the letter: ${k.lettre}\nGet a call back from an adviser: ${RAPPEL.en}`,
       url: k.lettre,
       alarmes: [{ joursAvant: 14 }, { joursAvant: 7 }],
     };

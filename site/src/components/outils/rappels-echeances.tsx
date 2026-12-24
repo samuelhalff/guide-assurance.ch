@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { d0, dateTexte } from "@/lib/dates";
 import { ESPACE_FINE as N } from "@/lib/nombres";
+import { CONDITION_JUILLET } from "@/lib/engines/delais";
 
 /* Page « Rappels d'échéance » : échéances légales cochées, puis contrats saisis par le visiteur.
    Tout reste dans le navigateur : aucune valeur n'est envoyée, gardée ou mesurée. */
@@ -47,8 +48,8 @@ export function RappelsEcheances({ aujourdhuiIso, locale = "fr" }: { aujourdhuiI
       date: prochain(today, 2, 31),
       titre: en ? "Basic health insurance, change on 1 July" : "Assurance de base, changement au 1er juillet",
       texte: en
-        ? "Only with the CHF 300 deductible and free choice of doctor: the letter must arrive by 31 March (art. 7 para. 1 LAMal)."
-        : "Seulement avec la franchise de 300 francs et le libre choix du médecin : la lettre doit arriver le 31 mars au plus tard (art. 7, al. 1, LAMal).",
+        ? `Only ${CONDITION_JUILLET.en.avec}: the letter must arrive by 31 March (art. 7 para. 1 LAMal).`
+        : `Seulement ${CONDITION_JUILLET.fr.avec} : la lettre doit arriver le 31 mars au plus tard (art. 7, al. 1, LAMal).`,
     },
   ];
   const choisis = FIXES.filter((f) => fixes[f.t]);

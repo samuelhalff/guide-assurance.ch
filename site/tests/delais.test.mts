@@ -76,7 +76,7 @@ for (const l of ['fr', 'en']) {
   eq(`${l} 01.12 : limite 2026 plus jamais donnée comme à venir`, limite2026.test(tout(apres)), false);
   eq(`${l} 31.12 : idem`, limite2026.test(tout(fin)), false);
   eq(`${l} 01.12 : délai dit passé`, (l === 'fr' ? /a expiré le lundi 30 novembre 2026/ : /passed on Monday 30 November 2026/).test(apres.faq.a), true);
-  eq(`${l} 01.12 : prochain 1er juillet avec sa condition`, (l === 'fr' ? /franchise de 300 CHF et le libre choix du médecin, un changement au 1er juillet 2027.*mercredi 31 mars 2027/ : /CHF 300 deductible and free choice of doctor, a change on 1 July 2027.*Wednesday 31 March 2027/).test(apres.faq.a), true);
+  eq(`${l} 01.12 : prochain 1er juillet avec sa condition`, (l === 'fr' ? /franchise ordinaire \(300 CHF pour un adulte, 0 CHF pour un enfant\) et le libre choix du médecin, un changement au 1er juillet 2027.*mercredi 31 mars 2027/ : /ordinary deductible \(CHF 300 for an adult, CHF 0 for a child\) and free choice of doctor, a change on 1 July 2027.*Wednesday 31 March 2027/).test(apres.faq.a), true);
   eq(`${l} 01.12 : 1er janvier 2028`, (l === 'fr' ? /1er janvier 2028.*mardi 30 novembre 2027/ : /1 January 2028.*Tuesday 30 November 2027/).test(apres.essentiel), true);
   eq(`${l} 01.12 : échéance de l’accueil = 31.03.2027`, [apres.accueil.echeance.date, apres.accueil.echeance.an], ['31.03', '.2027']);
   eq(`${l} 30.11 : échéance de l’accueil = 30.11.2026`, [avant.accueil.echeance.date, avant.accueil.echeance.an], ['30.11', '.2026']);
@@ -89,4 +89,21 @@ eq('saison 31.12.2026 : 3e pilier', S.calculerSaison(p('31.12.2026')), { mode: '
 eq('saison 01.01.2027 : masqué', S.calculerSaison(p('01.01.2027')), { mode: 'masque' });
 eq('saison 29.11.2025 (samedi, délai le 28) : masqué', S.calculerSaison(p('29.11.2025')), { mode: 'masque' });
 eq('saison 27.11.2025 : réception le 28', S.calculerSaison(p('27.11.2025')), { mode: 'lamal', jours: 1, annee: 2025, dl: { jour: 28, mois: 11 } });
+/* Changement au 1er juillet : la condition est la franchise ordinaire (adulte 300 CHF, enfant 0 CHF), jamais « 300 CHF »
+   pour tous (art. 94, al. 2, OAMal ; FAQ priminfo). Aucune phrase de src/ ni de content/ ne lie l'échéance de mars, juin ou
+   juillet à la seule franchise de 300 CHF. */
+{
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const racine = new URL('..', import.meta.url).pathname;
+  const fichiers = [];
+  const parcourir = (d) => { for (const e of readdirSync(d)) { const x = join(d, e); if (statSync(x).isDirectory()) parcourir(x); else if (/\.(tsx?|md|mts)$/.test(e)) fichiers.push(x); } };
+  parcourir(join(racine, 'src')); parcourir(join(racine, 'content'));
+  const echeance = /31 mars|30 juin|1er juillet|31 March|30 June|1 July|semestre|semester/i;
+  const trois100 = /franchise (de )?300(\s|\u202f|\u00a0)?(CHF|francs)?(?! pour un adulte)|CHF 300 deductible|deductible of CHF 300/;
+  const fautes = [];
+  for (const fi of fichiers) for (const ph of readFileSync(fi, 'utf8').split(/(?<=[.!?])\s+|\n/)) if (echeance.test(ph) && trois100.test(ph)) fautes.push(`${fi.slice(racine.length)} : ${ph.trim().slice(0, 120)}`);
+  eq('condition du 1er juillet : franchise ordinaire, jamais « 300 CHF » pour tous', fautes, []);
+  for (const l of ['fr', 'en']) eq(`${l} CONDITION_JUILLET : adulte 300, enfant 0`, /300 CHF[^)]*0 CHF|CHF 300[^)]*CHF 0/.test(D.CONDITION_JUILLET[l].avec), true);
+}
 console.log(`${n - ko}/${n} tests réussis`); process.exit(ko ? 1 : 0);

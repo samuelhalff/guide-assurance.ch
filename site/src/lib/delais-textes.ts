@@ -2,7 +2,7 @@
    à Zurich). Un délai passé est dit passé, avec le prochain changement possible et sa condition ; aucun texte ne garde une
    date écrite à la main. Utilisé par les guides Markdown (jetons {{LAMAL_…}}, src/lib/content/pages.ts), l'accueil et les
    FAQ des outils. Fonctions pures, sans alias d'import, testées par tests/delais.test.mts (horloge figée). */
-import { calendrierLamal, type Changement } from "./engines/delais.ts";
+import { CONDITION_JUILLET, majuscule as maj, calendrierLamal, type Changement } from "./engines/delais.ts";
 import { dateTexte } from "./dates.ts";
 
 type Locale = "fr" | "en";
@@ -13,7 +13,6 @@ const date = (d: Date, l: Locale) => dateTexte(d, l);
 /* Délai du texte tombé un week-end : le site retient le vendredi qui précède (delais.ts, ouvrable). */
 const weekEnd = (c: Changement, l: Locale) =>
   !c.dlLegal ? "" : l === "en" ? `, the last working day before ${dateTexte(c.dlLegal, l, { annee: false })}` : `, dernier jour ouvrable avant le ${dateTexte(c.dlLegal, l, { annee: false })}`;
-const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export type TextesDelais = {
   /* Changement au 1er janvier, en une proposition sans majuscule ni point final (à insérer dans une phrase). */
@@ -47,8 +46,8 @@ export function textesDelais(today: Date, l: Locale): TextesDelais {
     ? `For a change on ${date(jan.debut, l)}, the insurer must receive your cancellation by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} (art. 7 para. 2 LAMal).`
     : `Pour un changement au ${date(jan.debut, l)}, l’assureur doit recevoir la résiliation au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} (art. 7, al. 2, LAMal).`;
   const phraseJul = en
-    ? `With the CHF 300 deductible and free choice of doctor, a change on ${date(jul.debut, l)} ${echu ? "is still possible" : "is also possible"} if the insurer receives the letter by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal; art. 94 para. 2 OAMal).`
-    : `Avec la franchise de 300 CHF et le libre choix du médecin, un changement au ${date(jul.debut, l)} ${echu ? "reste possible" : "est aussi possible"} si l’assureur reçoit la lettre au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal${N}; art. 94, al. 2, OAMal).`;
+    ? `${maj(CONDITION_JUILLET.en.avec)}, a change on ${date(jul.debut, l)} ${echu ? "is still possible" : "is also possible"} if the insurer receives the letter by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal; art. 94 para. 2 OAMal).`
+    : `${maj(CONDITION_JUILLET.fr.avec)}, un changement au ${date(jul.debut, l)} ${echu ? "reste possible" : "est aussi possible"} si l’assureur reçoit la lettre au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal${N}; art. 94, al. 2, OAMal).`;
   const cachet = en ? "The postmark does not count." : "Le cachet postal ne compte pas.";
   const ordre = julAvant ? [phraseEchu, phraseJul, phraseJan] : [phraseEchu, phraseJan, phraseJul];
   const faq = {
@@ -60,8 +59,8 @@ export function textesDelais(today: Date, l: Locale): TextesDelais {
     ? `For a change on ${date(jan.debut, l)}, the notice period is one month after the new premium is announced (art. 7 para. 2 LAMal), so your letter must be received by **${jour(jan.dl, l)}** at the latest${weekEnd(jan, l)}.`
     : `Pour un changement au ${date(jan.debut, l)}, le préavis est d’un mois après l’annonce de la nouvelle prime (art. 7, al. 2, LAMal)${N}: votre lettre doit être reçue au plus tard le **${jour(jan.dl, l)}**${weekEnd(jan, l)}.`;
   const parJul = en
-    ? `A change on ${date(jul.debut, l)} requires 3 months’ notice, meaning a letter received by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal). It is possible only with the CHF 300 deductible and free choice of doctor (art. 94 para. 2 OAMal).`
-    : `Un changement au ${date(jul.debut, l)} demande un préavis de 3 mois, donc une lettre reçue au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal). Il n’est possible qu’avec la franchise de 300 CHF et le libre choix du médecin (art. 94, al. 2, OAMal).`;
+    ? `A change on ${date(jul.debut, l)} requires 3 months’ notice, meaning a letter received by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal). It is possible only ${CONDITION_JUILLET.en.avec} (art. 94 para. 2 OAMal).`
+    : `Un changement au ${date(jul.debut, l)} demande un préavis de 3 mois, donc une lettre reçue au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal). Il n’est possible qu’${CONDITION_JUILLET.fr.avec} (art. 94, al. 2, OAMal).`;
   const paragraphes = (julAvant ? [phraseEchu, parJul, parJan] : [phraseEchu, parJan, parJul]).filter(Boolean).join("\n\n");
 
   /* Accueil : l'échéance mise en avant est la prochaine encore possible ; sa condition est dite quand elle en a une. */
@@ -82,7 +81,7 @@ export function textesDelais(today: Date, l: Locale): TextesDelais {
       date: jj(proche.dl),
       an: `.${proche.dl.getFullYear()}`,
       quoi: proche.franchise300
-        ? en ? `Basic insurance (LAMal), CHF 300 deductible and free choice of doctor: letter received by this date for a change on ${dateTexte(proche.debut, l, { annee: false })}` : `Assurance de base (LAMal), franchise de 300 CHF et libre choix du médecin${N}: lettre reçue ce jour-là au plus tard, pour un changement au ${dateTexte(proche.debut, l, { annee: false })}`
+        ? en ? `Basic insurance (LAMal), ${CONDITION_JUILLET.en.court} and free choice of doctor: letter received by this date for a change on ${dateTexte(proche.debut, l, { annee: false })}` : `Assurance de base (LAMal), ${CONDITION_JUILLET.fr.court} et libre choix du médecin${N}: lettre reçue ce jour-là au plus tard, pour un changement au ${dateTexte(proche.debut, l, { annee: false })}`
         : en ? "Basic insurance (LAMal): letter received by this date at the latest" : `Assurance de base (LAMal)${N}: lettre reçue ce jour-là au plus tard`,
     },
   };

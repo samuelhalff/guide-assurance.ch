@@ -223,7 +223,7 @@ export function LettreResiliation({ aujourdhuiIso, locale = "fr" }: { aujourdhui
             value={modele}
             onChange={setModele}
             options={[
-              { value: "standard" as const, label: isEn ? "Deductible of CHF 300 and free choice of doctor" : "Franchise de 300 francs et libre choix du médecin" },
+              { value: "standard" as const, label: D.CONDITION_JUILLET[isEn ? "en" : "fr"].libelle },
               { value: "autre" as const, label: isEn ? "Another deductible, or a family doctor, HMO or Telmed model" : "Autre franchise, ou modèle médecin de famille, HMO ou Telmed", detail: isEn ? "If you are not sure, keep this choice, which covers the most common case." : "Dans le doute, gardez ce choix, qui correspond au cas le plus courant." },
             ]}
           />

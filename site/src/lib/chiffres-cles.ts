@@ -10,7 +10,7 @@ import * as C from "@/lib/engines/communes-3a";
 import * as H from "@/lib/engines/historique-3a";
 import { PUBLIE_LE_SNB, SNB_3A, SOURCE_SNB, decimalesSnb, moisTexte, reperes as reperesSnb } from "@/lib/engines/taux-snb";
 import { DATE_PRIMES } from "@/lib/date-primes";
-import { aujourdhuiZurich, calendrierLamal } from "@/lib/engines/delais";
+import { CONDITION_JUILLET, aujourdhuiZurich, calendrierLamal, majuscule } from "@/lib/engines/delais";
 import { textesDelais } from "@/lib/delais-textes";
 import { dateTexte } from "@/lib/dates";
 import { abs } from "@/lib/site";
@@ -247,8 +247,8 @@ export function groupes(l: Locale): Groupe[] {
         {
           id: "resiliation-lamal-30-juin",
           texte: fr
-            ? `Avec la franchise de 300${N}CHF et le modèle standard, l’assurance de base peut aussi être résiliée pour le 30 juin, par une lettre reçue au plus tard le 31 mars (art. 7, al. 1, LAMal).`
-            : "With the CHF 300 deductible and the standard model, basic insurance can also be cancelled for 30 June, by a letter received by 31 March at the latest (art. 7(1) LAMal).",
+            ? `${majuscule(CONDITION_JUILLET.fr.avec)}, l’assurance de base peut aussi être résiliée pour le 30 juin, par une lettre reçue au plus tard le 31 mars (art. 7, al. 1, LAMal).`
+            : `${majuscule(CONDITION_JUILLET.en.avec)}, basic insurance can also be cancelled for 30 June, by a letter received by 31 March at the latest (art. 7(1) LAMal).`,
           validite: fr
             ? `Règle permanente${N}; prochaine échéance le ${dateTexte(CAL.juillet.dl, "fr")} pour le ${dateTexte(new Date(CAL.juillet.debut.getFullYear(), 5, 30), "fr")}.`
             : `Permanent rule; next deadline ${dateTexte(CAL.juillet.dl, "en")} for ${dateTexte(new Date(CAL.juillet.debut.getFullYear(), 5, 30), "en")}.`,

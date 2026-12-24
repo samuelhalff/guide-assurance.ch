@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as P from "@/lib/engines/primes";
+import { CONDITION_JUILLET, majuscule } from "@/lib/engines/delais";
 import type { Locale } from "@/lib/i18n";
 import { suivre, versGA } from "@/lib/analytics";
 import { outils } from "@/lib/nav";
@@ -169,7 +170,7 @@ const TXT = {
     thFranchise: "Franchise",
     thPremiere: "1re offre, prime par an",
     thMax: "Au plus à votre charge",
-    delai: "Pour changer de caisse au 1er janvier, votre caisse actuelle doit recevoir la résiliation au plus tard le 30 novembre de l’année précédente. Avec la franchise de 300 CHF et le libre choix du médecin, un changement au 1er juillet est aussi possible, avec une lettre reçue au plus tard le 31 mars.",
+    delai: `Pour changer de caisse au 1er janvier, votre caisse actuelle doit recevoir la résiliation au plus tard le 30 novembre de l’année précédente. ${majuscule(CONDITION_JUILLET.fr.avec)}, un changement au 1er juillet est aussi possible, avec une lettre reçue au plus tard le 31 mars.`,
     lettre: "Préparer ma lettre de résiliation",
     accompagne: "Être rappelé pour changer d’assureur",
     accompagneSuite: ", par un conseiller d’un courtier partenaire. Votre nom et votre numéro suffisent.",
@@ -299,7 +300,7 @@ const TXT = {
     thFranchise: "Deductible",
     thPremiere: "1st offer, premium per year",
     thMax: "At most out of pocket",
-    delai: "To change insurer on 1 January, your current insurer must receive your cancellation by 30 November of the previous year at the latest. With the CHF 300 deductible and free choice of doctor, a change on 1 July is also possible, with a letter received by 31 March at the latest.",
+    delai: `To change insurer on 1 January, your current insurer must receive your cancellation by 30 November of the previous year at the latest. ${majuscule(CONDITION_JUILLET.en.avec)}, a change on 1 July is also possible, with a letter received by 31 March at the latest.`,
     lettre: "Prepare my cancellation letter",
     accompagne: "Get a call back to switch insurer",
     accompagneSuite: ", from an adviser of a partner broker. Your name and number are enough.",
