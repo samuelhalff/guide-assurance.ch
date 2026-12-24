@@ -25,6 +25,7 @@ import { bornesQuand, champsDetails, erreursDetails, type Details } from "@share
 import { ChampTelephone, verifierTelephone } from "@/components/demande/champ-telephone";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
+import { anneeNaissanceValide, dureeOuverture, emailValide, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, estPorte, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { Case } from "@/components/controle-case";
@@ -42,7 +43,8 @@ type Ecran = 1 | 2 | 3 | "hors-suisse";
 
 /* Typographie française des libellés partagés : espace fine insécable avant ; : ? ! */
 export const typo = (s: string, locale: Locale) => (locale === "fr" ? s.replace(/ ([;:?!])/g, `${NB}$1`) : s);
-const ANNEE = new Date().getFullYear();
+/* Année de naissance la plus récente acceptée par le contrat (même horloge UTC que shared/demande/schema.ts). */
+const ANNEE = new Date().getUTCFullYear();
 
 const T = {
   fr: {
@@ -308,9 +310,8 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       Object.assign(e, erreursPorte(1));
     }
     if (n === 2 && enSuisse) {
-      if (!/^\d{4}$/.test(npa)) e.npa = t.err.npa;
-      const a = Number(annee);
-      if (profil.annee && (!/^\d{4}$/.test(annee) || a < 1900 || a > ANNEE)) e.annee = t.err.annee;
+      if (!npaValide(npa)) e.npa = t.err.npa;
+      if (profil.annee && (!/^\d{4}$/.test(annee) || !anneeNaissanceValide(Number(annee)))) e.annee = t.err.annee;
       if (profil.personnes && !personnes) e.personnes = t.err.personnes;
       Object.assign(e, erreursPorte(2));
     }
@@ -319,7 +320,7 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       const tl = verifierTelephone(tel, locale);
       if (tl.erreur) e.tel = tl.erreur;
       Object.assign(e, erreursPorte(3));
-      if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) e.email = t.err.email;
+      if (email.trim() && !emailValide(email)) e.email = t.err.email;
       if (!accord) e.consent = t.err.consent;
       if (avecSante && !accordSante) e.sante = t.err.sante;
     }
@@ -345,11 +346,33 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
     else setEcran((n + 1) as 2 | 3);
   }
 
+  /* Premier champ invalide visible (jamais l'<input> natif masqué d'un groupe de boutons). */
   function focusErreur() {
-    requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>("[aria-invalid='true'], .groupe-invalide input");
-      el?.focus();
-    });
+    requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
+  }
+
+  /* Refus du validateur du contrat → message sur le champ concerné et écran où il se trouve. */
+  function erreursDuContrat(chemins: string[]): { e: Erreurs; ecran: 1 | 2 | 3 } {
+    const e: Erreurs = {};
+    let ecranMin: 1 | 2 | 3 = 3;
+    const sur = (k: string, msg: string, n: 1 | 2 | 3) => {
+      e[k] = msg;
+      if (n < ecranMin) ecranMin = n;
+    };
+    for (const c of chemins) {
+      if (c === "contact.email") sur("email", t.err.email, 3);
+      else if (c === "contact.fullName") sur("nom", t.err.nom, 3);
+      else if (c === "contact.phone") sur("tel", verifierTelephone(tel, locale).erreur ?? t.err.autre, 3);
+      else if (c === "residence.npa") sur("npa", t.err.npa, 2);
+      else if (c === "residence.birthYear" || (c === "residence" && profil.annee && !anneeNaissanceValide(Number(annee)))) sur("annee", t.err.annee, 2);
+      else if (c === "residence.householdSize") sur("personnes", t.err.personnes, 2);
+      else if (c.startsWith("besoin")) sur("besoin", t.err.besoin, 1);
+      else if (c.startsWith("details.") && porte) {
+        const champ = champsDetails(porte).find((x) => x.code === c.slice(8));
+        if (champ) sur(`d:${champ.code}`, t.err.choix, champ.ecran === 0 ? 1 : (champ.ecran as 1 | 2 | 3));
+      }
+    }
+    return { e, ecran: ecranMin };
   }
 
   async function envoyer(ev: React.FormEvent) {
@@ -392,9 +415,23 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const { e: e2, ecran: n } = erreursDuContrat(refus);
+      if (Object.keys(e2).length) {
+        setErreurs(e2);
+        if (n !== 3) setEcran(n);
+        focusErreur();
+      } else setEchec(t.err.autre);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
       const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
       if (r.status === 202) {

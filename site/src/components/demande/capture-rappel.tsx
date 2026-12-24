@@ -8,6 +8,7 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import type { Demande } from "@shared/demande/schema";
 import { marquerLead, mesurerLead, suivre, type Evenement } from "@/lib/analytics";
 import { TEXTE_CTA } from "@/lib/demande";
+import { dureeOuverture, erreursContrat, focaliserPremierInvalide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,7 @@ const T = {
       robot: "La vérification anti-robot n’est pas terminée. Réessayez dans un instant.",
       trop: "Trop de demandes en peu de temps. Réessayez dans une minute.",
       autre: "L’envoi n’a pas abouti. Vos réponses sont conservées, il suffit de réessayer.",
+      contrat: "Cette demande ne peut pas être envoyée telle quelle. La demande complète permet de tout décrire.",
     },
   },
   en: {
@@ -55,6 +57,7 @@ const T = {
       robot: "The anti-robot check has not finished yet. Try again in a moment.",
       trop: "Too many requests in a short time. Try again in a minute.",
       autre: "Your request could not be sent. Your answers are still here, so please try again.",
+      contrat: "This request cannot be sent as it is. The full request lets you describe everything.",
     },
   },
 } as const;
@@ -161,7 +164,7 @@ export const CaptureRappel = forwardRef<
     setErreurs(e);
     setEchec(null);
     if (Object.keys(e).length) {
-      requestAnimationFrame(() => blocRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+      requestAnimationFrame(() => focaliserPremierInvalide(blocRef.current));
       return;
     }
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !jeton) {
@@ -185,9 +188,23 @@ export const CaptureRappel = forwardRef<
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const e2: Erreurs = {};
+      if (refus.includes("contact.fullName")) e2.nom = t.err.nom;
+      if (refus.includes("contact.phone")) e2.tel = verifierTelephone(tel, locale).erreur ?? t.err.autre;
+      setErreurs(e2);
+      if (Object.keys(e2).length) requestAnimationFrame(() => focaliserPremierInvalide(blocRef.current));
+      else setEchec(t.err.contrat);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
       const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
       if (r.status === 202) {

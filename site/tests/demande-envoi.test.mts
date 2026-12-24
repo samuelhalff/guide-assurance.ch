@@ -1,0 +1,91 @@
+/* node --no-warnings --import ./tests/support/resolution.mjs tests/demande-envoi.test.mts
+   Envoi des demandes côté navigateur (src/lib/demande-envoi.ts, demande-comparateur.ts, champs-transmis.ts) : mêmes règles
+   que le contrat (shared/demande/schema.ts, inchangé), délai minimal respecté, profil du comparateur transmissible et
+   phrase de confidentialité dérivée des clés réellement envoyées. */
+import assert from "node:assert";
+import { demandeSchema, isLikelyBot, MIN_ELAPSED_MS, type Demande } from "@shared/demande/schema";
+import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
+import * as E from "../src/lib/demande-envoi.ts";
+import { demandeComparateur } from "../src/lib/demande-comparateur.ts";
+import { CHAMPS_PROFIL_COMPARATEUR, PHRASE_PRIVEE_COMPARATEUR, listeChampsProfil } from "../src/lib/champs-transmis.ts";
+
+let n = 0;
+const t = (nom: string, fn: () => void) => {
+  try { fn(); n++; } catch (e) { console.error("ÉCHEC", nom); throw e; }
+};
+const AN = new Date().getUTCFullYear();
+const contact = { fullName: "Marie Dupont", phone: "+41791234567" };
+const complete = (d: Partial<Demande>): Demande => ({
+  locale: "fr", source: "form", contact, consent: true, consentVersion: CURRENT_CONSENT_VERSION.contact, website: "", elapsedMs: 5000,
+  ...(d as Demande),
+});
+
+t("e-mail : règle du contrat (a..b@example.ch refusé)", () => {
+  assert.ok(!E.emailValide("a..b@example.ch"));
+  assert.ok(!E.emailValide("marie@"));
+  assert.ok(E.emailValide("marie.dupont@example.ch"));
+  assert.ok(E.emailValide("  marie.dupont@example.ch "));
+});
+t("année de naissance : jusqu'à l'année en cours, pas l'an prochain", () => {
+  assert.ok(E.anneeNaissanceValide(AN));
+  assert.ok(!E.anneeNaissanceValide(AN + 1));
+  assert.ok(!E.anneeNaissanceValide(1899));
+  assert.ok(E.anneeNaissanceValide(1990));
+});
+t("NPA : quatre chiffres, pas de 0000", () => {
+  assert.ok(E.npaValide("1201"));
+  assert.ok(!E.npaValide("0000"));
+  assert.ok(!E.npaValide("120"));
+  assert.ok(!E.npaValide("12a1"));
+});
+t("délai minimal : un envoi rapide attend au lieu d'être ignoré", () => {
+  assert.strictEqual(E.attenteAvantEnvoi(1000, 2000), MIN_ELAPSED_MS + E.MARGE_ENVOI_MS - 1000);
+  assert.strictEqual(E.attenteAvantEnvoi(1000, 1000 + MIN_ELAPSED_MS + E.MARGE_ENVOI_MS), 0);
+  /* Après l'attente, la durée envoyée passe le contrôle anti-robot du serveur. */
+  const ouvert = 10_000, envoi = ouvert + 400;
+  const apres = envoi + E.attenteAvantEnvoi(ouvert, envoi);
+  assert.ok(!isLikelyBot({ website: "", elapsedMs: E.dureeOuverture(ouvert, apres) }));
+  assert.ok(isLikelyBot({ website: "", elapsedMs: E.dureeOuverture(ouvert, envoi) }), "sans attente, la demande serait ignorée");
+});
+t("validateur du contrat : chemins des champs refusés", () => {
+  const ok = complete({ porte: "rappel", besoin: ["sante"] });
+  assert.deepStrictEqual(E.erreursContrat(ok), []);
+  const mail = complete({ porte: "sante", besoin: ["lamal"], residence: { livesInSwitzerland: true, npa: "1201", birthYear: 1990, householdSize: 1 }, details: { comparateur: ["1990.300.0"] }, contact: { ...contact, email: "a..b@example.ch" } });
+  assert.ok(E.erreursContrat(mail).includes("contact.email"));
+  const futur = complete({ porte: "sante", besoin: ["lamal"], residence: { livesInSwitzerland: true, npa: "1201", birthYear: AN + 1, householdSize: 1 }, details: { comparateur: ["1990.300.0"] } });
+  assert.ok(E.erreursContrat(futur).includes("residence.birthYear"));
+});
+
+const maintenant = new Date(Date.UTC(AN, 11, 24));
+t("comparateur : enfant né l'an prochain simulé mais pas transmis, demande valide", () => {
+  const { demande, exclus } = demandeComparateur({ npa: "1201", personnes: [
+    { annee: 1985, franchise: 300, accident: false }, { annee: 1987, franchise: 2500, accident: true }, { annee: AN + 1, franchise: 0, accident: true },
+  ] }, maintenant);
+  assert.strictEqual(exclus.length, 1);
+  assert.ok(demande);
+  assert.deepStrictEqual(demande!.details, { comparateur: ["1985.300.0", "1987.2500.1"] });
+  assert.strictEqual(demande!.residence!.householdSize, 2);
+  assert.deepStrictEqual(E.erreursContrat(complete(demande!)), []);
+  assert.ok(demandeSchema.safeParse(complete(demande!)).success);
+});
+t("comparateur : foyer de trois personnes et six personnes acceptés tels quels", () => {
+  for (const k of [3, 6]) {
+    const personnes = Array.from({ length: k }, (_, i) => ({ annee: 1980 + i, franchise: 300, accident: i % 2 === 0 }));
+    const { demande, exclus } = demandeComparateur({ npa: "1053", personnes }, maintenant);
+    assert.strictEqual(exclus.length, 0);
+    assert.strictEqual(demande!.residence!.householdSize, Math.min(4, k));
+    assert.deepStrictEqual(E.erreursContrat(complete(demande!)), [], `foyer de ${k}`);
+  }
+});
+t("comparateur : seulement des personnes à naître → aucune demande", () => {
+  assert.strictEqual(demandeComparateur({ npa: "1201", personnes: [{ annee: AN + 1, franchise: 0, accident: true }] }, maintenant).demande, null);
+});
+t("phrase de confidentialité : les clés annoncées sont celles envoyées", () => {
+  const { demande } = demandeComparateur({ npa: "1201", personnes: [{ annee: 1990, franchise: 300, accident: false }] }, maintenant);
+  const envoyees = [...Object.keys(demande!.residence!).filter((k) => k !== "livesInSwitzerland"), ...Object.keys(demande!.details!)].sort();
+  assert.deepStrictEqual(envoyees, [...CHAMPS_PROFIL_COMPARATEUR].sort());
+  for (const loc of ["fr", "en"] as const) assert.ok(PHRASE_PRIVEE_COMPARATEUR[loc].includes(listeChampsProfil(loc)), loc);
+  assert.match(PHRASE_PRIVEE_COMPARATEUR.fr, /que si vous demandez à être rappelé/);
+  assert.match(PHRASE_PRIVEE_COMPARATEUR.en, /only receive them if you ask for a call back/);
+});
+console.log(`demande-envoi : ${n} tests OK`);

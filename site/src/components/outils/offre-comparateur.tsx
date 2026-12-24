@@ -1,13 +1,14 @@
 "use client";
 import { forwardRef } from "react";
 import { CaptureRappel, type CaptureRappelHandle } from "@/components/demande/capture-rappel";
-import { ecrireProfilPrime, type ProfilPrime } from "@shared/demande/details";
 import { ecrirePreremplissage, lienDemande } from "@/lib/demande";
+import { demandeComparateur, type ProfilComparateur } from "@/lib/demande-comparateur";
+import { listeChampsProfil } from "@/lib/champs-transmis";
 
 /* Bloc « Recevoir des offres pour ce profil », sous le résumé du comparateur de primes.
    Le résultat reste entièrement visible sans rien donner : ce bloc est une option, jamais une condition.
-   Porte « sante » : le profil saisi dans le comparateur part avec la demande (NPA, années, franchises, accident,
-   taille du foyer). Promesse tirée des données (écart réel entre la prime la plus haute et la plus basse), sans
+   Porte « sante » : le profil saisi dans le comparateur part avec la demande (demandeComparateur : NPA, années,
+   franchises, accident, taille du foyer ; liste annoncée par champs-transmis.ts). Promesse tirée des données (écart réel entre la prime la plus haute et la plus basse), sans
    conseil ni classement. */
 
 type Locale = "fr" | "en";
@@ -20,6 +21,9 @@ const T = {
     suite: "Laissez votre nom et votre numéro. Un conseiller d’un courtier partenaire vous rappelle avec des offres calculées pour ce profil, sans que vous ayez à le décrire une deuxième fois.",
     envoyer: "Recevoir des offres",
     merciPlus: "Il reçoit le profil saisi ici, vous n’aurez pas à le redonner.",
+    transmis: (l: string) => `Avec votre nom et votre numéro, la demande transmet ${l}.`,
+    exclus: (annees: string) => `Une personne née en ${annees} ne peut pas encore figurer dans une demande : elle n’est pas transmise, vous pourrez la mentionner au conseiller.`,
+    aucun: "Ce profil ne contient que des personnes pas encore nées : une demande ne peut pas encore être faite pour elles.",
     complet: `Vous préférez tout décrire vous-même${NNBSP}?`,
     completLien: "Remplir la demande complète",
   },
@@ -29,12 +33,15 @@ const T = {
     suite: "Leave your name and number. An adviser from a partner broker will call you back with offers worked out for this profile, so you will not have to describe it again.",
     envoyer: "Get offers",
     merciPlus: "They receive the profile you entered here, so you will not have to give it again.",
+    transmis: (l: string) => `With your name and number, the request sends ${l}.`,
+    exclus: (annees: string) => `A person born in ${annees} cannot be included in a request yet: they are not sent, and you can mention them to the adviser.`,
+    aucun: "This profile only contains people not born yet: a request cannot be made for them yet.",
     complet: "Would you rather describe everything yourself?",
     completLien: "Fill in the full request",
   },
 } as const;
 
-export type ProfilComparateur = { npa: string; personnes: ProfilPrime[] };
+export type { ProfilComparateur };
 export type OffreComparateurHandle = CaptureRappelHandle;
 
 export const OffreComparateur = forwardRef<
@@ -48,8 +55,10 @@ export const OffreComparateur = forwardRef<
   }
 >(function OffreComparateur({ locale, profil, ecartAn, onEnvoyee }, ref) {
   const t = T[locale];
-  const p1 = profil.personnes[0];
-  const foyer = Math.min(4, profil.personnes.length);
+  const { demande, exclus } = demandeComparateur(profil);
+  const anneesExclues = [...new Set(exclus.map((p) => p.annee))].join(", ");
+  if (!demande) return <p className="note-outil offre-comparateur">{t.aucun}</p>;
+  const r = demande.residence!;
   return (
     <CaptureRappel
       ref={ref}
@@ -61,22 +70,19 @@ export const OffreComparateur = forwardRef<
         <>
           {ecartAn ? <p className="capture-promesse">{t.ecart(ecartAn)}</p> : null}
           <p>{t.suite}</p>
+          <p>{t.transmis(listeChampsProfil(locale))}</p>
+          {exclus.length ? <p>{t.exclus(anneesExclues)}</p> : null}
         </>
       }
       bouton={t.envoyer}
-      demande={() => ({
-        porte: "sante",
-        besoin: ["lamal"],
-        residence: { livesInSwitzerland: true, npa: profil.npa, birthYear: p1.annee, householdSize: foyer },
-        details: { comparateur: profil.personnes.map(ecrireProfilPrime) },
-      })}
+      demande={() => demande}
       merciPlus={t.merciPlus}
       evenements={{ vue: "offre_comparateur_vue", envoyee: "offre_comparateur_envoyee" }}
       complet={{
         question: t.complet,
         texte: t.completLien,
         href: lienDemande(locale, "sante"),
-        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], npa: profil.npa, birthYear: p1.annee, householdSize: foyer }),
+        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], npa: r.npa, birthYear: r.birthYear, householdSize: r.householdSize }),
       }}
       onFin={(envoyee) => envoyee && onEnvoyee?.()}
     />

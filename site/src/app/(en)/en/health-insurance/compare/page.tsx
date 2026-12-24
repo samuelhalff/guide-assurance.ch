@@ -1,3 +1,4 @@
+import { PHRASE_PRIVEE_COMPARATEUR } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -107,7 +108,7 @@ export default function Page() {
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
             </svg>
-            The calculation runs in your browser. We receive neither your postcode nor your age.
+            {PHRASE_PRIVEE_COMPARATEUR.en}
           </p>
           <BandeConfiance locale="en" signaux={["ofsp", "offres", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Compare 2027 LAMal premiums" text="The 2027 LAMal premiums for your postcode, age and deductible, sorted from lowest to highest." locale="en" />

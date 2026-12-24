@@ -6,7 +6,8 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import { cantonFromNpa } from "@shared/demande/npa";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { dureeOuverture, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Turnstile } from "@/components/demande/turnstile";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Consentements, Erreur, Puce, origine, typo } from "@/components/demande/formulaire-demande";
@@ -41,6 +42,7 @@ const T = {
       robot: "La vérification anti-robot n’est pas terminée. Réessayez dans un instant.",
       trop: "Trop de demandes en peu de temps. Réessayez dans une minute.",
       autre: "L’envoi n’a pas abouti. Vos réponses sont conservées, il suffit de réessayer.",
+      contrat: "Cette demande ne peut pas être envoyée telle quelle. Vérifiez les champs, ou remplissez la demande complète.",
     },
   },
   en: {
@@ -64,6 +66,7 @@ const T = {
       robot: "The anti-robot check has not finished yet. Try again in a moment.",
       trop: "Too many requests in a short time. Try again in a minute.",
       autre: "Your request could not be sent. Your answers are still here, so please try again.",
+      contrat: "This request cannot be sent as it is. Check the fields, or fill in the full request.",
     },
   },
 } as const;
@@ -105,7 +108,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
-    if (npa && !/^\d{4}$/.test(npa)) e.npa = t.err.npa;
+    if (npa && !npaValide(npa)) e.npa = t.err.npa;
     if (!accord) e.consent = t.err.consent;
     return e;
   }
@@ -125,7 +128,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     setErreurs(e);
     setEchec(null);
     if (Object.keys(e).length) {
-      requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+      requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
       return;
     }
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !jeton) {
@@ -148,14 +151,30 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const e2: Erreurs = {};
+      if (refus.includes("contact.fullName")) e2.nom = t.err.nom;
+      if (refus.some((c) => c.startsWith("residence"))) e2.npa = t.err.npa;
+      setErreurs(e2);
+      if (Object.keys(e2).length) requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
+      else setEchec(t.err.contrat);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
       const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
       if (r.status === 202) {
         suivre(FUNNEL_EVENTS.envoyee, { porte: PORTE_RAPPEL }, true);
         marquerLead(PORTE_RAPPEL);
+        /* Préremplissage consommé : une demande suivante, dans le même onglet, repart de zéro. */
+        effacerPreremplissage();
         window.location.assign(`${DEMANDE_ENVOYEE[locale]}?p=${PORTE_RAPPEL}`);
         return;
       }
