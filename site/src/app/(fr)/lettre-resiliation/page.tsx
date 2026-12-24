@@ -13,6 +13,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 
 const PATH = OUTILS.lettre;
 const URL_ = abs(PATH);
@@ -28,11 +30,14 @@ const MIETTES: Miette[] = [
   { name: "Lettre de résiliation" },
 ];
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "fr");
+
 /* Questions affichées sous l'outil, reprises telles quelles dans le JSON-LD (FAQPage). */
 const FAQ: FaqOutil[] = [
   {
-    q: "Jusqu’à quand résilier l’assurance de base pour 2027 ?",
-    a: ["Votre lettre doit être reçue par l’assureur au plus tard le 30 novembre 2026 pour changer d’assureur au 1er janvier 2027. Ce délai d’un mois s’applique après l’annonce des nouvelles primes (art. 7, al. 2, LAMal).", "Avec la franchise de 300 francs et le libre choix du médecin, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal)."],
+    q: DELAIS.faq.q,
+    a: [`${DELAIS.essentiel} Ce délai d’un mois s’applique après l’annonce des nouvelles primes.`, "Avec la franchise de 300 francs et le libre choix du médecin, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal)."],
   },
   {
     q: "Quand peut-on résilier une assurance complémentaire ?",

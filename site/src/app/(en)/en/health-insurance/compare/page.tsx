@@ -14,6 +14,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE, DATE_PRIMES } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 
 /* English version of /assurance-maladie/comparateur/: same tool, English interface. */
 const PATH = OUTILS_EN.comparateur;
@@ -22,6 +24,8 @@ const TITRE = "Compare 2027 LAMal health insurance premiums";
 const DESCRIPTION =
   "2027 LAMal premiums of the offers in your region for your postcode, age, deductible and model, sorted from lowest to highest. FOPH (OFSP) data.";
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "en");
 const FAQ = [
   {
     q: "Do the benefits vary from one insurer to another?",
@@ -36,8 +40,8 @@ const FAQ = [
     a: "They are the model categories the FOPH uses from 2027. With PRAXIS, the first point of contact is a designated practice (family doctor or HMO centre). With TEL_DIG, you start with a call or an app, and with PHARM, with a partner pharmacy. FLEX lets you choose between several first points of contact. The standard model keeps the free choice of doctor.",
   },
   {
-    q: "What is the deadline to change insurer for 2027?",
-    a: "Your cancellation letter must reach the insurer by Monday 30 November 2026 at the latest for a change on 1 January 2027 (art. 7 para. 2 LAMal). The new insurer must accept you, whatever your state of health.",
+    q: DELAIS.faq.q,
+    a: `${DELAIS.essentiel} The new insurer must accept you, whatever your state of health.`,
   },
   {
     q: "Where do the premiums come from?",

@@ -80,7 +80,7 @@ Not if you are an employed cross-border worker working at least **8 hours a week
 
 LAMal premiums for EU residents differ from those for Swiss residents, and priminfo.admin.ch publishes them country by country. For EU residents, the deductible and the co-payment follow special rules (art. 103 para. 6 and 7 OAMal, the Health Insurance Ordinance). In French insurance, Urssaf calculates the contribution on your income, after an allowance.
 
-In an example calculated by Guide Assurance, a household of four people pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen.
+In an example calculated by Guide Assurance, a household of four people living in France pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen. The household in this example: an employed cross-border worker insured without accident cover, a spouse with no paid work and two children aged 9 and 12, insured with accident cover.
 
 The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. The calculation is done in your browser, and your figures do not reach us.
 
@@ -100,7 +100,7 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 
 ## Can you change LAMal insurer?
 
-Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: for a change on 1 January 2027, the letter must be received by 30 November 2026 at the latest. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
+Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: {{LAMAL_JANVIER}}. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
 
 ## What this page does not cover
 

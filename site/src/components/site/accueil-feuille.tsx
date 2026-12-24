@@ -30,6 +30,9 @@ const TXT = {
   },
 } as const;
 
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MOIS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 /* Encadré saisonnier, factuel, sans compte à rebours (research/05). Le HTML statique porte l'état du jour du build ;
    il est recalculé au chargement. */
 function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
@@ -40,20 +43,20 @@ function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
   if (etat.mode === "pilier")
     return locale === "en" ? (
       <p className="saison">
-        A pillar 3a payment made by <strong>31 December {etat.annee}</strong> can be deducted from your {etat.annee} taxes.
+        A pillar 3a payment can be deducted from your {etat.annee} taxes if it is credited to your 3a account or policy by <strong>31 December {etat.annee}</strong> at the latest.
       </p>
     ) : (
       <p className="saison">
-        Un versement sur votre 3e pilier fait au plus tard le <strong>31 décembre {etat.annee}</strong> se déduit de vos impôts {etat.annee}.
+        Un versement 3a se déduit de vos impôts {etat.annee} s’il est crédité sur votre compte ou votre police 3a au plus tard le <strong>31 décembre {etat.annee}</strong>.
       </p>
     );
   return locale === "en" ? (
     <p className="saison" id="saison">
-      To change insurer for next year, your cancellation must reach your current insurer by <strong>30 November {etat.annee}</strong>. <a href={OUTILS.lettre}>Prepare my letter</a>
+      To change insurer for next year, your cancellation must reach your current insurer by <strong>{etat.dl.jour} {MOIS_EN[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Prepare my letter</a>
     </p>
   ) : (
     <p className="saison" id="saison">
-      Pour changer de caisse l’an prochain, votre résiliation doit parvenir à votre caisse actuelle au plus tard le <strong>30 novembre {etat.annee}</strong>. <a href={OUTILS.lettre}>Préparer ma lettre</a>
+      Pour changer de caisse l’an prochain, votre résiliation doit parvenir à votre caisse actuelle au plus tard le <strong>{etat.dl.jour} {MOIS_FR[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Préparer ma lettre</a>
     </p>
   );
 }

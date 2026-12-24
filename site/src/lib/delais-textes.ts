@@ -1,0 +1,105 @@
+/* Textes des délais LAMal, générés depuis le calendrier de src/lib/engines/delais.ts pour une date donnée (le jour du build,
+   à Zurich). Un délai passé est dit passé, avec le prochain changement possible et sa condition ; aucun texte ne garde une
+   date écrite à la main. Utilisé par les guides Markdown (jetons {{LAMAL_…}}, src/lib/content/pages.ts), l'accueil et les
+   FAQ des outils. Fonctions pures, sans alias d'import, testées par tests/delais.test.mts (horloge figée). */
+import { calendrierLamal, type Changement } from "./engines/delais.ts";
+import { dateTexte } from "./dates.ts";
+
+type Locale = "fr" | "en";
+const N = " "; // espace fine avant ? et : (français)
+
+const jour = (d: Date, l: Locale) => dateTexte(d, l, { jour: true });
+const date = (d: Date, l: Locale) => dateTexte(d, l);
+/* Délai du texte tombé un week-end : le site retient le vendredi qui précède (delais.ts, ouvrable). */
+const weekEnd = (c: Changement, l: Locale) =>
+  !c.dlLegal ? "" : l === "en" ? `, the last working day before ${dateTexte(c.dlLegal, l, { annee: false })}` : `, dernier jour ouvrable avant le ${dateTexte(c.dlLegal, l, { annee: false })}`;
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export type TextesDelais = {
+  /* Changement au 1er janvier, en une proposition sans majuscule ni point final (à insérer dans une phrase). */
+  janvier: string;
+  /* Délai passé (le cas échéant) et prochain changement au 1er janvier, en phrases complètes, avec l'article de loi. */
+  essentiel: string;
+  /* Question et réponse de FAQ (guide assurance maladie). */
+  faq: { q: string; a: string };
+  /* Paragraphes Markdown du guide assurance maladie (« Quand changer de caisse maladie ? »). */
+  paragraphes: string;
+  /* Accueil : titre et texte de la section, échéance LAMal mise en avant (la prochaine encore possible). */
+  accueil: { titre: string; texte: string; echeance: { date: string; an: string; quoi: string } };
+};
+
+export function textesDelais(today: Date, l: Locale): TextesDelais {
+  const { echu, janvier: jan, juillet: jul } = calendrierLamal(today);
+  const en = l === "en";
+  const julAvant = jul.debut < jan.debut;
+
+  const janvierUp = en
+    ? `for a change on ${date(jan.debut, l)}, the letter must be received by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)}`
+    : `pour un changement au ${date(jan.debut, l)}, la lettre doit être reçue au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)}`;
+  const janvier = !echu ? janvierUp
+    : en ? `the deadline for a change on ${date(echu.debut, l)} passed on ${jour(echu.dl, l)}; ${janvierUp}`
+    : `le délai pour un changement au ${date(echu.debut, l)} a expiré le ${jour(echu.dl, l)}${N}; ${janvierUp}`;
+
+  const phraseEchu = !echu ? "" : en
+    ? `The deadline for a change on ${date(echu.debut, l)} passed on ${jour(echu.dl, l)}: a letter received after that date only counts for the following change date.`
+    : `Le délai pour un changement au ${date(echu.debut, l)} a expiré le ${jour(echu.dl, l)}${N}: une lettre reçue après cette date ne vaut que pour l’échéance suivante.`;
+  const phraseJan = en
+    ? `For a change on ${date(jan.debut, l)}, the insurer must receive your cancellation by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} (art. 7 para. 2 LAMal).`
+    : `Pour un changement au ${date(jan.debut, l)}, l’assureur doit recevoir la résiliation au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} (art. 7, al. 2, LAMal).`;
+  const phraseJul = en
+    ? `With the CHF 300 deductible and free choice of doctor, a change on ${date(jul.debut, l)} ${echu ? "is still possible" : "is also possible"} if the insurer receives the letter by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal; art. 94 para. 2 OAMal).`
+    : `Avec la franchise de 300 CHF et le libre choix du médecin, un changement au ${date(jul.debut, l)} ${echu ? "reste possible" : "est aussi possible"} si l’assureur reçoit la lettre au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal${N}; art. 94, al. 2, OAMal).`;
+  const cachet = en ? "The postmark does not count." : "Le cachet postal ne compte pas.";
+  const ordre = julAvant ? [phraseEchu, phraseJul, phraseJan] : [phraseEchu, phraseJan, phraseJul];
+  const faq = {
+    q: en ? "What is the deadline to cancel your health insurer?" : `Jusqu’à quand résilier sa caisse maladie${N}?`,
+    a: [...ordre, cachet].filter(Boolean).join(" "),
+  };
+
+  const parJan = en
+    ? `For a change on ${date(jan.debut, l)}, the notice period is one month after the new premium is announced (art. 7 para. 2 LAMal), so your letter must be received by **${jour(jan.dl, l)}** at the latest${weekEnd(jan, l)}.`
+    : `Pour un changement au ${date(jan.debut, l)}, le préavis est d’un mois après l’annonce de la nouvelle prime (art. 7, al. 2, LAMal)${N}: votre lettre doit être reçue au plus tard le **${jour(jan.dl, l)}**${weekEnd(jan, l)}.`;
+  const parJul = en
+    ? `A change on ${date(jul.debut, l)} requires 3 months’ notice, meaning a letter received by ${jour(jul.dl, l)} at the latest${weekEnd(jul, l)} (art. 7 para. 1 LAMal). It is possible only with the CHF 300 deductible and free choice of doctor (art. 94 para. 2 OAMal).`
+    : `Un changement au ${date(jul.debut, l)} demande un préavis de 3 mois, donc une lettre reçue au plus tard le ${jour(jul.dl, l)}${weekEnd(jul, l)} (art. 7, al. 1, LAMal). Il n’est possible qu’avec la franchise de 300 CHF et le libre choix du médecin (art. 94, al. 2, OAMal).`;
+  const paragraphes = (julAvant ? [phraseEchu, parJul, parJan] : [phraseEchu, parJan, parJul]).filter(Boolean).join("\n\n");
+
+  /* Accueil : l'échéance mise en avant est la prochaine encore possible ; sa condition est dite quand elle en a une. */
+  const proche = julAvant ? jul : jan;
+  const jj = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const accueil = {
+    titre: echu
+      ? en ? `When can you still change health insurer after ${dateTexte(echu.dl, l, { annee: false })}?` : `Quand changer de caisse maladie après le ${dateTexte(echu.dl, l, { annee: false })}${N}?`
+      : en ? `When is the deadline to change health insurer for ${jan.debut.getFullYear()}?` : `Jusqu’à quand changer de caisse maladie pour ${jan.debut.getFullYear()}${N}?`,
+    texte: echu
+      ? [phraseEchu, julAvant ? phraseJul : "", en
+          ? `Otherwise, the next change is on ${date(jan.debut, l)}, with a letter received by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} (art. 7 para. 2 LAMal).`
+          : `Sinon, le prochain changement est au ${date(jan.debut, l)}, avec une lettre reçue au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} (art. 7, al. 2, LAMal).`].filter(Boolean).join(" ")
+      : en
+        ? `Your insurer must receive your cancellation letter by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} for a change on ${date(jan.debut, l)} (art. 7 LAMal).`
+        : `Votre caisse doit recevoir votre lettre de résiliation au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} pour un changement au ${date(jan.debut, l)} (art. 7 LAMal).`,
+    echeance: {
+      date: jj(proche.dl),
+      an: `.${proche.dl.getFullYear()}`,
+      quoi: proche.franchise300
+        ? en ? `Basic insurance (LAMal), CHF 300 deductible and free choice of doctor: letter received by this date for a change on ${dateTexte(proche.debut, l, { annee: false })}` : `Assurance de base (LAMal), franchise de 300 CHF et libre choix du médecin${N}: lettre reçue ce jour-là au plus tard, pour un changement au ${dateTexte(proche.debut, l, { annee: false })}`
+        : en ? "Basic insurance (LAMal): letter received by this date at the latest" : `Assurance de base (LAMal)${N}: lettre reçue ce jour-là au plus tard`,
+    },
+  };
+
+  const essentiel = [phraseEchu, phraseJan].filter(Boolean).join(" ");
+  return { janvier, essentiel, faq, paragraphes, accueil };
+}
+
+/* Jetons des guides Markdown, remplacés à la lecture (src/lib/content/pages.ts). Texte sans guillemet droit (front matter YAML). */
+export function remplacementsDelais(l: Locale, today: Date): Record<string, string> {
+  const t = textesDelais(today, l);
+  return {
+    "{{LAMAL_JANVIER}}": t.janvier,
+    "{{LAMAL_JANVIER_MAJ}}": maj(t.janvier),
+    "{{LAMAL_ESSENTIEL}}": t.essentiel,
+    "{{LAMAL_FAQ_Q}}": t.faq.q,
+    "{{LAMAL_FAQ_R}}": t.faq.a,
+    "{{LAMAL_PARAGRAPHES}}": t.paragraphes,
+  };
+}

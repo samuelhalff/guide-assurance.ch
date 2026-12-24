@@ -43,8 +43,8 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "Comment l’Urssaf calcule-t-elle la cotisation ?",
-    a: ["L’Urssaf prélève 8 % de vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027). Par exemple, pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation."],
-    src: <>Source : Urssaf, « Travail en Suisse : déclarer vos revenus ». Le taux de 2027 reste à confirmer par la loi de financement de la sécurité sociale.</>,
+    a: ["L’Urssaf prélève 8 % de vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027). Par exemple, pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", "Pour 2027, le taux de 8 % et l’abattement restent provisoires : au 23 novembre 2026, date de notre dernière vérification, la loi de financement de la sécurité sociale pour 2027 n’était pas promulguée et l’arrêté fixant le plafond annuel de la sécurité sociale 2027 (48 900 €) n’était pas encore paru."],
+    src: <>Source : Urssaf, « Travail en Suisse : déclarer vos revenus ».</>,
   },
   {
     q: "Puis-je changer d’option plus tard ?",

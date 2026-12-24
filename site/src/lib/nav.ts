@@ -82,6 +82,13 @@ export const OUTILS_EN = {
   caissesChiffres: "/en/health-insurance/insurers-key-figures/",
 } as const;
 
+/* Rubriques et leurs pages filles. Les filles ne sont pas listées à la main : toute page publiée un niveau sous
+   l'adresse d'une rubrique en est une fille (/assurance-maladie/primes-ue-aele/ sous /assurance-maladie/). La rubrique
+   lie chacune de ses filles et chaque fille lie sa rubrique : contrôlé sur le HTML (tests/html-faits.test.mts, règle D). */
+export const HUBS = { fr: NAV.map((n) => n.href), en: NAV_EN.map((n) => n.href) } as const;
+export const filleDe = (hub: string, url: string) =>
+  url !== hub && url.startsWith(hub) && url.slice(hub.length).replace(/\/$/, "").split("/").length === 1;
+
 /* Page « 3a et 3b auprès d'un assureur ». */
 export const OUTILS_3A_ASSURANCE = { fr: OUTILS.assurance3a, en: OUTILS_EN.assurance3a } as const;
 

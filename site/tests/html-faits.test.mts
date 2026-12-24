@@ -1,0 +1,166 @@
+// node tests/html-faits.test.mts : faits affichés dans le HTML généré (site/out), après `npm run build`.
+//  A. Couverture : les libellés de couverture du comparateur et des cartes d'outils sont ceux que src/lib/couverture.ts
+//     compte dans les données, et la liste JSON-LD des primes repères a autant d'éléments que de blocs affichés.
+//  B. Délais : aucune page indexable (hors articles d'actualité, datés) ne donne une date déjà passée (jour du test, à
+//     Zurich) comme limite à respecter, ni dans le texte visible, ni dans la description, ni dans le JSON-LD. Une phrase
+//     qui dit le délai passé (« a expiré », « passed ») est admise.
+//  C. Réponses citables seules : la réserve essentielle figure dans la réponse JSON-LD elle-même (acceptedAnswer), et
+//     l'exemple chiffré du foyer frontalier donne la composition du foyer à côté de la fourchette.
+//  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
+//     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import * as C from '../src/lib/couverture.ts';
+import { aujourdhuiZurich } from '../src/lib/engines/delais.ts';
+import { HUBS, filleDe } from '../src/lib/nav.ts';
+
+const OUT = process.env.HTML_OUT ?? join(import.meta.dirname, '..', 'out');
+if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.html absent, lancer npm run build d'abord`); process.exit(1); }
+
+const echecs = new Map<string, string[]>();
+const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
+const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
+const REGLES = [RA, RB, RC, RD];
+
+function* fichiers(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== '_next') yield* fichiers(p); }
+    else if (e.name.endsWith('.html')) yield p;
+  }
+}
+const urlDe = (f: string) => { const r = relative(OUT, f).split('\\').join('/'); return '/' + (r === 'index.html' ? '' : r.endsWith('/index.html') ? r.slice(0, -10) : r); };
+const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+  e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e.toLowerCase()] ?? m);
+const norm = (s: string) => s.replace(/[\u00a0\u202f\u2009\s]+/g, ' ').trim();
+const texte = (html: string) => norm(decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')));
+
+type Noeud = Record<string, unknown>;
+type Page = { url: string; body: string; texte: string; description: string; noindex: boolean; ld: unknown[]; hrefs: Set<string> };
+const pages = new Map<string, Page>();
+for (const f of fichiers(OUT)) {
+  const html = readFileSync(f, 'utf8');
+  if (!/<head[\s>]/.test(html)) continue;
+  const fH = html.indexOf('</head>');
+  const head = html.slice(0, fH), apres = html.slice(fH);
+  const body = apres.slice(apres.search(/<body[\s>]/)).replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, '');
+  const ld: unknown[] = [];
+  for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) { try { ld.push(JSON.parse(m[1])); } catch { /* html.test.mts le signale */ } }
+  const hrefs = new Set([...body.matchAll(/<a\b[^>]*\bhref="([^"#?]*)[^"]*"/gi)].map((m) => decode(m[1])));
+  const description = decode(/<meta\b[^>]*name="description"[^>]*content="([^"]*)"/i.exec(head)?.[1] ?? '');
+  pages.set(urlDe(f), { url: urlDe(f), body, texte: texte(body), description, noindex: /<meta\b[^>]*name="robots"[^>]*noindex/i.test(head), ld, hrefs });
+}
+const page = (url: string) => { const p = pages.get(url); if (!p) ko('page', url, 'absente de out/'); return p; };
+function parcourir(v: unknown, f: (n: Noeud) => void) {
+  if (Array.isArray(v)) v.forEach((x) => parcourir(x, f));
+  else if (v && typeof v === 'object') { f(v as Noeud); Object.values(v).forEach((x) => parcourir(x, f)); }
+}
+
+/* ---------- A. Couverture ---------- */
+for (const [url, l] of [['/assurance-maladie/comparateur/', 'fr'], ['/en/health-insurance/compare/', 'en']] as const) {
+  const p = page(url); if (!p) continue;
+  if (!p.texte.includes(C.libelleReperes(l))) ko(RA, url, `libellé du dépliant attendu : « ${C.libelleReperes(l)} »`);
+  if (/\b26 cantons\b|\ball 26\b/i.test(p.texte)) ko(RA, url, 'annonce 26 cantons alors que les données en couvrent ' + C.CODES_PRIMES.length);
+  const blocs = (p.body.match(/class="reperes-grille"[\s\S]*?<\/section>/)?.[0].match(/<h3\b/g) ?? []).length;
+  if (blocs !== C.CODES_PRIMES.length) ko(RA, url, `${blocs} blocs de primes repères affichés, ${C.CODES_PRIMES.length} entrées dans les données`);
+  let liste = -1;
+  parcourir(p.ld, (n) => { if (n['@type'] === 'ItemList' && String(n['@id'] ?? '').endsWith('#liste')) liste = [n.itemListElement].flat().length; });
+  if (liste !== C.CODES_PRIMES.length) ko(RA, url, `ItemList des primes repères : ${liste} éléments, ${C.CODES_PRIMES.length} attendus`);
+}
+for (const [url, l] of [['/assurance-maladie/', 'fr'], ['/en/health-insurance/', 'en']] as const) {
+  const p = page(url); if (!p) continue;
+  if (!p.texte.includes(C.libelleSubsides(l))) ko(RA, url, `carte des subsides : « ${C.libelleSubsides(l)} » attendu`);
+}
+
+/* ---------- B. Délais passés ---------- */
+const AUJ = aujourdhuiZurich();
+const MOIS: Record<string, number> = {};
+['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'].forEach((m, i) => (MOIS[m] = i));
+['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'].forEach((m, i) => (MOIS[m] = i));
+const RE_DATE = new RegExp(`\\b(1er|\\d{1,2}) (${Object.keys(MOIS).join('|')}) (20\\d\\d)\\b`, 'gi');
+const LIMITE = /au plus tard|avant le|doit (?:être reçue|parvenir|recevoir)|doivent être reçu|must (?:be received|receive|reach)|at the latest|\bdeadline is\b/i;
+const PASSE = /expir|est passé|sont passés|passed|was the deadline|n’est plus possible|no longer possible/i;
+const chaines = (v: unknown, acc: string[] = []): string[] => {
+  if (typeof v === 'string') acc.push(v);
+  else if (Array.isArray(v)) v.forEach((x) => chaines(x, acc));
+  else if (v && typeof v === 'object') Object.values(v).forEach((x) => chaines(x, acc));
+  return acc;
+};
+let phrasesDatees = 0;
+/* Jeton de délai non remplacé (src/lib/content/pages.ts) : jamais dans une page ni dans llms.txt. */
+for (const p of pages.values()) if (/\{\{[A-Z_]+\}\}/.test(p.texte + p.description + JSON.stringify(p.ld))) ko(RB, p.url, 'jeton {{…}} non remplacé');
+for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f) && /\{\{[A-Z_]+\}\}/.test(readFileSync(f, 'utf8'))) ko(RB, '/' + nom, 'jeton {{…}} non remplacé'); }
+for (const p of pages.values()) {
+  if (p.noindex || /^\/(en\/news|actualites)\//.test(p.url)) continue;
+  const sources = [p.texte, p.description, ...chaines(p.ld).map((x) => norm(decode(x.replace(/<[^>]+>/g, ' '))))];
+  const vues = new Set<string>();
+  for (const src of sources) for (const phrase of src.split(/(?<=[.!?])\s+/)) {
+    for (const m of phrase.matchAll(RE_DATE)) {
+      const d = new Date(Number(m[3]), MOIS[m[2].toLowerCase()], m[1] === '1er' ? 1 : Number(m[1]));
+      if (d >= AUJ) continue;
+      phrasesDatees++;
+      if (LIMITE.test(phrase) && !PASSE.test(phrase) && !vues.has(phrase)) {
+        vues.add(phrase);
+        ko(RB, p.url, `${m[0]} est passé mais présenté comme une limite : « ${phrase.slice(0, 160)} »`);
+      }
+    }
+  }
+}
+
+/* ---------- C. Réponses citables seules ---------- */
+const reponses = (p: Page) => {
+  const r: { q: string; a: string }[] = [];
+  parcourir(p.ld, (n) => { if (n['@type'] === 'Question') r.push({ q: norm(String(n.name ?? '')), a: norm(String((n.acceptedAnswer as Noeud)?.text ?? '')) }); });
+  return r;
+};
+const RESERVES: [string, RegExp, RegExp[]][] = [
+  ['/simulateur-frontalier/', /Urssaf calcule/, [/8 %/, /provisoires/, /23 novembre 2026/]],
+  ['/en/cross-border-calculator/', /Urssaf calculate/, [/8%/, /provisional/, /23 November 2026/]],
+  ['/3e-pilier/', /rattraper/, [/10 années/, /depuis 2025/]],
+  ['/en/pillar-3a/', /make up for years/, [/10 years/, /from 2025/]],
+];
+for (const [url, q, exig] of RESERVES) {
+  const p = page(url); if (!p) continue;
+  const r = reponses(p).filter((x) => q.test(x.q));
+  if (r.length !== 1) { ko(RC, url, `question ${q} : ${r.length} réponse(s) JSON-LD`); continue; }
+  for (const e of exig) if (!e.test(r[0].a)) ko(RC, url, `réponse « ${r[0].q} » sans ${e}`);
+}
+const FOYER: [string, RegExp, RegExp[]][] = [
+  ['/', /6 452 à 26 857/, [/vivant en France/, /sans couverture accidents/, /conjoint sans activité/, /9 et 12 ans/]],
+  ['/en/', /6,452 to 26,857/, [/living in France/, /without accident cover/, /spouse not working/, /aged 9 and 12/]],
+  ['/frontaliers/', /6 452 et 26 857/, [/vivant en France/, /sans couverture accidents/, /conjoint sans activité/, /9 et 12 ans/]],
+  ['/en/cross-border-workers/', /6,452 and CHF 26,857/, [/living in France/, /without accident cover/, /no paid work/, /aged 9 and 12/]],
+];
+for (const [url, fourchette, exig] of FOYER) {
+  const p = page(url); if (!p) continue;
+  const m = fourchette.exec(p.texte);
+  if (!m) { ko(RC, url, `fourchette ${fourchette} absente`); continue; }
+  const autour = p.texte.slice(Math.max(0, m.index - 300), m.index + 400);
+  for (const e of exig) if (!e.test(autour)) ko(RC, url, `exemple du foyer sans ${e} à côté de la fourchette`);
+}
+
+/* ---------- D. Rubriques et pages filles ---------- */
+let liensRubriques = 0;
+for (const hub of [...HUBS.fr, ...HUBS.en]) {
+  const h = pages.get(hub);
+  if (!h || h.noindex) continue;
+  for (const f of pages.values()) {
+    if (f.noindex || !filleDe(hub, f.url)) continue;
+    liensRubriques++;
+    if (!h.hrefs.has(f.url)) ko(RD, hub, `ne lie pas sa page fille ${f.url}`);
+    if (!f.hrefs.has(hub)) ko(RD, f.url, `ne lie pas sa rubrique ${hub}`);
+  }
+}
+if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées : contrôle vide ?`);
+
+/* ---------- Bilan ---------- */
+const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
+for (const r of [...REGLES, 'page']) {
+  const l = echecs.get(r) ?? [];
+  if (r === 'page' && !l.length) continue;
+  console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
+  for (const m of l) console.log('  - ' + m);
+}
+console.log(`faits : ${pages.size} pages, ${phrasesDatees} dates passées lues : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
+process.exit(total ? 1 : 0);

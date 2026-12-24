@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/site/json-ld";
 import { PaysageAccueil } from "@/components/site/paysage-accueil";
 import { AccueilFeuille, AccueilSituations } from "@/components/site/accueil-feuille";
 import { calculerSaison } from "@/components/site/saison";
+import { aujourdhuiZurich, prochaineDate } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 import { pageMetadata } from "@/lib/metadata";
 import { jsonLdAccueil } from "@/lib/jsonld-accueil";
 import { ORG_ID, WEBSITE_ID, faqLd } from "@/lib/jsonld";
@@ -117,7 +119,7 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS_EN.simulateur,
     chiffre: "6,452 to 26,857",
-    legende: "CHF per year · example of a household of four, 2027 LAMal premiums",
+    legende: "CHF per year · 2027 LAMal premiums for a household of four living in France: employed cross-border worker without accident cover, spouse not working, children aged 9 and 12",
     titre: "Cross-border worker: LAMal or French insurance?",
     texte: "This household pays one amount or the other depending on the insurer it chooses. The calculator sets them against the Urssaf contribution due on your income.",
     cta: "Calculate for my household",
@@ -158,22 +160,27 @@ const Fleche = () => (
   </svg>
 );
 
+/* Deadlines on the build day (Zurich): a past deadline is said to be past, with the next possible change. */
+const AUJOURDHUI = aujourdhuiZurich();
+const DELAIS = textesDelais(AUJOURDHUI, "en").accueil;
+const LCA = prochaineDate(AUJOURDHUI, 8, 30);
+
 export default function Home() {
   return (
     <>
       <JsonLd data={LD} />
       <SiteHeader locale="en" altPath="/" />
       <main id="contenu" className="accueil">
-        <AccueilFeuille locale="en" saisonInitiale={calculerSaison(new Date())} cartes={<PaysageAccueil />} />
+        <AccueilFeuille locale="en" saisonInitiale={calculerSaison(AUJOURDHUI)} cartes={<PaysageAccueil />} />
         <AccueilSituations locale="en" />
         <BandeConfiance locale="en" />
 
         <section className="passage" id="passage" aria-labelledby="passage-titre">
           <div className="wrap grille">
             <div>
-              <h2 className="titre" id="passage-titre">When is the deadline to change health insurer for 2027?</h2>
+              <h2 className="titre" id="passage-titre">{DELAIS.titre}</h2>
               <p className="texte">
-                Your insurer must receive your cancellation letter by 30 November 2026 at the latest for a change on 1 January 2027 (art. 7 LAMal). For basic insurance, the new insurer must accept you, whatever your health.
+                {DELAIS.texte} For basic insurance, the new insurer must accept you, whatever your health.
               </p>
               <p className="texte">
                 Supplementary insurance (LCA, Insurance Contract Act) works differently. Because the new insurer can refuse you on health grounds, it is safer to wait for its written acceptance before you cancel. The law lets you cancel for the end of the third year of the contract, then of each year, with three months’ notice (art. 35a LCA).
@@ -183,11 +190,11 @@ export default function Home() {
               </p>
               <div className="echeances">
                 <Alert variant="attention" className="echeance">
-                  <div className="date">30.11<span className="an">.2026</span></div>
-                  <div className="quoi">Basic health insurance (LAMal): letter received by this date at the latest</div>
+                  <div className="date">{DELAIS.echeance.date}<span className="an">{DELAIS.echeance.an}</span></div>
+                  <div className="quoi">{DELAIS.echeance.quoi}</div>
                 </Alert>
                 <Alert variant="attention" className="echeance">
-                  <div className="date">30.09<span className="an">.2027</span></div>
+                  <div className="date">30.09<span className="an">.{LCA.getFullYear()}</span></div>
                   <div className="quoi">Supplementary insurance (LCA): common deadline, check it in your contract</div>
                 </Alert>
               </div>

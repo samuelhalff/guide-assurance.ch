@@ -4,7 +4,7 @@ title: "3e pilier 2027 : plafonds 3a, rachat et 3b"
 description: "En 2027, le plafond 3a est de 7 373 CHF avec caisse de pension et de 36 864 CHF sans. Rachat des lacunes, différence avec le 3b et couverture décès."
 h1: "3e pilier : plafonds 2027, 3a, 3b et couverture décès"
 rubrique: particuliers
-outils: [taux-3a, historique-3a, economie-impot-3a, communes-3a, taux-libre-passage, chiffres-cles]
+outils: [taux-3a, historique-3a, economie-impot-3a, communes-3a, assurance-3a, taux-libre-passage, chiffres-cles]
 updated: 2026-11-23
 sources:
   - { label: "Art. 7 OPP 3 (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1985/1778_1778_1778/fr#art_7" }
@@ -20,7 +20,7 @@ faq:
   - q: "Chaque conjoint a-t-il son propre plafond 3a ?"
     a: "Oui. Le plafond s’applique par personne et par an, donc chaque conjoint qui exerce une activité lucrative a le sien (art. 7, al. 2, OPP 3)."
   - q: "Peut-on rattraper des années sans versement 3a ?"
-    a: "Oui, pour les 10 années précédentes, à condition d’avoir versé la cotisation complète de l’année du rachat. Le rachat annuel est plafonné à 8 % du montant-limite supérieur LPP (art. 7a OPP 3)."
+    a: "Oui, pour les 10 années précédentes, à condition d’avoir versé la cotisation complète de l’année du rachat. Le rachat annuel est plafonné à 8 % du montant-limite supérieur LPP (art. 7a OPP 3). La règle est en vigueur depuis le 1er janvier 2025 (RO 2024 622) : seules les lacunes apparues depuis 2025 peuvent être rachetées."
   - q: "Jusqu’à quel âge peut-on verser sur un 3a ?"
     a: "Les versements restent possibles jusqu’à 5 ans au plus après l’âge de référence (art. 7, al. 3, OPP 3)."
 ---
@@ -60,7 +60,7 @@ Une assurance vie peut couvrir le risque pur, c’est-à-dire verser un capital 
 
 ## Sur quels points deux solutions 3a diffèrent-elles ?
 
-Le premier choix se fait entre un 3a bancaire et un 3a en assurance, qui peut acheter du risque pur, de l’épargne ou les deux. Les produits diffèrent ensuite par leurs frais, leur rendement et la part du rendement que l’établissement s’engage contractuellement à verser. Pour une assurance, il est utile de regarder aussi la libération de prime en cas d’invalidité, le capital décès prévu, la durée d’engagement et la valeur de rachat.
+Le premier choix se fait entre un 3a bancaire et un 3a en assurance, qui peut acheter du risque pur, de l’épargne ou les deux. Les produits diffèrent ensuite par leurs frais, leur rendement et la part du rendement que l’établissement s’engage contractuellement à verser. Pour une assurance, il est utile de regarder aussi la libération de prime en cas d’invalidité, le capital décès prévu, la durée d’engagement et la valeur de rachat. La page [3a et 3b auprès d’un assureur](/3e-pilier/assurance-3a-3b/) présente les contrats des assureurs vie d’après leurs documents publics, par ordre alphabétique et sans classement.
 
 ## Pièges fréquents
 
