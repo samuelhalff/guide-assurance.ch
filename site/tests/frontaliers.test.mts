@@ -132,4 +132,45 @@ t('revenu négatif ramené à zéro, enfant de 19 ans au tarif jeune', () => {
   const c = P([{ naissance: 1985, revenu: -5 }, { naissance: 2008, enfant: true }]);
   assert.strictEqual(c.france.eur, 0); assert.strictEqual(c.assuresCH[1].classe, 'jeune');
 });
+// Saisie complète exigée (simulateur) : un revenu vide n'est pas un zéro, un taux vide n'est pas 1, pas de verdict avant.
+const S = (o) => ({ id: 1, enfant: false, naissance: '1985', situation: 'suisse', revenu: '60000', moinsDe8h: false, ...o });
+const V = (ps, tx = '0.93') => F.validerSaisie(ps, tx, 2027);
+t('deux frontaliers à 60 000 € : second revenu vide → aucun résultat', () => {
+  const v = V([S({}), S({ id: 2, naissance: '1986', revenu: '' })]);
+  assert.strictEqual(v.foyer, null);
+  assert.deepStrictEqual(v.manques, [{ id: 2, champ: 'revenu' }]);
+  const complet = V([S({}), S({ id: 2, naissance: '1986' })]);
+  assert.strictEqual(F.comparerFoyer(data, complet.foyer).france.eur, 3822 * 2);
+});
+t('revenu 0 déclaré : accepté, cotisation nulle', () => {
+  const v = V([S({ revenu: '0' })]);
+  assert.ok(v.foyer); assert.strictEqual(F.comparerFoyer(data, v.foyer).france.eur, 0);
+});
+t('revenu avec espaces et apostrophes', () => {
+  assert.strictEqual(F.lireMontant("60 000"), 60000); assert.strictEqual(F.lireMontant("60'000"), 60000);
+  assert.strictEqual(F.lireMontant(''), null); assert.strictEqual(F.lireMontant(' '), null); assert.strictEqual(F.lireMontant('abc'), null);
+});
+t('taux de change vide ou invalide : jamais 1, aucun résultat', () => {
+  for (const tx of ['', '.', '0', '0.0', '15', 'x']) {
+    const v = V([S({})], tx);
+    assert.strictEqual(v.foyer, null, tx);
+    assert.deepStrictEqual(v.manques, [{ id: null, champ: 'taux' }], tx);
+  }
+  assert.strictEqual(V([S({})], '0,93').foyer.tauxEurChf, 0.93);
+});
+t('années incomplètes ou hors bornes : personne signalée, pas omise', () => {
+  const v = V([S({}), S({ id: 2, enfant: true, naissance: '201', revenu: '' }), S({ id: 3, situation: 'sans', naissance: '', revenu: '' })]);
+  assert.strictEqual(v.foyer, null);
+  assert.deepStrictEqual(v.manques, [{ id: 2, champ: 'naissance' }, { id: 3, champ: 'naissance' }]);
+  assert.deepStrictEqual(V([S({ naissance: '2030' })]).manques, [{ id: 1, champ: 'naissance' }]);
+});
+t('proches sans activité et enfants : pas de revenu demandé', () => {
+  const v = V([S({}), S({ id: 2, situation: 'sans', naissance: '1987', revenu: '' }), S({ id: 3, enfant: true, naissance: '2016', revenu: '' })]);
+  assert.ok(v.foyer); assert.strictEqual(F.comparerFoyer(data, v.foyer).assuresCH.length, 3);
+});
+t('moteur : revenu manquant ou taux invalide refusés', () => {
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0.93, personnes: [{ naissance: 1985 }] }));
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0.93, personnes: [{ naissance: 1985, revenu: 60000 }, { naissance: 1986, situation: 'suisse' }] }));
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0, personnes: [{ naissance: 1985, revenu: 60000 }] }));
+});
 console.log(n + ' tests OK');

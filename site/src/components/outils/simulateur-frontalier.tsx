@@ -88,6 +88,11 @@ const TXT = {
     des: "dès",
     mediane: (x: string, max: string, n: number) => `Prime médiane ${x}, la plus haute ${max}${n > 1 ? ", tout le foyer chez le même assureur" : ""}.`,
     attente: "Indiquez votre année de naissance et vos revenus pour voir le résultat.",
+    aCompleter: (l: string[]) => `Pour voir le résultat, complétez${T}: ${l.join(`${T}; `)}.`,
+    manqueNaissance: "année de naissance",
+    manqueRevenu: "revenus 2025 (0 si aucun)",
+    manqueTaux: "taux de change (1 euro en francs)",
+    tauxInvalide: "Indiquez le nombre de francs pour un euro, par exemple 0,93.",
     verdictPlus: (x: string) => `Pour ce foyer, la LAMal coûte au moins ${x} de plus par an que l’assurance française, même avec la prime la plus basse de la liste.`,
     verdictMixte: (a: string, b: string) => `Avec la prime la plus basse, la LAMal coûte ${a} de moins par an que l’assurance française ; avec une prime médiane, ${b} de plus.`,
     verdictMoins: (x: string) => `Pour ce foyer, la LAMal coûte ${x} de moins par an, même avec une prime médiane.`,
@@ -159,6 +164,11 @@ const TXT = {
     des: "from",
     mediane: (x: string, max: string, n: number) => `Median premium ${x}, highest ${max}${n > 1 ? ", whole household with the same insurer" : ""}.`,
     attente: "Enter your year of birth and your income to see the result.",
+    aCompleter: (l: string[]) => `To see the result, fill in: ${l.join("; ")}.`,
+    manqueNaissance: "year of birth",
+    manqueRevenu: "2025 income (0 if none)",
+    manqueTaux: "exchange rate (1 euro in francs)",
+    tauxInvalide: "Enter the number of francs for one euro, for example 0.93.",
     verdictPlus: (x: string) => `For this household, LAMal costs at least ${x} more per year than French health insurance, even with the lowest premium on the list.`,
     verdictMixte: (a: string, b: string) => `With the lowest premium, LAMal costs ${a} less per year than French health insurance; with a median premium, ${b} more.`,
     verdictMoins: (x: string) => `For this household, LAMal costs ${x} less per year, even with a median premium.`,
@@ -190,10 +200,6 @@ const PROVISOIRE_EN: Record<string, string> = {
   "PASS 2027 annoncé, arrêté à paraître": "2027 social security ceiling (PASS) announced, decree still to be published",
 };
 
-const lireNombre = (s: string) => {
-  const v = parseFloat(String(s).replace(/[\s  ']/g, "").replace(",", "."));
-  return Number.isFinite(v) ? v : 0;
-};
 
 function Pastilles<V extends string>({ nom, valeurs, val, choisir, label, classe = "" }: {
   nom: string; valeurs: readonly V[]; val: V; choisir: (x: V) => void; label: (x: V) => React.ReactNode; classe?: string;
@@ -232,29 +238,19 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   const ajouter = (enfant: boolean) =>
     setPersonnes((cur) => (cur.length >= MAX_PERSONNES ? cur : [...cur, { id: Math.max(...cur.map((x) => x.id)) + 1, enfant, naissance: "", situation: "sans", revenu: "", moinsDe8h: false }]));
 
-  /* Années valides seulement : une personne en cours de saisie n'est pas comptée, le reste du foyer reste affiché. */
+  /* Saisie complète exigée (F.validerSaisie) : chaque année, le revenu de chaque frontalier (zéro compris, jamais un
+     champ vide pris pour zéro) et le taux de change. Tant qu'il manque un champ, aucun chiffre ni verdict. */
   const lues = personnes.map((p) => {
     const annee = parseInt(p.naissance, 10);
     const ok = p.naissance.length === 4 && P.anneeValide(annee, ANNEE);
     const erreur = p.naissance.length > 0 && !ok && (p.naissance.length === 4 || quittes.includes(p.id));
     return { ...p, annee, ok, erreur, cl: ok ? F.classe(annee, ANNEE) : null };
   });
-  const valides = lues.filter((p) => p.ok);
-  /* Résultat seulement quand le visiteur a donné son année et ses revenus : aucun chiffre pour un profil qui n’est pas le sien. */
-  const pret = lues[0].ok && lues[0].revenu.trim() !== "";
-
-  const c = useMemo(
-    () =>
-      pret
-        ? F.comparerFoyer(D, {
-            annee: ANNEE,
-            tauxEurChf: lireNombre(tx) || 1,
-            personnes: valides.map((p) => ({ naissance: p.annee, enfant: p.enfant, situation: p.situation, revenu: lireNombre(p.revenu), moinsDe8h: p.moinsDe8h })),
-          })
-        : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pret, tx, JSON.stringify(valides)],
-  );
+  const saisie = useMemo(() => F.validerSaisie(personnes, tx, ANNEE), [personnes, tx]);
+  const c = useMemo(() => (saisie.foyer ? F.comparerFoyer(D, saisie.foyer) : null), [saisie]);
+  const pret = Boolean(c);
+  const commence = personnes.some((p) => p.naissance || p.revenu.trim());
+  const tauxLu = F.lireTaux(tx);
 
   /* Mesure : un seul événement, au premier changement de saisie (aucune valeur n'est envoyée). */
   const monte = useRef(false);
@@ -285,7 +281,13 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
       householdSize: Math.min(4, Math.max(1, personnes.length)),
     });
   }
-  const txAffiche = String(lireNombre(tx) || 1).replace(".", isEn ? "." : ",");
+  const txAffiche = (tauxLu === null ? tx : String(tauxLu)).replace(".", isEn ? "." : ",");
+  const titrePersonne = (k: number) => (k === 0 ? t.vous : lues[k].enfant ? t.enfant(nEnfant(k)) : t.adulte(nAdulte(k)));
+  const manques = saisie.manques.map((m) => {
+    if (m.champ === "taux") return t.manqueTaux;
+    const k = personnes.findIndex((p) => p.id === m.id);
+    return `${titrePersonne(k)}${isEn ? ": " : `${T}: `}${m.champ === "revenu" ? t.manqueRevenu : t.manqueNaissance}`;
+  });
 
   const nAdulte = (k: number) => lues.slice(0, k + 1).filter((p, i) => i === 0 || !p.enfant).length;
   const nEnfant = (k: number) => lues.slice(0, k + 1).filter((p, i) => i > 0 && p.enfant).length;
@@ -328,7 +330,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <legend>{t.foyer}</legend>
             <p className="note-outil foyer-aide">{t.foyerAide}</p>
             {lues.map((p, k) => {
-              const titre = k === 0 ? t.vous : p.enfant ? t.enfant(nEnfant(k)) : t.adulte(nAdulte(k));
+              const titre = titrePersonne(k);
               const frontalier = k === 0 || (!p.enfant && p.situation === "suisse");
               return (
                 <fieldset className="personne" key={p.id}>
@@ -365,6 +367,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                           placeholder="55000"
                           value={p.revenu}
                           aria-describedby={`sf-ra-${p.id}`}
+                          aria-invalid={(p.revenu.trim() !== "" && F.lireMontant(p.revenu) === null) || undefined}
                           onChange={(e) => maj(p.id, { revenu: e.target.value.replace(/[^\d\s']/g, "").slice(0, 9) })}
                         />
                         <small className="aide-champ" id={`sf-ra-${p.id}`}>{t.enFrancs(txAffiche)}</small>
@@ -416,8 +419,8 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <Depliable className="taux-change" titre={<>{t.change}{isEn ? ": " : `${T}: `}{tx.replace(".", isEn ? "." : ",")}</>}>
               <div className="champ">
                 <label htmlFor="sf-tx">{t.changeLabel}</label>
-                <Input id="sf-tx" inputMode="decimal" value={tx} onChange={(e) => setTx(e.target.value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5))} />
-                <span className="aide">{t.changeAide}</span>
+                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5))} />
+                <span className="aide" id="sf-tx-aide">{tauxLu === null ? t.tauxInvalide : t.changeAide}</span>
               </div>
             </Depliable>
           </fieldset>
@@ -447,7 +450,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           {c && etape === "fait" ? <Alert variant="attention" className="provisoire">{t.dejaChoisi}</Alert> : null}
           {/* Seule ligne annoncée aux lecteurs d'écran : la phrase d'attente, puis la synthèse (même nœud, toujours présent). */}
           <div aria-live="polite">
-            {c ? <Alert variant="info" className="verdict">{verdict}</Alert> : <p className="attente">{t.attente}</p>}
+            {c ? <Alert variant="info" className="verdict">{verdict}</Alert> : <p className="attente">{commence && manques.length ? t.aCompleter(manques) : t.attente}</p>}
           </div>
           {c ? (
             <>

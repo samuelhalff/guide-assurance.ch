@@ -115,8 +115,48 @@ function versPersonnes(f: Foyer): PersonneFoyer[] {
   return ps;
 }
 
+/* Saisie complète exigée : chaque frontalier a un revenu donné (zéro compris, jamais un champ vide pris pour zéro)
+   et le taux de change est un nombre positif. Sinon, aucun résultat : un revenu manquant peut inverser la comparaison. */
 export function comparerFoyer(data: DonneesPrimes, f: FoyerPersonnes) {
+  if (!(f.tauxEurChf > 0) || !Number.isFinite(f.tauxEurChf)) throw new Error('Taux de change manquant ou invalide');
+  f.personnes.forEach((p, i) => {
+    if (!Number.isInteger(p.naissance)) throw new Error('Année de naissance manquante : personne ' + (i + 1));
+    const frontalier = i === 0 || (!p.enfant && (p.situation ?? 'sans') === 'suisse');
+    if (frontalier && (p.revenu === undefined || !Number.isFinite(p.revenu))) throw new Error('Revenu manquant : personne ' + (i + 1));
+  });
   return comparerMembres(data, membresFoyer(f.personnes, f.annee), f.annee, f.tauxEurChf);
+}
+
+/* ===== Saisie du simulateur (texte brut des champs) =====
+   Un champ vide n'est jamais un zéro : « 0 » est un revenu nul déclaré, « » un revenu pas encore donné. */
+export function lireMontant(s: string): number | null {
+  const brut = String(s).replace(/[\s\u00a0\u202f']/g, '').replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(brut)) return null;
+  const v = parseFloat(brut);
+  return Number.isFinite(v) ? v : null;
+}
+/* Taux de change : francs pour un euro, strictement positif (bornes larges : 0,5 à 2). */
+export function lireTaux(s: string): number | null {
+  const v = lireMontant(s);
+  return v !== null && v >= 0.5 && v <= 2 ? v : null;
+}
+export type SaisiePersonne = { id: number; enfant: boolean; naissance: string; situation: Situation; revenu: string; moinsDe8h: boolean };
+export type Manque = { id: number | null; champ: 'naissance' | 'revenu' | 'taux' };
+/* Champs à compléter, dans l'ordre de l'écran, et le foyer prêt pour comparerFoyer quand il ne manque rien. */
+export function validerSaisie(ps: SaisiePersonne[], tx: string, annee: number): { foyer: FoyerPersonnes | null; manques: Manque[] } {
+  const manques: Manque[] = [];
+  const personnes: PersonneFoyer[] = [];
+  ps.forEach((p, i) => {
+    const n = /^\d{4}$/.test(p.naissance) ? parseInt(p.naissance, 10) : NaN;
+    if (!(n >= annee - 120 && n <= annee)) manques.push({ id: p.id, champ: 'naissance' });
+    const frontalier = i === 0 || (!p.enfant && p.situation === 'suisse');
+    const revenu = frontalier ? lireMontant(p.revenu) : null;
+    if (frontalier && revenu === null) manques.push({ id: p.id, champ: 'revenu' });
+    personnes.push({ naissance: n, enfant: i > 0 && p.enfant, situation: p.situation, ...(frontalier && revenu !== null ? { revenu } : {}), moinsDe8h: p.moinsDe8h });
+  });
+  const tauxEurChf = lireTaux(tx);
+  if (tauxEurChf === null) manques.push({ id: null, champ: 'taux' });
+  return { foyer: manques.length ? null : { annee, tauxEurChf: tauxEurChf!, personnes }, manques };
 }
 export function comparer(data: DonneesPrimes, f: Foyer) {
   return comparerMembres(data, foyer(f), f.annee, f.tauxEurChf);
