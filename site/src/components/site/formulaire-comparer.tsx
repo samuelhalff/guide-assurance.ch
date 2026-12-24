@@ -1,16 +1,17 @@
 "use client";
 import { useRef, useState } from "react";
 import { outils } from "@/lib/nav";
-import { suivre } from "@/lib/analytics";
+import { suivre, type Evenement } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import * as P from "@/lib/engines/primes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-/* Formulaire court du comparateur LAMal (NPA ou localité + année de naissance) pour la tête des pages produit santé.
-   Même comportement que le formulaire de l'accueil (accueil-feuille.tsx, non modifié ici) : il mène au comparateur avec
-   le profil après le # (#npa=1201&p=1990.300 = année.franchise ; sans accident indiqué, le comparateur le règle selon l'âge), relu puis retiré de l'adresse par le
-   comparateur. Sans JavaScript, les champs n'ont pas de name : le bouton mène au comparateur sans rien dans l'adresse. */
+/* Formulaire court du comparateur LAMal (NPA ou localité + année de naissance), partagé par l'accueil (accueil-feuille.tsx)
+   et la tête des pages produit santé. Il mène au comparateur avec le profil après le # (format de P.ecrireHashProfil :
+   #npa=1053&lieu=VD.2&p=1990.300), relu puis retiré de l'adresse par le comparateur. La région n'y figure que si la
+   saisie la désigne sans doute possible (P.hashEntree) : sinon le comparateur demande la commune. Sans JavaScript, les
+   champs n'ont pas de name : le bouton mène au comparateur sans rien dans l'adresse. */
 const TXT = {
   fr: {
     form: "Comparer les primes LAMal 2027",
@@ -46,8 +47,20 @@ function chargerIndex() {
   return indexNpa;
 }
 
-export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
-  const t = TXT[locale];
+type Libelles = { form: string; voir: string };
+
+export function FormulaireComparer({
+  locale = "fr",
+  idBase = "lp",
+  evenement = "comparateur_produit",
+  libelles,
+}: {
+  locale?: Locale;
+  idBase?: string;
+  evenement?: Extract<Evenement, "comparateur_produit" | "comparateur_accueil">;
+  libelles?: Libelles;
+}) {
+  const t = { ...TXT[locale], ...libelles };
   const cible = outils(locale).comparateur;
   const [lieu, setLieu] = useState("");
   const [annee, setAnnee] = useState("");
@@ -69,13 +82,9 @@ export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
       anneeRef.current?.focus();
       return;
     }
-    let npa = lieu.trim().match(/^(\d{4})\b/)?.[1] ?? "";
-    if (!npa && lieu.trim().length >= 2) {
-      const idx = index ?? (await chargerIndex().catch(() => null));
-      npa = idx ? (P.suggestions(idx, lieu, 1)[0]?.npa ?? "") : "";
-    }
-    const h = [npa && `npa=${npa}`, anneeOk && `p=${a}.${P.FRANCHISES[P.classe(a)][0]}`].filter(Boolean).join("&");
-    suivre("comparateur_produit", undefined, true);
+    const idx = lieu.trim() ? (index ?? (await chargerIndex().catch(() => null))) : null;
+    const h = P.hashEntree(idx, lieu, anneeOk ? a : null);
+    suivre(evenement, undefined, true);
     window.location.assign(h ? `${cible}#${h}` : cible);
   }
 
@@ -83,10 +92,10 @@ export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
     <form className="comparer ph-sensitive" data-ph-mask action={cible} method="get" onSubmit={envoyer} noValidate aria-label={t.form}>
       <div className="comparer-champs">
         <div className="champ">
-          <label htmlFor="lp-lieu">{t.lieu}</label>
+          <label htmlFor={`${idBase}-lieu`}>{t.lieu}</label>
           <Input
-            id="lp-lieu"
-            list="lp-lieux"
+            id={`${idBase}-lieu`}
+            list={`${idBase}-lieux`}
             autoComplete="off"
             enterKeyHint="next"
             placeholder={t.lieuPh}
@@ -97,17 +106,17 @@ export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
               charger();
             }}
           />
-          <datalist id="lp-lieux">
+          <datalist id={`${idBase}-lieux`}>
             {sugg.map((s) => (
               <option key={`${s.npa}${s.canton}${s.region}`} value={s.libelle} />
             ))}
           </datalist>
         </div>
         <div className="champ">
-          <label htmlFor="lp-annee">{t.annee}</label>
+          <label htmlFor={`${idBase}-annee`}>{t.annee}</label>
           <Input
             ref={anneeRef}
-            id="lp-annee"
+            id={`${idBase}-annee`}
             inputMode="numeric"
             autoComplete="bday-year"
             enterKeyHint="go"
@@ -115,7 +124,7 @@ export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
             placeholder={t.anneePh}
             value={annee}
             aria-invalid={erreur || undefined}
-            aria-describedby={erreur ? "lp-annee-err" : undefined}
+            aria-describedby={erreur ? `${idBase}-annee-err` : undefined}
             onChange={(e) => {
               setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4));
               setErreur(false);
@@ -124,7 +133,7 @@ export function FormulaireComparer({ locale = "fr" }: { locale?: Locale }) {
         </div>
       </div>
       {erreur ? (
-        <p className="comparer-err" id="lp-annee-err" role="alert">{t.anneeErr}</p>
+        <p className="comparer-err" id={`${idBase}-annee-err`} role="alert">{t.anneeErr}</p>
       ) : null}
       <Button className="mt-3 w-full" type="submit">
         {t.voir}

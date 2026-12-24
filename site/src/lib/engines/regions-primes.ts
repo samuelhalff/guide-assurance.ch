@@ -81,8 +81,10 @@ export const REGIONS: Region[] = R.regions.map((x) => {
 
 export const regionsDuCanton = (c: P.Canton) => REGIONS.filter((r) => r.canton === c);
 
-/* Lien prérempli vers le comparateur : #npa=…&p=année.franchise.accident (format du comparateur). */
-export const hashComparateur = (r: Region, p: ProfilType) => `#npa=${r.npa}&p=${p.naissance}.${p.franchise}.${p.accident ? 1 : 0}`;
+/* Lien prérempli vers le comparateur (P.ecrireHashProfil) : NPA du chef-lieu et région de prime, pour qu'un NPA à
+   cheval sur deux régions ouvre bien celle de la page. */
+export const hashComparateur = (r: Region, p: ProfilType) =>
+  `#${P.ecrireHashProfil({ lieu: { npa: r.npa, canton: r.canton, region: r.region }, personnes: [{ naissance: String(p.naissance), franchise: p.franchise, accident: p.accident }] })}`;
 
 /* CSV : une ligne par région et par profil type (pages « par région », dépôt de données ouvertes). */
 export function csvRegions(): string {

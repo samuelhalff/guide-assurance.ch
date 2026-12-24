@@ -120,29 +120,164 @@ export function parFranchise(d: DonneesCanton, p: Omit<Profil, "franchise">): Li
 }
 
 /* Recherche de lieu : « 1201 », « 1201 Genève », « Prilly » ou « 1008 Prilly ». Chaque suggestion est un NPA dans une
-   région de prime ; un NPA à cheval sur deux régions donne deux suggestions. */
+   région de prime ; un NPA à cheval sur deux régions donne deux suggestions. Ordre : nom de commune exact, puis début
+   du nom, puis début d'un mot, puis le reste (« Vevey » donne 1800 Vevey avant Granges (Veveyse)). */
 export type Suggestion = { npa: string; canton: Canton; region: number; communes: string; libelle: string };
-const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const sansAccent = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/* Noms d'une entrée de l'index (« Bretigny-sur-Morrens · Cugy (VD) »), avec et sans la mention du canton. */
+const nomsCommunes = (communes: string) =>
+  communes.split(" · ").flatMap((c) => {
+    const n = sansAccent(c.trim());
+    const court = n.replace(/\s*\([a-z]{2}\)$/, "");
+    return court === n ? [n] : [n, court];
+  });
 export function libelleLieu(npa: string, communes: string, canton: Canton) {
   return `${npa} ${communes} (${canton})`;
+}
+function rangTexte(communes: string, texte: string): number {
+  const noms = nomsCommunes(communes);
+  if (noms.includes(texte) || sansAccent(communes) === texte) return 0;
+  if (noms.some((n) => n.startsWith(texte))) return 1;
+  if (noms.some((n) => n.split(/[^a-z0-9]+/).some((m) => m && m.startsWith(texte)))) return 2;
+  return sansAccent(communes).includes(texte) ? 3 : -1;
 }
 export function suggestions(index: IndexNpa, saisie: string, max = 8): Suggestion[] {
   const q = sansAccent(saisie.trim());
   if (q.length < 2) return [];
   const m = q.match(/^(\d{1,4})\s*(.*)$/);
   const chiffres = m ? m[1] : "";
-  const texte = m ? m[2] : q;
-  const out: Suggestion[] = [];
+  const texte = (m ? m[2] : q).replace(/\s*\((ge|vd|vs|fr|ne|ju|be)\)$/, "").trim();
+  const out: (Suggestion & { rang: number; ordre: number })[] = [];
   for (const [npa, lieux] of Object.entries(index)) {
     if (chiffres && !npa.startsWith(chiffres)) continue;
     for (const [c, r, communes] of lieux) {
       if (!(CANTONS as string[]).includes(c)) continue;
-      if (texte && !sansAccent(communes).includes(texte)) continue;
-      out.push({ npa, canton: c as Canton, region: r, communes, libelle: libelleLieu(npa, communes, c as Canton) });
-      if (out.length >= max) return out;
+      const rang = texte ? rangTexte(communes, texte) : npa === chiffres ? 0 : 1;
+      if (rang < 0) continue;
+      out.push({ npa, canton: c as Canton, region: r, communes, libelle: libelleLieu(npa, communes, c as Canton), rang, ordre: out.length });
     }
   }
+  return out
+    .sort((a, b) => a.rang - b.rang || a.ordre - b.ordre)
+    .slice(0, max)
+    .map(({ npa, canton, region, communes, libelle }) => ({ npa, canton, region, communes, libelle }));
+}
+
+/* ===== Lieu choisi : un NPA dans une région de prime ===== */
+export type Lieu = { npa: string; canton: Canton; region: number; communes: string };
+/* Clé d'une région de prime, telle qu'elle figure dans un lien de profil : « VD.2 ». */
+export const cleRegion = (l: { canton: Canton; region: number }) => `${l.canton}.${l.region}`;
+const RE_CLE = new RegExp(`^(${CANTONS.join("|")})\\.(\\d{1,2})$`);
+export const cleValide = (v: unknown): v is string => typeof v === "string" && RE_CLE.test(v);
+
+/* Résolution d'une saisie de lieu. « trouve » seulement si la région de prime est certaine : un NPA à cheval sur
+   plusieurs régions donne « choisir » tant que le visiteur (ou la clé `cle`, lue d'un lien) n'a pas désigné la sienne.
+   Jamais de première région choisie d'office. « incomplet » : un début de nom qui correspond à plusieurs lieux. */
+export type Resolution =
+  | { etat: "vide" }
+  | { etat: "inconnu" }
+  | { etat: "incomplet" }
+  | { etat: "trouve"; lieu: Lieu }
+  | { etat: "choisir"; choix: Lieu[] };
+
+const versLieu = (npa: string, [c, r, communes]: [string, number, string]): Lieu => ({ npa, canton: c as Canton, region: r, communes });
+
+/* Plusieurs lieux possibles : une entrée par région de prime (le premier NPA de chaque région). */
+function parRegion(lieux: Lieu[]): Lieu[] {
+  const vus = new Map<string, Lieu>();
+  for (const l of lieux) if (!vus.has(cleRegion(l))) vus.set(cleRegion(l), l);
+  return [...vus.values()];
+}
+function trancher(lieux: Lieu[], cle?: string | null): Resolution {
+  const regions = parRegion(lieux);
+  if (regions.length === 1) return { etat: "trouve", lieu: regions[0] };
+  const choisi = cle ? regions.find((l) => cleRegion(l) === cle) : undefined;
+  return choisi ? { etat: "trouve", lieu: choisi } : { etat: "choisir", choix: regions };
+}
+
+export function resoudreLieu(index: IndexNpa, saisie: string, cle?: string | null): Resolution {
+  const s = saisie.trim();
+  if (!s) return { etat: "vide" };
+  const tete = s.match(/^(\d{4})\b\s*(.*)$/);
+  if (tete) {
+    const npa = tete[1];
+    const lieux = regionsNpa(index, npa).map((l) => ({ ...l, npa }));
+    if (!lieux.length) return { etat: "inconnu" };
+    const reste = sansAccent(tete[2]).replace(/\s*\((ge|vd|vs|fr|ne|ju|be)\)$/, "").trim();
+    if (reste) {
+      /* « 1053 Cugy », ou le libellé complet d'une suggestion : la commune désigne la région. */
+      const exactes = lieux.filter((l) => s === libelleLieu(l.npa, l.communes, l.canton) || rangTexte(l.communes, reste) === 0);
+      if (exactes.length) return trancher(exactes, cle);
+    }
+    return trancher(lieux, cle);
+  }
+  const q = sansAccent(s).replace(/\s*\((ge|vd|vs|fr|ne|ju|be)\)$/, "").trim();
+  if (q.length < 2) return { etat: "incomplet" };
+  const exactes: Lieu[] = [];
+  for (const [npa, lieux] of Object.entries(index))
+    for (const x of lieux) if ((CANTONS as string[]).includes(x[0]) && rangTexte(x[2], q) === 0) exactes.push(versLieu(npa, x));
+  if (exactes.length) return trancher(exactes, cle);
+  const sg = suggestions(index, s, 2);
+  if (!sg.length) return { etat: "inconnu" };
+  return sg.length === 1 ? { etat: "trouve", lieu: sg[0] } : { etat: "incomplet" };
+}
+
+/* ===== Profil dans l'adresse, après le # (jamais transmis au serveur) =====
+   Format : #npa=1053&lieu=VD.2&p=1985.300.1,2015.0.1 (année.franchise.accident ; franchise et accident facultatifs).
+   « lieu » porte la région de prime choisie pour un NPA à cheval sur plusieurs régions ; « q » une saisie de lieu
+   que le formulaire d'entrée n'a pas pu trancher, reprise telle quelle dans le champ du comparateur. */
+export const MAX_PERSONNES = 6;
+export type PersonneLien = { naissance: string; franchise: number | null; accident: boolean | null };
+export type ProfilLien = { npa?: string; cle?: string; q?: string; personnes: PersonneLien[] };
+
+export function ecrireHashProfil(p: { lieu?: Pick<Lieu, "npa" | "canton" | "region"> | null; npa?: string; q?: string; personnes: PersonneLien[] }): string {
+  const npa = p.lieu?.npa ?? p.npa;
+  const pers = p.personnes
+    .slice(0, MAX_PERSONNES)
+    .map((x) => (x.franchise === null ? x.naissance : x.accident === null ? `${x.naissance}.${x.franchise}` : `${x.naissance}.${x.franchise}.${x.accident ? 1 : 0}`));
+  return [
+    npa && `npa=${npa}`,
+    p.lieu && `lieu=${cleRegion(p.lieu)}`,
+    !npa && p.q && `q=${encodeURIComponent(p.q)}`,
+    pers.length > 0 && `p=${pers.join(",")}`,
+  ]
+    .filter(Boolean)
+    .join("&");
+}
+
+export function lireHashProfil(hash: string): ProfilLien {
+  const h = new URLSearchParams(hash.replace(/^#/, ""));
+  const out: ProfilLien = { personnes: [] };
+  const npa = h.get("npa");
+  if (npa && /^\d{4}$/.test(npa)) out.npa = npa;
+  const cle = h.get("lieu");
+  if (out.npa && cleValide(cle)) out.cle = cle;
+  const q = h.get("q");
+  if (!out.npa && q && q.length <= 80 && /^[^\p{Cc}<>]+$/u.test(q)) out.q = q.trim();
+  out.personnes = (h.get("p") ?? "")
+    .split(",")
+    .filter(Boolean)
+    .slice(0, MAX_PERSONNES)
+    .map((x) => {
+      const [a, f, acc] = x.split(".");
+      if (!/^\d{4}$/.test(a ?? "")) return null;
+      return { naissance: a, franchise: f !== undefined && /^\d{1,4}$/.test(f) ? +f : null, accident: acc === "1" ? true : acc === "0" ? false : null };
+    })
+    .filter((x): x is PersonneLien => Boolean(x));
   return out;
+}
+
+/* Formulaires d'entrée (accueil, pages santé) : lieu saisi + année → adresse du comparateur. La région n'est écrite
+   que si elle est certaine ; un NPA ambigu part seul (le comparateur demande la commune), une saisie non tranchée
+   part telle quelle (q). */
+export function hashEntree(index: IndexNpa | null, saisieLieu: string, annee: number | null): string {
+  const s = saisieLieu.trim();
+  const personnes: PersonneLien[] = annee !== null ? [{ naissance: String(annee), franchise: FRANCHISES[classe(annee)][0], accident: null }] : [];
+  const npaTete = s.match(/^(\d{4})\b/)?.[1];
+  const r = index && s ? resoudreLieu(index, s) : null;
+  if (r?.etat === "trouve") return ecrireHashProfil({ lieu: r.lieu, personnes });
+  if (npaTete) return ecrireHashProfil({ npa: npaTete, personnes });
+  return ecrireHashProfil({ q: s.length >= 2 ? s : undefined, personnes });
 }
 
 /* Foyer : une prime par personne, chez le même assureur et dans le même modèle. Une offre n'est retenue que si

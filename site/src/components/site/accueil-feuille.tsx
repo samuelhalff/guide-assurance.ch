@@ -1,14 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { calculerSaison, type Etat } from "@/components/site/saison";
 import { outils } from "@/lib/nav";
 import { suivre } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import { TEXTE_RAPPEL } from "@/lib/demande";
-import * as P from "@/lib/engines/primes";
+import { FormulaireComparer } from "@/components/site/formulaire-comparer";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
@@ -18,13 +16,7 @@ const TXT = {
     h1: "Comparez vos primes maladie 2027, sans faux pas",
     intro: "Avec votre NPA et votre année de naissance, vous obtenez les primes 2027 des caisses actives dans votre région, de la plus basse à la plus haute.",
     form: "Comparer les primes 2027",
-    lieu: "NPA ou localité",
-    lieuPh: "1201 ou Lausanne",
-    annee: "Année de naissance",
-    anneePh: "1990",
     voir: "Voir les primes",
-    defaut: "Le calcul part de la franchise la plus basse, avec la couverture accident pour les enfants et dès 65 ans seulement. Vous pourrez modifier ces choix dans la liste des résultats.",
-    anneeErr: "Indiquez l’année à quatre chiffres, par exemple 1990.",
     integrite: "Le site n’affiche aucune publicité et aucun assureur ne paie pour l’ordre des résultats. Les primes 2027 sont celles approuvées par l’OFSP, et le calcul se fait dans votre navigateur.",
     sources: `Sources${N}: OFSP (primes 2027), Fedlex`,
   },
@@ -32,30 +24,11 @@ const TXT = {
     h1: "Compare your 2027 health insurance premiums",
     intro: "With your postcode and year of birth, you get the 2027 premiums of the insurers active in your region, from lowest to highest.",
     form: "Compare 2027 premiums",
-    lieu: "Postcode or town",
-    lieuPh: "1201 or Lausanne",
-    annee: "Year of birth",
-    anneePh: "1990",
     voir: "See the premiums",
-    defaut: "The calculation starts from the lowest deductible, with accident cover only for children and from age 65. These choices can be changed in the list of results.",
-    anneeErr: "Enter a four-digit year, for example 1990.",
     integrite: "The site shows no ads, and no insurer pays for the order of the results. The premiums are the 2027 premiums approved by the FOPH, and the calculation runs in your browser.",
     sources: "Sources: FOPH (2027 premiums), Fedlex",
   },
 } as const;
-
-/* Index NPA du comparateur (public/data/primes-2027/npa.json), chargé au premier contact avec le champ lieu. */
-let indexNpa: Promise<P.IndexNpa> | null = null;
-function chargerIndex() {
-  if (!indexNpa) {
-    indexNpa = fetch("/data/primes-2027/npa.json").then((r) => {
-      if (!r.ok) throw new Error(String(r.status));
-      return r.json() as Promise<P.IndexNpa>;
-    });
-    indexNpa.catch(() => (indexNpa = null));
-  }
-  return indexNpa;
-}
 
 /* Encadré saisonnier, factuel, sans compte à rebours (research/05). Le HTML statique porte l'état du jour du build ;
    il est recalculé au chargement. */
@@ -85,98 +58,10 @@ function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
   );
 }
 
-/* Formulaire de la tête : lieu + année, puis le comparateur avec le profil après le # (jamais envoyé au serveur ;
-   format du comparateur : #npa=1201&p=1990.300 = année.franchise ; sans accident indiqué, le comparateur le règle selon l'âge). Sans JavaScript, les champs n'ont pas
-   de name : le bouton mène simplement au comparateur, sans rien mettre dans l'adresse. */
+/* Formulaire de la tête : le formulaire court partagé avec les pages santé (formulaire-comparer.tsx), libellés de l'accueil. */
 function FormComparer({ locale }: { locale: Locale }) {
   const t = TXT[locale];
-  const cible = outils(locale).comparateur;
-  const [lieu, setLieu] = useState("");
-  const [annee, setAnnee] = useState("");
-  const [index, setIndex] = useState<P.IndexNpa | null>(null);
-  const [erreur, setErreur] = useState(false);
-  const anneeRef = useRef<HTMLInputElement>(null);
-
-  const charger = () => {
-    if (!index) chargerIndex().then(setIndex, () => {});
-  };
-  const sugg = index && lieu.trim().length >= 2 ? P.suggestions(index, lieu) : [];
-
-  async function envoyer(e: React.FormEvent) {
-    e.preventDefault();
-    const a = parseInt(annee, 10);
-    const anneeOk = annee.length === 4 && P.anneeValide(a);
-    if (annee && !anneeOk) {
-      setErreur(true);
-      anneeRef.current?.focus();
-      return;
-    }
-    let npa = lieu.trim().match(/^(\d{4})\b/)?.[1] ?? "";
-    if (!npa && lieu.trim().length >= 2) {
-      const idx = index ?? (await chargerIndex().catch(() => null));
-      npa = idx ? (P.suggestions(idx, lieu, 1)[0]?.npa ?? "") : "";
-    }
-    const h = [npa && `npa=${npa}`, anneeOk && `p=${a}.${P.FRANCHISES[P.classe(a)][0]}`].filter(Boolean).join("&");
-    suivre("comparateur_accueil", undefined, true);
-    window.location.assign(h ? `${cible}#${h}` : cible);
-  }
-
-  return (
-    <form className="comparer ph-sensitive" data-ph-mask action={cible} method="get" onSubmit={envoyer} noValidate aria-label={t.form}>
-      <div className="comparer-champs">
-        <div className="champ">
-          <label htmlFor="ac-lieu">{t.lieu}</label>
-          <Input
-            id="ac-lieu"
-            list="ac-lieux"
-            autoComplete="off"
-            enterKeyHint="next"
-            placeholder={t.lieuPh}
-            value={lieu}
-            onFocus={charger}
-            onChange={(e) => {
-              setLieu(e.target.value);
-              charger();
-            }}
-          />
-          <datalist id="ac-lieux">
-            {sugg.map((s) => (
-              <option key={`${s.npa}${s.canton}${s.region}`} value={s.libelle} />
-            ))}
-          </datalist>
-        </div>
-        <div className="champ">
-          <label htmlFor="ac-annee">{t.annee}</label>
-          <Input
-            ref={anneeRef}
-            id="ac-annee"
-            inputMode="numeric"
-            autoComplete="bday-year"
-            enterKeyHint="go"
-            maxLength={4}
-            placeholder={t.anneePh}
-            value={annee}
-            aria-invalid={erreur || undefined}
-            aria-describedby={erreur ? "ac-annee-err" : undefined}
-            onChange={(e) => {
-              setAnnee(e.target.value.replace(/\D/g, "").slice(0, 4));
-              setErreur(false);
-            }}
-          />
-        </div>
-      </div>
-      {erreur ? (
-        <p className="comparer-err" id="ac-annee-err" role="alert">{t.anneeErr}</p>
-      ) : null}
-      <Button className="mt-3 w-full" type="submit">
-        {t.voir}
-        <svg viewBox="0 0 18 18" aria-hidden="true">
-          <path d="M3 9h11M10 4.5L14.5 9 10 13.5" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </Button>
-      <p className="comparer-defaut">{t.defaut}</p>
-    </form>
-  );
+  return <FormulaireComparer locale={locale} idBase="ac" evenement="comparateur_accueil" libelles={{ form: t.form, voir: t.voir }} />;
 }
 
 /* Tête de l'accueil : l'image (passée en enfants, rendue côté serveur) et le cartouche avec le formulaire du comparateur. */
