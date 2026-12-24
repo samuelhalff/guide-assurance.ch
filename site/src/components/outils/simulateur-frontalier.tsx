@@ -286,15 +286,15 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
     });
   }
   const txAffiche = (tauxLu === null ? tx : String(tauxLu)).replace(".", isEn ? "." : ",");
+
+  const nAdulte = (k: number) => lues.slice(0, k + 1).filter((p, i) => i === 0 || !p.enfant).length;
+  const nEnfant = (k: number) => lues.slice(0, k + 1).filter((p, i) => i > 0 && p.enfant).length;
   const titrePersonne = (k: number) => (k === 0 ? t.vous : lues[k].enfant ? t.enfant(nEnfant(k)) : t.adulte(nAdulte(k)));
   const manques = saisie.manques.map((m) => {
     if (m.champ === "taux") return t.manqueTaux;
     const k = personnes.findIndex((p) => p.id === m.id);
     return `${titrePersonne(k)}${isEn ? ": " : `${T}: `}${m.champ === "revenu" ? t.manqueRevenu : t.manqueNaissance}`;
   });
-
-  const nAdulte = (k: number) => lues.slice(0, k + 1).filter((p, i) => i === 0 || !p.enfant).length;
-  const nEnfant = (k: number) => lues.slice(0, k + 1).filter((p, i) => i > 0 && p.enfant).length;
 
   let verdict = "";
   if (c) {
