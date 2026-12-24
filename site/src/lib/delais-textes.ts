@@ -97,6 +97,7 @@ export function remplacementsDelais(l: Locale, today: Date): Record<string, stri
   return {
     "{{LAMAL_JANVIER}}": t.janvier,
     "{{LAMAL_JANVIER_MAJ}}": maj(t.janvier),
+    "{{LAMAL_ESSENTIEL}}": t.essentiel,
     "{{LAMAL_FAQ_Q}}": t.faq.q,
     "{{LAMAL_FAQ_R}}": t.faq.a,
     "{{LAMAL_PARAGRAPHES}}": t.paragraphes,

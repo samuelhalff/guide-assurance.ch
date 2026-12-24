@@ -88,6 +88,9 @@ const chaines = (v: unknown, acc: string[] = []): string[] => {
   return acc;
 };
 let phrasesDatees = 0;
+/* Jeton de délai non remplacé (src/lib/content/pages.ts) : jamais dans une page ni dans llms.txt. */
+for (const p of pages.values()) if (/\{\{[A-Z_]+\}\}/.test(p.texte + p.description + JSON.stringify(p.ld))) ko(RB, p.url, 'jeton {{…}} non remplacé');
+for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f) && /\{\{[A-Z_]+\}\}/.test(readFileSync(f, 'utf8'))) ko(RB, '/' + nom, 'jeton {{…}} non remplacé'); }
 for (const p of pages.values()) {
   if (p.noindex || /^\/(en\/news|actualites)\//.test(p.url)) continue;
   const sources = [p.texte, p.description, ...chaines(p.ld).map((x) => norm(decode(x.replace(/<[^>]+>/g, ' '))))];
