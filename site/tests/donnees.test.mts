@@ -93,7 +93,7 @@ t("régions : valeurs relevées sur le résumé du comparateur (chef-lieu, adult
     assert.strictEqual(Math.round(p.min * 100), c.profils[0].premiere, `${r.cle} première offre`);
     assert.strictEqual(p.n, c.nombre, `${r.cle} nombre d'offres`);
   }
-  assert.strictEqual(R.hashComparateur(R.REGIONS[0], R.PROFILS[0]), "#npa=1201&p=1990.300.1");
+  assert.strictEqual(R.hashComparateur(R.REGIONS[0], R.PROFILS[0]), "#npa=1201&lieu=GE.0&p=1990.300.1"); // région écrite : P.ecrireHashProfil
 });
 
 t("historique des taux 3a : relevés datés, 17 comptes, notes BNS encadrées par des relevés", () => {
