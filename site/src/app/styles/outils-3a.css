@@ -17,12 +17,12 @@
   table.table-taux { display: none; width: 100%; }
   .outil-taux { margin: var(--s5) 0 var(--s5); }
   table.table-taux th, table.table-taux td { vertical-align: top; text-align: left; }
-  .table-taux td:first-child { position: relative; padding-left: 34px; min-width: 13em; }
+  .table-taux td:first-child { position: relative; padding-left: 34px; min-width: var(--col-libelle); }
   .table-taux .rang { position: absolute; left: 8px; top: 10px; font: 600 14px var(--narrow); color: var(--encre-2); }
   .table-taux td:first-child b { display: block; }
   table.table-taux td.taux { font-weight: 800; font-size: 18px; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   table.table-taux thead th:nth-child(2) { text-align: right; }
-  table.table-taux td.cond { font: 16px/1.4 var(--narrow); min-width: 22em; }
+  table.table-taux td.cond { font: 16px/1.4 var(--narrow); min-width: var(--col-texte); }
   .table-taux td.releve { font: 16px var(--narrow); white-space: nowrap; color: var(--encre-2); }
   .table-taux td.releve small, .table-taux td.releve a { display: block; font-size: 16px; }
 
@@ -75,7 +75,7 @@
   .carte-taux .frais a { color: var(--lac-encre); }
   table.table-taux td.frais { font: 16px/1.4 var(--narrow); min-width: 14em; }
   table.table-taux td.frais a { display: block; font-size: 16px; color: var(--lac-encre); }
-  .titres-3a table.table-taux td.releve { white-space: normal; }
+  .titres-3a table.table-taux td.releve { white-space: normal; min-width: var(--col-note); }
   .titres-3a table.table-taux td.actions { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
   .bloc-3a { margin: var(--s7) 0 0; max-width: 72rem; }

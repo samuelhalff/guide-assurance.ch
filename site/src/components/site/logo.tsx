@@ -13,15 +13,17 @@ export function LogoSilhouette({ className }: { className?: string }) {
 
 /* prefetch={false} : le lien du logo est dans toutes les pages ; son préchargement faisait télécharger la charge utile de l'accueil,
    son code et son image, sur des pages qui ne les affichent pas.
-   Bloc logo : silhouette + « GUIDE / ASSURANCE » (Archivo large, 13 px). */
+   Bloc logo : silhouette + « GUIDE / ASSURANCE » (Archivo large, 13 px).
+   Nom accessible = texte visible (« GUIDE ASSURANCE », espace entre les deux lignes) + « , accueil » lu seulement :
+   pas d'aria-label, qui masquerait le texte visible (WCAG 2.5.3). */
 export function Marque({ locale = "fr" }: { locale?: Locale }) {
   return (
-    <Link className="marque" prefetch={false} href={locale === "en" ? "/en/" : "/"} aria-label={DICT[locale].marqueAria}>
+    <Link className="marque" prefetch={false} href={locale === "en" ? "/en/" : "/"} >
       <LogoSilhouette />
-      <span className="mot" aria-hidden="true">
-        <span>GUIDE</span>
-        <span>ASSURANCE</span>
+      <span className="mot">
+        <span>GUIDE</span> <span>ASSURANCE</span>
       </span>
+      <span className="sr-only">{DICT[locale].marqueSuite}</span>
     </Link>
   );
 }

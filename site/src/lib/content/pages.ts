@@ -6,6 +6,7 @@ import { remplacementsMesure } from "@/lib/content/mesure";
 import { PAGES_EN_FR, PAGES_FR_EN, type Locale } from "@/lib/i18n";
 import { lireLanding, type Landing } from "@/lib/landing";
 import { DATE_TEXTE, maxIso } from "@/lib/donnees";
+import { empilerTableaux } from "@/lib/content/tableaux";
 
 /* Pages rédigées en Markdown (content/fr/*.md), lues au build. Le texte vient de research/06-produits.md. */
 export type Rubrique = "particuliers" | "entreprises" | "situations" | "legal";
@@ -32,6 +33,7 @@ const DIR = (locale: Locale) => path.join(process.cwd(), "content", locale);
 const REMPLACEMENTS: Record<string, string> = { "{{CONTACT_EMAIL}}": process.env.CONTACT_EMAIL ?? "contact@guide-assurance.ch" };
 
 marked.use({ gfm: true });
+
 
 /* Ordre de lecture des listes : de l'assurance la plus courante à la plus spécialisée. */
 const ORDRE = [
@@ -68,7 +70,7 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
         outils: (data.outils ?? []) as string[],
         faq: (data.faq ?? []) as PageContenu["faq"],
         landing: lireLanding(data.landing),
-        html: marked.parse(content) as string,
+        html: empilerTableaux(marked.parse(content) as string),
         markdown: content.trim(),
         mots: content.split(/\s+/).filter(Boolean).length,
       };

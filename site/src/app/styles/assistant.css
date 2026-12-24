@@ -27,6 +27,10 @@
   @media (min-width: 821px) {
     .assistant-bouton { width: auto; height: 52px; padding: 0 20px 0 16px; border-radius: 26px; right: var(--s5); bottom: var(--s5); }
     .assistant-bouton-lib { display: inline; }
+    /* Règle commune des actions flottantes : la fin de la page (sources, pied) remonte au-dessus du bouton, et un élément
+       qui prend le focus s'arrête au-dessus de lui au lieu de passer dessous. */
+    html:has(.assistant-bouton[data-visible]) { scroll-padding-bottom: calc(52px + 2 * var(--s5)); }
+    body:has(.assistant-bouton[data-visible]) .marge { padding-bottom: calc(52px + 2 * var(--s5)); }
   }
 
   .assistant-fond { position: fixed; inset: 0; z-index: 70; background: rgb(0 0 0 / .28); }

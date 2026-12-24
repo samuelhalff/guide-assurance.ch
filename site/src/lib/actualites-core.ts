@@ -13,6 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { empilerTableaux } from "./content/tableaux.ts";
 
 export type LocaleA = "fr" | "en";
 export type Statut = "draft" | "published";
@@ -69,7 +70,7 @@ export function lireArticle(fichier: string, locale: LocaleA): Article {
     outils: ((data.outils ?? []) as unknown[]).map(String),
     faq: ((data.faq ?? []) as { q: string; a: string }[]).map((x) => ({ q: String(x.q), a: String(x.a) })),
     markdown: content.trim(),
-    html: marked.parse(content) as string,
+    html: empilerTableaux(marked.parse(content) as string),
     mots: content.split(/\s+/).filter(Boolean).length,
     fichier,
   };
