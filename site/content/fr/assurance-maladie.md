@@ -1,7 +1,7 @@
 ---
 slug: /assurance-maladie/
 title: "Assurance maladie LAMal 2027 : primes, franchises, délais"
-description: "La prime LAMal 2027 dépend de la commune, de la franchise (300 à 2 500 CHF) et du modèle. Votre résiliation doit arriver le 30 novembre 2026 au plus tard."
+description: "La prime LAMal 2027 dépend de la commune, de la franchise (300 à 2 500 CHF) et du modèle. Délais pour changer de caisse au 1er janvier et au 1er juillet."
 h1: "Assurance maladie LAMal 2027 en Suisse romande : primes, franchises, délais"
 rubrique: particuliers
 updated: 2026-11-22
@@ -33,8 +33,8 @@ sources:
   - { label: "Priminfo, questions fréquentes (OFSP)", url: "https://www.priminfo.admin.ch/fr/faq" }
 outils: [comparateur-primes, barometre-primes, primes-regions, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
 faq:
-  - q: "Jusqu’à quand résilier sa caisse maladie pour 2027 ?"
-    a: "L’assureur doit recevoir la résiliation au plus tard le lundi 30 novembre 2026, dernier jour ouvrable de novembre, pour un changement au 1er janvier 2027 (art. 7, al. 2, LAMal). Le cachet postal ne compte pas."
+  - q: "{{LAMAL_FAQ_Q}}"
+    a: "{{LAMAL_FAQ_R}}"
   - q: "Quelles franchises existent en 2027 ?"
     a: "Un adulte ou un jeune adulte a la franchise ordinaire de 300 CHF ou choisit une franchise de 500, 1 000, 1 500, 2 000 ou 2 500 CHF. Pour un enfant, la franchise est de 0 CHF, ou de 100 à 600 CHF par paliers de 100 (art. 93 et 103 OAMal ; art. 64, al. 4, LAMal)."
   - q: "Combien paie-t-on au maximum en quote-part ?"
@@ -98,9 +98,7 @@ Même combinée à une franchise élevée, la réduction totale ne peut pas dép
 
 ## Quand changer de caisse maladie ?
 
-Pour un changement au 1er janvier 2027, le préavis est d’un mois après l’annonce de la nouvelle prime (art. 7, al. 2, LAMal) : votre lettre doit être reçue au plus tard le **lundi 30 novembre 2026**.
-
-Un changement au 1er juillet 2027 demande un préavis de 3 mois, donc une lettre reçue au plus tard le 31 mars 2027 (art. 7, al. 1, LAMal). Il n’est possible qu’avec la franchise de 300 CHF et le libre choix du médecin (art. 94, al. 2, OAMal).
+{{LAMAL_PARAGRAPHES}}
 
 La franchise ne peut être augmentée que pour le début d’une année civile (art. 94, al. 1, OAMal). Une baisse prend effet à la fin d’une année, avec les délais de l’art. 7 LAMal (art. 94, al. 2, OAMal).
 

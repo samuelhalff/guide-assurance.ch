@@ -2,7 +2,7 @@
 slug: /en/health-insurance/
 fr: /assurance-maladie/
 title: "Basic health insurance in Switzerland 2027 (LAMal)"
-description: "Basic insurance (LAMal) is compulsory. The minimum deductible is CHF 300, the co-payment is capped at CHF 700, and 30 November 2026 is the 2027 deadline."
+description: "Basic insurance (LAMal) is compulsory: minimum deductible CHF 300, co-payment capped at CHF 700, insurer changes on 1 January or, with conditions, 1 July."
 h1: "Swiss health insurance (LAMal) 2027: premiums, deductibles, deadlines"
 rubrique: particuliers
 updated: 2026-11-22
@@ -34,8 +34,8 @@ sources:
   - { label: "Priminfo, frequently asked questions (FOPH)", url: "https://www.priminfo.admin.ch/fr/faq" }
 outils: [comparateur-primes, barometre-primes, primes-regions, subsides, caisses-chiffres, lettre-resiliation, chiffres-cles]
 faq:
-  - q: "What is the deadline to cancel your health insurer for 2027?"
-    a: "The insurer must receive your cancellation by Monday 30 November 2026 at the latest, the last working day of November, for a change on 1 January 2027 (art. 7 para. 2 LAMal, the law on compulsory basic health insurance). The postmark does not count."
+  - q: "{{LAMAL_FAQ_Q}}"
+    a: "{{LAMAL_FAQ_R}}"
   - q: "Which deductibles exist in 2027?"
     a: "Adults and young adults have the ordinary CHF 300 deductible or choose CHF 500, 1,000, 1,500, 2,000 or 2,500. For a child the deductible is CHF 0, or CHF 100 to 600 in steps of 100 (art. 93 and 103 OAMal, the Health Insurance Ordinance; art. 64 para. 4 LAMal)."
   - q: "What is the maximum you pay in co-payment?"
@@ -99,9 +99,7 @@ Even combined with a high deductible, the total reduction cannot exceed 50% of t
 
 ## What are the cancellation deadlines?
 
-For a change on 1 January 2027, the notice period is one month after the new premium is announced (art. 7 para. 2 LAMal), so your letter must be received by **Monday 30 November 2026** at the latest.
-
-A change on 1 July 2027 requires 3 months’ notice, meaning a letter received by 31 March 2027 at the latest (art. 7 para. 1 LAMal). It is possible only with the CHF 300 deductible and free choice of doctor (art. 94 para. 2 OAMal).
+{{LAMAL_PARAGRAPHES}}
 
 The deductible can be raised only for the start of a calendar year (art. 94 para. 1 OAMal). A reduction takes effect at the end of a year, with the deadlines of art. 7 LAMal (art. 94 para. 2 OAMal).
 

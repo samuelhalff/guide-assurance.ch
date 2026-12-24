@@ -95,3 +95,41 @@ export function lca(todayIn: Date, o: OptionsLCA): Resultat {
   return { fin: r.ok.fin, dl: r.ok.dl, dlLegal: r.ok.dlLegal ?? null, poster: aPoster(r.ok.dl), manque: r.manque, premiere,
     base: o.annuel ? 'Vos conditions générales ; art. 35a, al. 2, LCA.' : 'Art. 35a, al. 1, LCA.', incertain };
 }
+
+/* ---------- Calendrier LAMal à une date donnée (pages statiques, encadrés, FAQ) ----------
+   Le HTML statique est figé au jour du build, à Zurich : aujourdhuiZurich() donne ce jour, quel que soit le fuseau de la
+   machine de build. Un délai passé n'est jamais présenté comme à venir : `echu` est le changement au 1er janvier dont le
+   délai vient d'expirer (en décembre), `janvier` le prochain changement au 1er janvier encore possible, `juillet` le
+   prochain changement au 1er juillet encore possible, réservé à la franchise de 300 francs avec libre choix du médecin
+   (art. 7, al. 1, LAMal ; art. 94, al. 2, OAMal). Tests : tests/delais.test.mts (horloge figée). */
+export function aujourdhuiZurich(maintenant: Date = new Date()): Date {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(maintenant);
+  const v = (t: string) => Number(p.find((x) => x.type === t)!.value);
+  return new Date(v("year"), v("month") - 1, v("day"));
+}
+
+export type Changement = { debut: Date; dl: Date; dlLegal: Date | null; franchise300: boolean };
+export type CalendrierLamal = { echu: Changement | null; janvier: Changement; juillet: Changement };
+const lendemain = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+const changement = (c: { fin: Date; dl: Date; dlLegal?: Date | null }, franchise300: boolean): Changement =>
+  ({ debut: lendemain(c.fin), dl: c.dl, dlLegal: c.dlLegal ?? null, franchise300 });
+
+export function calendrierLamal(todayIn: Date): CalendrierLamal {
+  const today = d0(todayIn);
+  const r = lamal(today, false);
+  const janvier = changement({ fin: r.fin!, dl: r.dl!, dlLegal: r.dlLegal }, false);
+  const echu = r.manque ? changement(r.manque, false) : null;
+  let juillet: Changement | null = null;
+  for (let Y = today.getFullYear(); !juillet; Y++) {
+    const c = cand(new Date(Y, 5, 30), new Date(Y, 2, 31));
+    if (c.dl >= today) juillet = changement(c, true);
+  }
+  return { echu, janvier, juillet };
+}
+
+/* Prochaine occurrence (aujourd'hui compris) d'une date annuelle : mois de 0 à 11. */
+export function prochaineDate(todayIn: Date, mois: number, jour: number): Date {
+  const today = d0(todayIn);
+  const d = new Date(today.getFullYear(), mois, jour);
+  return d >= today ? d : new Date(today.getFullYear() + 1, mois, jour);
+}

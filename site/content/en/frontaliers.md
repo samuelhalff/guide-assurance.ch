@@ -100,7 +100,7 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 
 ## Can you change LAMal insurer?
 
-Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: for a change on 1 January 2027, the letter must be received by 30 November 2026 at the latest. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
+Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: {{LAMAL_JANVIER}}. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
 
 ## What this page does not cover
 

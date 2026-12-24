@@ -99,7 +99,7 @@ Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, l
 
 ## Pouvez-vous changer d’assureur LAMal ?
 
-Oui, si vous avez choisi la LAMal, même si le droit d’option lui-même ne se résilie pas. Le changement d’assureur suit l’art. 7 LAMal : pour un changement au 1er janvier 2027, la lettre doit être reçue au plus tard le 30 novembre 2026. L’outil [Lettre de résiliation](/lettre-resiliation/) prépare la lettre.
+Oui, si vous avez choisi la LAMal, même si le droit d’option lui-même ne se résilie pas. Le changement d’assureur suit l’art. 7 LAMal : {{LAMAL_JANVIER}}. L’outil [Lettre de résiliation](/lettre-resiliation/) prépare la lettre.
 
 ## Ce que cette page ne couvre pas
 

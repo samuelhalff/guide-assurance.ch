@@ -50,4 +50,43 @@ eq('échéance 28.02 (fin de mois) → 29.02.2028', C('01.12.2027', o('28.02.202
 eq('sans échéance, début 15.04.2020 → échéance 14.04', C('22.11.2026', o(null, '15.04.2020')), ['14.04.2027', '14.01.2027', null, []]);
 eq('ni échéance ni début', C('22.11.2026', o(null, null)), [null, null, null, ['echeance']]);
 eq('échéance saisie dans le passé lointain', C('22.11.2026', o('31.12.2019', '01.01.2010')), ['31.12.2027', '30.09.2027', '31.12.2026', []]);
+// Calendrier LAMal à horloge figée (pages statiques) : un délai passé n'est jamais donné comme à venir.
+const K = (j) => { const c = D.calendrierLamal(p(j)); const g = (x) => x ? [f(x.debut), f(x.dl)] : null; return [g(c.echu), g(c.janvier), g(c.juillet)]; };
+eq('29.11.2026 : 30.11 encore possible', K('29.11.2026'), [null, ['01.01.2027', '30.11.2026'], ['01.07.2027', '31.03.2027']]);
+eq('30.11.2026 : dernier jour', K('30.11.2026'), [null, ['01.01.2027', '30.11.2026'], ['01.07.2027', '31.03.2027']]);
+eq('01.12.2026 : 30.11 échu', K('01.12.2026'), [['01.01.2027', '30.11.2026'], ['01.01.2028', '30.11.2027'], ['01.07.2027', '31.03.2027']]);
+eq('24.12.2026', K('24.12.2026'), [['01.01.2027', '30.11.2026'], ['01.01.2028', '30.11.2027'], ['01.07.2027', '31.03.2027']]);
+eq('31.12.2026 : encore échu', K('31.12.2026'), [['01.01.2027', '30.11.2026'], ['01.01.2028', '30.11.2027'], ['01.07.2027', '31.03.2027']]);
+eq('01.01.2027 : plus d’échu', K('01.01.2027'), [null, ['01.01.2028', '30.11.2027'], ['01.07.2027', '31.03.2027']]);
+eq('01.04.2027 : 1er juillet suivant', K('01.04.2027'), [null, ['01.01.2028', '30.11.2027'], ['01.07.2028', '31.03.2028']]);
+eq('29.11.2025 (samedi) : réception le vendredi 28', K('29.11.2025'), [['01.01.2026', '28.11.2025'], ['01.01.2027', '30.11.2026'], ['01.07.2026', '31.03.2026']]);
+eq('Zurich : 24.12.2026 23:30 UTC = 25.12', f(D.aujourdhuiZurich(new Date('2026-12-24T23:30:00Z'))), '25.12.2026');
+eq('Zurich : 30.11.2026 22:59 UTC = 30.11', f(D.aujourdhuiZurich(new Date('2026-11-30T22:59:00Z'))), '30.11.2026');
+eq('prochain 30.09 depuis le 24.12.2026', f(D.prochaineDate(p('24.12.2026'), 8, 30)), '30.09.2027');
+eq('prochain 30.09 le jour même', f(D.prochaineDate(p('30.09.2027'), 8, 30)), '30.09.2027');
+
+// Textes générés : jamais une date échue présentée comme limite à venir ; la condition du 1er juillet est dite.
+const T = await import('../src/lib/delais-textes.ts');
+const S = await import('../src/components/site/saison.ts');
+for (const l of ['fr', 'en']) {
+  const avant = T.textesDelais(p('30.11.2026'), l), apres = T.textesDelais(p('01.12.2026'), l), fin = T.textesDelais(p('31.12.2026'), l), janv = T.textesDelais(p('01.01.2027'), l);
+  const tout = (t) => [t.janvier, t.essentiel, t.faq.q, t.faq.a, t.paragraphes, t.accueil.titre, t.accueil.texte, t.accueil.echeance.quoi].join(' | ');
+  const limite2026 = l === 'fr' ? /au plus tard le lundi 30 novembre 2026/ : /by Monday 30 November 2026 at the latest/;
+  eq(`${l} 30.11 : limite 2026 donnée`, limite2026.test(tout(avant)), true);
+  eq(`${l} 01.12 : limite 2026 plus jamais donnée comme à venir`, limite2026.test(tout(apres)), false);
+  eq(`${l} 31.12 : idem`, limite2026.test(tout(fin)), false);
+  eq(`${l} 01.12 : délai dit passé`, (l === 'fr' ? /a expiré le lundi 30 novembre 2026/ : /passed on Monday 30 November 2026/).test(apres.faq.a), true);
+  eq(`${l} 01.12 : prochain 1er juillet avec sa condition`, (l === 'fr' ? /franchise de 300 CHF et le libre choix du médecin, un changement au 1er juillet 2027.*mercredi 31 mars 2027/ : /CHF 300 deductible and free choice of doctor, a change on 1 July 2027.*Wednesday 31 March 2027/).test(apres.faq.a), true);
+  eq(`${l} 01.12 : 1er janvier 2028`, (l === 'fr' ? /1er janvier 2028.*mardi 30 novembre 2027/ : /1 January 2028.*Tuesday 30 November 2027/).test(apres.essentiel), true);
+  eq(`${l} 01.12 : échéance de l’accueil = 31.03.2027`, [apres.accueil.echeance.date, apres.accueil.echeance.an], ['31.03', '.2027']);
+  eq(`${l} 30.11 : échéance de l’accueil = 30.11.2026`, [avant.accueil.echeance.date, avant.accueil.echeance.an], ['30.11', '.2026']);
+  eq(`${l} 01.01.2027 : plus de délai échu`, /expir|passed/.test(tout(janv)), false);
+  eq(`${l} jetons sans guillemet droit (YAML)`, Object.values(T.remplacementsDelais(l, p('01.12.2026'))).some((v) => v.includes('"')), false);
+}
+eq('saison 30.11.2026 : LAMal, 0 jour', S.calculerSaison(p('30.11.2026')), { mode: 'lamal', jours: 0, annee: 2026, dl: { jour: 30, mois: 11 } });
+eq('saison 01.12.2026 : 3e pilier', S.calculerSaison(p('01.12.2026')), { mode: 'pilier', annee: 2026 });
+eq('saison 31.12.2026 : 3e pilier', S.calculerSaison(p('31.12.2026')), { mode: 'pilier', annee: 2026 });
+eq('saison 01.01.2027 : masqué', S.calculerSaison(p('01.01.2027')), { mode: 'masque' });
+eq('saison 29.11.2025 (samedi, délai le 28) : masqué', S.calculerSaison(p('29.11.2025')), { mode: 'masque' });
+eq('saison 27.11.2025 : réception le 28', S.calculerSaison(p('27.11.2025')), { mode: 'lamal', jours: 1, annee: 2025, dl: { jour: 28, mois: 11 } });
 console.log(`${n - ko}/${n} tests réussis`); process.exit(ko ? 1 : 0);

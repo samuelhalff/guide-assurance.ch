@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/site/json-ld";
 import { PaysageAccueil } from "@/components/site/paysage-accueil";
 import { AccueilFeuille, AccueilSituations } from "@/components/site/accueil-feuille";
 import { calculerSaison } from "@/components/site/saison";
+import { aujourdhuiZurich, prochaineDate } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 import { pageMetadata } from "@/lib/metadata";
 import { jsonLdAccueil } from "@/lib/jsonld-accueil";
 import { ORG_ID, WEBSITE_ID, faqLd } from "@/lib/jsonld";
@@ -161,22 +163,27 @@ const Fleche = () => (
   </svg>
 );
 
+/* Délais du jour du build (Zurich) : un délai passé est dit passé, avec le prochain changement possible. */
+const AUJOURDHUI = aujourdhuiZurich();
+const DELAIS = textesDelais(AUJOURDHUI, "fr").accueil;
+const LCA = prochaineDate(AUJOURDHUI, 8, 30);
+
 export default function Accueil() {
   return (
     <>
       <JsonLd data={LD} />
       <SiteHeader />
       <main id="contenu" className="accueil">
-        <AccueilFeuille saisonInitiale={calculerSaison(new Date())} cartes={<PaysageAccueil />} />
+        <AccueilFeuille saisonInitiale={calculerSaison(AUJOURDHUI)} cartes={<PaysageAccueil />} />
         <AccueilSituations />
         <BandeConfiance />
 
         <section className="passage" id="passage" aria-labelledby="passage-titre">
           <div className="wrap grille">
             <div>
-              <h2 className="titre" id="passage-titre">Jusqu’à quand changer de caisse maladie pour 2027{N}?</h2>
+              <h2 className="titre" id="passage-titre">{DELAIS.titre}</h2>
               <p className="texte">
-                Votre caisse doit recevoir votre lettre de résiliation au plus tard le 30 novembre 2026 pour un changement au 1er janvier 2027 (art. 7 LAMal). Pour l’assurance de base, la nouvelle caisse doit vous accepter, quel que soit votre état de santé.
+                {DELAIS.texte} Pour l’assurance de base, la nouvelle caisse doit vous accepter, quel que soit votre état de santé.
               </p>
               <p className="texte">
                 Une complémentaire (LCA) se résilie autrement. Comme le nouvel assureur peut vous refuser en raison de votre santé, mieux vaut attendre son acceptation écrite avant de résilier. La loi permet de résilier pour la fin de la troisième année du contrat, puis de chaque année, avec trois mois de préavis (art. 35a LCA).
@@ -186,11 +193,11 @@ export default function Accueil() {
               </p>
               <div className="echeances">
                 <Alert variant="attention" className="echeance">
-                  <div className="date">30.11<span className="an">.2026</span></div>
-                  <div className="quoi">Assurance de base (LAMal){N}: lettre reçue ce jour-là au plus tard</div>
+                  <div className="date">{DELAIS.echeance.date}<span className="an">{DELAIS.echeance.an}</span></div>
+                  <div className="quoi">{DELAIS.echeance.quoi}</div>
                 </Alert>
                 <Alert variant="attention" className="echeance">
-                  <div className="date">30.09<span className="an">.2027</span></div>
+                  <div className="date">30.09<span className="an">.{LCA.getFullYear()}</span></div>
                   <div className="quoi">Complémentaires (LCA){N}: échéance fréquente, à vérifier dans votre contrat</div>
                 </Alert>
               </div>

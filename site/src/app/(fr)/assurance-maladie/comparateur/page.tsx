@@ -13,6 +13,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE, DATE_PRIMES } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
 const PATH = OUTILS.comparateur;
@@ -21,6 +23,8 @@ const TITRE = "Comparer les primes LAMal 2027 en Suisse romande";
 const DESCRIPTION =
   "Primes LAMal 2027 des offres de votre région selon votre NPA, âge, franchise et modèle, triées de la plus basse à la plus haute. Données OFSP.";
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "fr");
 const FAQ = [
   {
     q: `Les prestations varient-elles d’un assureur à l’autre${N}?`,
@@ -35,8 +39,8 @@ const FAQ = [
     a: "Ce sont les catégories de modèles que l’OFSP utilise dès 2027. Avec PRAXIS, le premier contact est un cabinet désigné (médecin de famille ou centre HMO). Avec TEL_DIG, vous passez d’abord par un appel ou une application, et avec PHARM, par une pharmacie partenaire. FLEX laisse le choix entre plusieurs premiers contacts. Le modèle standard garde le libre choix du médecin.",
   },
   {
-    q: `Jusqu’à quand changer d’assureur pour 2027${N}?`,
-    a: "Votre lettre de résiliation doit être reçue par l’assureur au plus tard le lundi 30 novembre 2026 pour un changement au 1er janvier 2027 (art. 7, al. 2, LAMal). Le nouvel assureur doit vous accepter, quel que soit votre état de santé.",
+    q: DELAIS.faq.q,
+    a: `${DELAIS.essentiel} Le nouvel assureur doit vous accepter, quel que soit votre état de santé.`,
   },
   {
     q: `D’où viennent les primes affichées${N}?`,

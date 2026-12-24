@@ -77,7 +77,7 @@ The [Cancellation letter](/en/cancellation-letter/) tool calculates the deadline
 
 ## Can you keep supplementary insurance if you change basic insurer?
 
-Yes. Basic and supplementary insurance are two separate contracts, so you can keep your supplementary insurance with one insurer and take basic insurance with another. The deadlines differ: for basic insurance, the letter must be received by 30 November 2026 at the latest for a change on 1 January 2027 (art. 7 para. 2 LAMal). See the [Health insurance](/en/health-insurance/) page.
+Yes. Basic and supplementary insurance are two separate contracts, so you can keep your supplementary insurance with one insurer and take basic insurance with another. The deadlines differ: for basic insurance, {{LAMAL_JANVIER}} (art. 7 para. 2 LAMal). See the [Health insurance](/en/health-insurance/) page.
 
 ## What this page does not cover
 

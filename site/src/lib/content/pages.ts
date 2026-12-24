@@ -6,6 +6,8 @@ import { remplacementsMesure } from "@/lib/content/mesure";
 import { PAGES_EN_FR, PAGES_FR_EN, type Locale } from "@/lib/i18n";
 import { lireLanding, type Landing } from "@/lib/landing";
 import { DATE_TEXTE, maxIso } from "@/lib/donnees";
+import { remplacementsDelais } from "@/lib/delais-textes";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
 
 /* Pages rédigées en Markdown (content/fr/*.md), lues au build. Le texte vient de research/06-produits.md. */
 export type Rubrique = "particuliers" | "entreprises" | "situations" | "legal";
@@ -28,7 +30,8 @@ export type PageContenu = {
 };
 
 const DIR = (locale: Locale) => path.join(process.cwd(), "content", locale);
-/* Coordonnées de contact : remplacées ici, une seule fois, quand la boîte existe. */
+/* Coordonnées de contact : remplacées ici, une seule fois, quand la boîte existe. Délais LAMal ({{LAMAL_…}}) : textes
+   calculés au jour du build à Zurich (src/lib/delais-textes.ts), jamais une date écrite à la main. */
 const REMPLACEMENTS: Record<string, string> = { "{{CONTACT_EMAIL}}": process.env.CONTACT_EMAIL ?? "contact@guide-assurance.ch" };
 
 marked.use({ gfm: true });
@@ -52,7 +55,7 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
       let brut = fs.readFileSync(path.join(DIR(locale), f), "utf8");
-      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale) })) brut = brut.split(k).join(v);
+      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()) })) brut = brut.split(k).join(v);
       const { data, content } = matter(brut);
       const updated = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
       return {

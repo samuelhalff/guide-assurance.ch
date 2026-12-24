@@ -95,7 +95,7 @@ La RC véhicule à moteur est obligatoire avant toute circulation (art. 63 LCR),
 
 ## Quand pouvez-vous changer d’assureur ?
 
-Une fois assuré, vous pouvez changer d’assureur de base pour le 1er janvier de chaque année. Pour 2027, la lettre doit être reçue au plus tard le lundi 30 novembre 2026 (art. 7, al. 2, LAMal). L’outil [Lettre de résiliation](/lettre-resiliation/) calcule la date et prépare la lettre.
+Une fois assuré, vous pouvez changer d’assureur de base pour le 1er janvier de chaque année. {{LAMAL_JANVIER_MAJ}} (art. 7, al. 2, LAMal). L’outil [Lettre de résiliation](/lettre-resiliation/) calcule la date et prépare la lettre.
 
 ## Ce que cette page ne couvre pas
 
