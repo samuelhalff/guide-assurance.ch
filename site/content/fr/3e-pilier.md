@@ -20,7 +20,7 @@ faq:
   - q: "Chaque conjoint a-t-il son propre plafond 3a ?"
     a: "Oui. Le plafond s’applique par personne et par an, donc chaque conjoint qui exerce une activité lucrative a le sien (art. 7, al. 2, OPP 3)."
   - q: "Peut-on rattraper des années sans versement 3a ?"
-    a: "Oui, pour les 10 années précédentes, à condition d’avoir versé la cotisation complète de l’année du rachat. Le rachat annuel est plafonné à 8 % du montant-limite supérieur LPP (art. 7a OPP 3)."
+    a: "Oui, pour les 10 années précédentes, à condition d’avoir versé la cotisation complète de l’année du rachat. Le rachat annuel est plafonné à 8 % du montant-limite supérieur LPP (art. 7a OPP 3). La règle est en vigueur depuis le 1er janvier 2025 (RO 2024 622) : seules les lacunes apparues depuis 2025 peuvent être rachetées."
   - q: "Jusqu’à quel âge peut-on verser sur un 3a ?"
     a: "Les versements restent possibles jusqu’à 5 ans au plus après l’âge de référence (art. 7, al. 3, OPP 3)."
 ---

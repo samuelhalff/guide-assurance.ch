@@ -21,7 +21,7 @@ faq:
   - q: "Does each spouse have their own 3a limit?"
     a: "Yes. The limit applies per person and per year, so each spouse in gainful employment has their own limit (art. 7 para. 2 OPP 3)."
   - q: "Can you make up for years without a 3a payment?"
-    a: "Yes, for the previous 10 years, provided you have paid the full contribution for the year of the buy-back. The annual buy-back is capped at 8% of the upper LPP limit amount (art. 7a OPP 3)."
+    a: "Yes, for the previous 10 years, provided you have paid the full contribution for the year of the buy-back. The annual buy-back is capped at 8% of the upper LPP limit amount (art. 7a OPP 3). The rule has applied since 1 January 2025 (RO 2024 622), so only gaps that arose from 2025 onwards can be bought back."
   - q: "Up to what age can you pay into a 3a?"
     a: "Payments remain possible up to 5 years at most after the reference age (art. 7 para. 3 OPP 3)."
 ---

@@ -79,7 +79,7 @@ Non, pour un frontalier salarié qui travaille au moins 8 heures par semaine che
 
 Les primes LAMal des résidents de l’UE diffèrent de celles des résidents suisses ; elles sont publiées pays par pays sur priminfo.admin.ch. Pour ces assurés, la franchise et la quote-part suivent des règles particulières (art. 103, al. 6 et 7, OAMal). Dans l’assurance française, l’Urssaf calcule la cotisation sur vos revenus, après un abattement.
 
-Selon un calcul de Guide Assurance, un foyer de quatre personnes paie entre 6 452 et 26 857 CHF par an de primes LAMal 2027, selon l’assureur choisi.
+Selon un calcul de Guide Assurance, un foyer de quatre personnes vivant en France paie entre 6 452 et 26 857 CHF par an de primes LAMal 2027, selon l’assureur choisi. Le foyer de cet exemple : un frontalier salarié, assuré sans couverture accidents, son conjoint sans activité professionnelle et deux enfants de 9 et 12 ans, assurés avec accidents.
 
 Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, la prime LAMal 2027 chez chacun des 13 assureurs proposés aux résidents en France, triés par prime du foyer, et la cotisation Urssaf estimée pour votre revenu. Le calcul se fait dans votre navigateur ; vos chiffres ne nous parviennent pas.
 

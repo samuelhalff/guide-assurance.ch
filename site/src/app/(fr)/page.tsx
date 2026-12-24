@@ -122,7 +122,7 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS.simulateur,
     chiffre: "6 452 à 26 857",
-    legende: "CHF par an · exemple d’un foyer de quatre, primes LAMal 2027",
+    legende: "CHF par an · primes LAMal 2027 d’un foyer de quatre vivant en France : frontalier salarié sans couverture accidents, conjoint sans activité, enfants de 9 et 12 ans",
     titre: `Frontalier${N}: LAMal ou assurance française${N}?`,
     texte: "Ce foyer paie l’un ou l’autre de ces montants selon l’assureur choisi. Le simulateur les met en regard de la cotisation Urssaf due pour votre revenu.",
     cta: "Simuler mon foyer",

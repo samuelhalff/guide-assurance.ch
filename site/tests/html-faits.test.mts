@@ -4,6 +4,8 @@
 //  B. Délais : aucune page indexable (hors articles d'actualité, datés) ne donne une date déjà passée (jour du test, à
 //     Zurich) comme limite à respecter, ni dans le texte visible, ni dans la description, ni dans le JSON-LD. Une phrase
 //     qui dit le délai passé (« a expiré », « passed ») est admise.
+//  C. Réponses citables seules : la réserve essentielle figure dans la réponse JSON-LD elle-même (acceptedAnswer), et
+//     l'exemple chiffré du foyer frontalier donne la composition du foyer à côté de la fourchette.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import * as C from '../src/lib/couverture.ts';
@@ -14,8 +16,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
-const RA = 'A. couverture', RB = 'B. délais passés';
-const REGLES = [RA, RB];
+const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables';
+const REGLES = [RA, RB, RC];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -98,6 +100,38 @@ for (const p of pages.values()) {
       }
     }
   }
+}
+
+/* ---------- C. Réponses citables seules ---------- */
+const reponses = (p: Page) => {
+  const r: { q: string; a: string }[] = [];
+  parcourir(p.ld, (n) => { if (n['@type'] === 'Question') r.push({ q: norm(String(n.name ?? '')), a: norm(String((n.acceptedAnswer as Noeud)?.text ?? '')) }); });
+  return r;
+};
+const RESERVES: [string, RegExp, RegExp[]][] = [
+  ['/simulateur-frontalier/', /Urssaf calcule/, [/8 %/, /provisoires/, /23 novembre 2026/]],
+  ['/en/cross-border-calculator/', /Urssaf calculate/, [/8%/, /provisional/, /23 November 2026/]],
+  ['/3e-pilier/', /rattraper/, [/10 années/, /depuis 2025/]],
+  ['/en/pillar-3a/', /make up for years/, [/10 years/, /from 2025/]],
+];
+for (const [url, q, exig] of RESERVES) {
+  const p = page(url); if (!p) continue;
+  const r = reponses(p).filter((x) => q.test(x.q));
+  if (r.length !== 1) { ko(RC, url, `question ${q} : ${r.length} réponse(s) JSON-LD`); continue; }
+  for (const e of exig) if (!e.test(r[0].a)) ko(RC, url, `réponse « ${r[0].q} » sans ${e}`);
+}
+const FOYER: [string, RegExp, RegExp[]][] = [
+  ['/', /6 452 à 26 857/, [/vivant en France/, /sans couverture accidents/, /conjoint sans activité/, /9 et 12 ans/]],
+  ['/en/', /6,452 to 26,857/, [/living in France/, /without accident cover/, /spouse not working/, /aged 9 and 12/]],
+  ['/frontaliers/', /6 452 et 26 857/, [/vivant en France/, /sans couverture accidents/, /conjoint sans activité/, /9 et 12 ans/]],
+  ['/en/cross-border-workers/', /6,452 and CHF 26,857/, [/living in France/, /without accident cover/, /no paid work/, /aged 9 and 12/]],
+];
+for (const [url, fourchette, exig] of FOYER) {
+  const p = page(url); if (!p) continue;
+  const m = fourchette.exec(p.texte);
+  if (!m) { ko(RC, url, `fourchette ${fourchette} absente`); continue; }
+  const autour = p.texte.slice(Math.max(0, m.index - 300), m.index + 400);
+  for (const e of exig) if (!e.test(autour)) ko(RC, url, `exemple du foyer sans ${e} à côté de la fourchette`);
 }
 
 /* ---------- Bilan ---------- */
