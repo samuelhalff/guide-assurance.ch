@@ -4,10 +4,12 @@ import { CaptureRappel, type CaptureRappelHandle } from "@/components/demande/ca
 import { ecrirePreremplissage, lienDemande } from "@/lib/demande";
 import { demandeComparateur, type ProfilComparateur } from "@/lib/demande-comparateur";
 import { listeChampsProfil } from "@/lib/champs-transmis";
+import { profilsTransmissibles } from "@/lib/demande-envoi";
 
 /* Bloc « Recevoir des offres pour ce profil », sous le résumé du comparateur de primes.
    Le résultat reste entièrement visible sans rien donner : ce bloc est une option, jamais une condition.
-   Porte « sante » : le profil saisi dans le comparateur part avec la demande (demandeComparateur : NPA, années,
+   Porte « sante » : le profil saisi dans le comparateur part avec la demande (demandeComparateur : « J’habite en Suisse »
+   coché par le visiteur, obligatoire, NPA, années,
    franchises, accident, taille du foyer ; liste annoncée par champs-transmis.ts). Promesse tirée des données (écart réel entre la prime la plus haute et la plus basse), sans
    conseil ni classement. */
 
@@ -58,7 +60,7 @@ export const OffreComparateur = forwardRef<
   const { demande, exclus } = demandeComparateur(profil);
   const anneesExclues = [...new Set(exclus.map((p) => p.annee))].join(", ");
   if (!demande) return <p className="note-outil offre-comparateur">{t.aucun}</p>;
-  const r = demande.residence!;
+  const { transmis } = profilsTransmissibles(profil.personnes);
   return (
     <CaptureRappel
       ref={ref}
@@ -75,14 +77,15 @@ export const OffreComparateur = forwardRef<
         </>
       }
       bouton={t.envoyer}
-      demande={() => demande}
+      confirmerResidence
+      demande={({ habiteSuisse }) => demandeComparateur(profil, { habiteSuisse }).demande!}
       merciPlus={t.merciPlus}
       evenements={{ vue: "offre_comparateur_vue", envoyee: "offre_comparateur_envoyee" }}
       complet={{
         question: t.complet,
         texte: t.completLien,
         href: lienDemande(locale, "sante"),
-        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], npa: r.npa, birthYear: r.birthYear, householdSize: r.householdSize }),
+        onClick: () => ecrirePreremplissage({ porte: "sante", besoin: ["lamal"], npa: profil.npa, birthYear: transmis[0].annee, householdSize: Math.min(4, transmis.length) }),
       }}
       onFin={(envoyee) => envoyee && onEnvoyee?.()}
     />

@@ -3,6 +3,7 @@
    que le contrat (shared/demande/schema.ts, inchangé), délai minimal respecté, profil du comparateur transmissible et
    phrase de confidentialité dérivée des clés réellement envoyées. */
 import assert from "node:assert";
+import { readFileSync } from "node:fs";
 import { demandeSchema, isLikelyBot, MIN_ELAPSED_MS, type Demande } from "@shared/demande/schema";
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import * as E from "../src/lib/demande-envoi.ts";
@@ -60,7 +61,7 @@ const maintenant = new Date(Date.UTC(AN, 11, 24));
 t("comparateur : enfant né l'an prochain simulé mais pas transmis, demande valide", () => {
   const { demande, exclus } = demandeComparateur({ npa: "1201", personnes: [
     { annee: 1985, franchise: 300, accident: false }, { annee: 1987, franchise: 2500, accident: true }, { annee: AN + 1, franchise: 0, accident: true },
-  ] }, maintenant);
+  ] }, { habiteSuisse: true, maintenant });
   assert.strictEqual(exclus.length, 1);
   assert.ok(demande);
   assert.deepStrictEqual(demande!.details, { comparateur: ["1985.300.0", "1987.2500.1"] });
@@ -71,18 +72,28 @@ t("comparateur : enfant né l'an prochain simulé mais pas transmis, demande val
 t("comparateur : foyer de trois personnes et six personnes acceptés tels quels", () => {
   for (const k of [3, 6]) {
     const personnes = Array.from({ length: k }, (_, i) => ({ annee: 1980 + i, franchise: 300, accident: i % 2 === 0 }));
-    const { demande, exclus } = demandeComparateur({ npa: "1053", personnes }, maintenant);
+    const { demande, exclus } = demandeComparateur({ npa: "1053", personnes }, { habiteSuisse: true, maintenant });
     assert.strictEqual(exclus.length, 0);
     assert.strictEqual(demande!.residence!.householdSize, Math.min(4, k));
     assert.deepStrictEqual(E.erreursContrat(complete(demande!)), [], `foyer de ${k}`);
   }
 });
 t("comparateur : seulement des personnes à naître → aucune demande", () => {
-  assert.strictEqual(demandeComparateur({ npa: "1201", personnes: [{ annee: AN + 1, franchise: 0, accident: true }] }, maintenant).demande, null);
+  assert.strictEqual(demandeComparateur({ npa: "1201", personnes: [{ annee: AN + 1, franchise: 0, accident: true }] }, { habiteSuisse: true, maintenant }).demande, null);
+});
+t("comparateur : sans « J’habite en Suisse » coché, aucune résidence n'est déclarée et le contrat refuse l'envoi", () => {
+  const profil = { npa: "1201", personnes: [{ annee: 1990, franchise: 300, accident: false }] };
+  const { demande } = demandeComparateur(profil, { maintenant });
+  assert.strictEqual(demande!.residence, undefined);
+  assert.ok(E.erreursContrat(complete(demande!)).includes("residence"));
+  assert.strictEqual(demandeComparateur(profil, { habiteSuisse: true, maintenant }).demande!.residence!.livesInSwitzerland, true);
+  const bloc = readFileSync(new URL("../src/components/outils/offre-comparateur.tsx", import.meta.url), "utf8");
+  assert.match(bloc, /confirmerResidence\n/, "le bloc d'offres doit demander la case « J’habite en Suisse »");
+  assert.match(bloc, /demandeComparateur\(profil, \{ habiteSuisse \}\)/);
 });
 t("phrase de confidentialité : les clés annoncées sont celles envoyées", () => {
-  const { demande } = demandeComparateur({ npa: "1201", personnes: [{ annee: 1990, franchise: 300, accident: false }] }, maintenant);
-  const envoyees = [...Object.keys(demande!.residence!).filter((k) => k !== "livesInSwitzerland"), ...Object.keys(demande!.details!)].sort();
+  const { demande } = demandeComparateur({ npa: "1201", personnes: [{ annee: 1990, franchise: 300, accident: false }] }, { habiteSuisse: true, maintenant });
+  const envoyees = [...Object.keys(demande!.residence!), ...Object.keys(demande!.details!)].sort();
   assert.deepStrictEqual(envoyees, [...CHAMPS_PROFIL_COMPARATEUR].sort());
   for (const loc of ["fr", "en"] as const) assert.ok(PHRASE_PRIVEE_COMPARATEUR[loc].includes(listeChampsProfil(loc)), loc);
   assert.match(PHRASE_PRIVEE_COMPARATEUR.fr, /que si vous demandez à être rappelé/);

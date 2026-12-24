@@ -7,7 +7,8 @@ import { CRENEAUX, CRENEAU_LABELS, PORTES, type Creneau, type Porte } from "@sha
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import type { Demande } from "@shared/demande/schema";
 import { marquerLead, mesurerLead, suivre, type Evenement } from "@/lib/analytics";
-import { TEXTE_CTA } from "@/lib/demande";
+import { TEXTE_CTA, TEXTE_RESIDENCE } from "@/lib/demande";
+import { Case } from "@/components/controle-case";
 import { dureeOuverture, erreursContrat, focaliserPremierInvalide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ const T = {
   },
 } as const;
 
-type Erreurs = Partial<Record<"nom" | "tel" | "consent", string>>;
+type Erreurs = Partial<Record<"nom" | "tel" | "residence" | "consent", string>>;
 
 /** Ce que l'appelant ajoute à la demande : porte, besoin, profil éventuel (codes et nombres contrôlés par le schéma). */
 export type DemandeCapture = Pick<Demande, "porte" | "besoin"> & Partial<Pick<Demande, "residence" | "details">>;
@@ -79,7 +80,10 @@ export const CaptureRappel = forwardRef<
     /** Paragraphes sous le titre (promesse, explication). */
     intro: React.ReactNode;
     bouton: string;
-    demande: () => DemandeCapture;
+    /** `habiteSuisse` : réponse à la case « J’habite en Suisse » (affichée et obligatoire si `confirmerResidence`). */
+    demande: (r: { habiteSuisse: boolean }) => DemandeCapture;
+    /** Case « J’habite en Suisse » obligatoire avant l'envoi (demande qui transmet une résidence). */
+    confirmerResidence?: boolean;
     /** Phrase ajoutée au message de succès. */
     merciPlus?: string;
     evenements: { vue: Evenement; envoyee: Evenement };
@@ -90,7 +94,7 @@ export const CaptureRappel = forwardRef<
     /** Affiche le bouton « Masquer ». */
     masquable?: boolean;
   }
->(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, merciPlus, evenements, complet, onFin, masquable }, ref) {
+>(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, confirmerResidence, merciPlus, evenements, complet, onFin, masquable }, ref) {
   const t = T[locale];
   const id = (s: string) => `${idBase}-${s}`;
   const [ouvert, setOuvert] = useState(false);
@@ -98,6 +102,7 @@ export const CaptureRappel = forwardRef<
   const [tel, setTel] = useState("");
   const [creneau, setCreneau] = useState<Creneau | null>(null);
   const [accord, setAccord] = useState(false);
+  const [habiteSuisse, setHabiteSuisse] = useState(false);
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -144,6 +149,7 @@ export const CaptureRappel = forwardRef<
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
+    if (confirmerResidence && !habiteSuisse) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
     if (!accord) e.consent = t.err.consent;
     return e;
   }
@@ -154,7 +160,7 @@ export const CaptureRappel = forwardRef<
     const e = valider();
     const restantes = Object.fromEntries(Object.entries(erreurs).filter(([k]) => k in e).map(([k]) => [k, e[k as keyof Erreurs]])) as Erreurs;
     if (Object.keys(restantes).length !== Object.keys(erreurs).length) setErreurs(restantes);
-  }, [nom, tel, accord]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nom, tel, accord, habiteSuisse]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault();
@@ -174,7 +180,7 @@ export const CaptureRappel = forwardRef<
     const chemin = window.location.pathname;
     const { utm } = origine();
     const corps: Demande = {
-      ...demande(),
+      ...demande({ habiteSuisse }),
       locale,
       source: "form",
       ...(/^\/[A-Za-z0-9\-_/.]*$/.test(chemin) && chemin.length <= 300 ? { sourcePage: chemin } : {}),
@@ -252,7 +258,7 @@ export const CaptureRappel = forwardRef<
   }
 
   const invalide = (k: keyof Erreurs) => (erreurs[k] ? { "aria-invalid": true as const, "aria-describedby": id(`err-${k}`) } : {});
-  const porte: Porte = demande().porte;
+  const porte: Porte = demande({ habiteSuisse }).porte;
 
   return (
     <section className={classes} ref={blocRef} id={idBase} aria-labelledby={id("titre")} data-ouvert={ouvert || undefined}>
@@ -300,6 +306,14 @@ export const CaptureRappel = forwardRef<
                 ))}
               </div>
             </fieldset>
+            {confirmerResidence ? (
+              <div className="capture-residence">
+                <Case className="case-demande" caseClassName="size-[22px]" required checked={habiteSuisse} onChange={setHabiteSuisse} invalid={!!erreurs.residence} describedBy={erreurs.residence ? id("err-residence") : undefined}>
+                  {TEXTE_RESIDENCE[locale].confirmer}
+                </Case>
+                <Erreur id={id("err-residence")} msg={erreurs.residence} />
+              </div>
+            ) : null}
             <Consentements locale={locale} porte={porte} avecSante={false} accord={accord} setAccord={setAccord} accordSante={false} setAccordSante={() => {}} erreurs={erreurs} />
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
               <Turnstile siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} locale={locale} onToken={setJeton} resetRef={resetTurnstile} />

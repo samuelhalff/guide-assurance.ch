@@ -2,17 +2,19 @@
    nom, du numéro et du créneau. Liste tenue à jour avec le code qui construit la demande (demande-comparateur.ts) : un test
    (tests/demande-envoi.test.mts) compare ces clés à celles de la demande réellement construite. Module léger, sans
    dépendance, pour que la page du comparateur puisse citer la liste sans charger le formulaire. */
-export const CHAMPS_PROFIL_COMPARATEUR = ["npa", "birthYear", "householdSize", "comparateur"] as const;
+export const CHAMPS_PROFIL_COMPARATEUR = ["livesInSwitzerland", "npa", "birthYear", "householdSize", "comparateur"] as const;
 export type ChampProfil = (typeof CHAMPS_PROFIL_COMPARATEUR)[number];
 
 const LIBELLES: Record<"fr" | "en", Record<ChampProfil, string>> = {
   fr: {
+    livesInSwitzerland: "votre réponse à « J’habite en Suisse »",
     npa: "le NPA",
     birthYear: "l’année de naissance de la première personne",
     householdSize: "le nombre de personnes (4 pour quatre ou plus)",
     comparateur: "l’année de naissance, la franchise et la couverture accident de chaque personne",
   },
   en: {
+    livesInSwitzerland: "your answer to “I live in Switzerland”",
     npa: "the postcode",
     birthYear: "the first person’s year of birth",
     householdSize: "the number of people (4 for four or more)",
