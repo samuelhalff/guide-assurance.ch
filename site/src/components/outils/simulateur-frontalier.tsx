@@ -367,12 +367,12 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                         <label htmlFor={`sf-r-${p.id}`}>{t.revenu}</label>
                         <Input
                           id={`sf-r-${p.id}`}
-                          inputMode="numeric"
+                          inputMode="decimal"
                           placeholder="55000"
                           value={p.revenu}
                           aria-describedby={`sf-ra-${p.id}`}
                           aria-invalid={(p.revenu.trim() !== "" && F.lireMontant(p.revenu) === null) || undefined}
-                          onChange={(e) => maj(p.id, { revenu: e.target.value.replace(/[^\d\s']/g, "").slice(0, 9) })}
+                          onChange={(e) => maj(p.id, { revenu: F.filtrerMontant(e.target.value) })}
                         />
                         <small className="aide-champ" id={`sf-ra-${p.id}`}>{t.enFrancs(txAffiche)}</small>
                       </div>

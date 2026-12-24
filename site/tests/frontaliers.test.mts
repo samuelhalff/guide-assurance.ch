@@ -149,6 +149,12 @@ t('revenu 0 déclaré : accepté, cotisation nulle', () => {
 t('revenu avec espaces et apostrophes', () => {
   assert.strictEqual(F.lireMontant("60 000"), 60000); assert.strictEqual(F.lireMontant("60'000"), 60000);
   assert.strictEqual(F.lireMontant(''), null); assert.strictEqual(F.lireMontant(' '), null); assert.strictEqual(F.lireMontant('abc'), null);
+  /* Saisie réelle (filtre de frappe puis lecture) : les décimales ne sont jamais collées aux francs. */
+  const saisie = (x: string) => F.lireMontant(F.filtrerMontant(x));
+  assert.strictEqual(saisie('30000,50'), 30000.5); assert.strictEqual(saisie('30000.50'), 30000.5);
+  assert.strictEqual(saisie("30'000.50"), 30000.5); assert.strictEqual(saisie('30’000,5'), 30000.5); assert.strictEqual(saisie('30 000,50'), 30000.5);
+  assert.strictEqual(saisie('55000'), 55000); assert.strictEqual(saisie('CHF 55000'), 55000);
+  assert.strictEqual(saisie('60.000'), null); assert.strictEqual(saisie('1,234,567'), null); assert.strictEqual(saisie('30000,'), null);
 });
 t('taux de change vide ou invalide : jamais 1, aucun résultat', () => {
   for (const tx of ['', '.', '0', '0.0', '15', 'x']) {

@@ -128,13 +128,19 @@ export function comparerFoyer(data: DonneesPrimes, f: FoyerPersonnes) {
 }
 
 /* ===== Saisie du simulateur (texte brut des champs) =====
-   Un champ vide n'est jamais un zéro : « 0 » est un revenu nul déclaré, « » un revenu pas encore donné. */
+   Un champ vide n'est jamais un zéro : « 0 » est un revenu nul déclaré, « » un revenu pas encore donné.
+   Séparateurs de milliers admis : espaces et apostrophes (60 000, 60'000, 60’000). Décimales : une virgule ou un point
+   suivi d'un ou deux chiffres (30000,50 ; 30'000.50). Une saisie ambiguë (60.000, 1,234,567) est refusée, jamais devinée. */
 export function lireMontant(s: string): number | null {
-  const brut = String(s).replace(/[\s\u00a0\u202f']/g, '').replace(',', '.');
-  if (!/^\d+(\.\d+)?$/.test(brut)) return null;
-  const v = parseFloat(brut);
+  const brut = String(s).replace(/[\s\u00a0\u202f'\u2019]/g, '');
+  const m = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(brut);
+  if (!m) return null;
+  const v = parseFloat(m[2] ? `${m[1]}.${m[2]}` : m[1]);
   return Number.isFinite(v) ? v : null;
 }
+/* Filtre de frappe du champ revenu : garde chiffres, espaces, apostrophes, virgule et point, pour que lireMontant
+   juge la saisie d'origine (un séparateur décimal retiré changerait 30000,50 en 3000050). */
+export const filtrerMontant = (s: string) => String(s).replace(/[^\d\s\u00a0\u202f'\u2019.,]/g, '').slice(0, 14);
 /* Taux de change : francs pour un euro, strictement positif (bornes larges : 0,5 à 2). */
 export function lireTaux(s: string): number | null {
   const v = lireMontant(s);
