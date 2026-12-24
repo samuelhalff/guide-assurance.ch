@@ -449,8 +449,8 @@ export function Subsides({ locale }: { locale: Locale }) {
           <Card>
             <CardContent>
               <fieldset>
-                <legend>{t.canton}</legend>
-                <Choix id="s-canton" name="canton" value={canton} options={cantons} onChange={(v) => { setCanton(v); toucher(); }} />
+                <legend id="s-canton-libelle">{t.canton}</legend>
+                <Choix id="s-canton" labelledBy="s-canton-libelle" name="canton" value={canton} options={cantons} onChange={(v) => { setCanton(v); toucher(); }} />
               </fieldset>
               {calculable ? (
                 <>

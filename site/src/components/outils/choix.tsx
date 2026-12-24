@@ -22,6 +22,9 @@ export type ChoixProps<V extends string | number> = {
   onChange: (v: V) => void;
   disabled?: boolean;
   describedBy?: string;
+  /* Id de l'élément visible qui nomme le champ (légende, titre) quand aucun <label for> ne pointe vers lui : porté par
+     le déclencheur léger comme par celui de Base UI, avant et après le chargement. */
+  labelledBy?: string;
 };
 
 type Reel = ComponentType<ChoixProps<string | number> & { ouvert?: boolean }>;
@@ -35,7 +38,7 @@ function charger(): Promise<Reel> {
 const MASQUE = { clipPath: "inset(50%)", overflow: "hidden", whiteSpace: "nowrap", border: 0, padding: 0, width: 1, height: 1, margin: -1, position: "absolute" } as const;
 
 export function Choix<V extends string | number>(props: ChoixProps<V>) {
-  const { id, name, value, options, disabled, describedBy } = props;
+  const { id, name, value, options, disabled, describedBy, labelledBy } = props;
   const [Reel, setReel] = useState<Reel | null>(() => reel);
   const ouvrir = useRef(false);
   const focus = useRef(false);
@@ -75,6 +78,7 @@ export function Choix<V extends string | number>(props: ChoixProps<V>) {
         aria-haspopup="listbox"
         aria-controls={`${id}-liste`}
         aria-describedby={describedBy}
+        aria-labelledby={labelledBy}
         data-slot="select-trigger"
         data-ph-mask=""
         data-size="default"

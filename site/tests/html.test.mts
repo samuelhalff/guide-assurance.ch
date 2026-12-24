@@ -11,6 +11,7 @@
 //     paragraphes qui suivent ce titre dans sa section (joints par une espace, ligne de sources <p class="src"> exclue).
 //  5. sitemap.xml sans <priority> ni <changefreq>, chaque <loc> existe, est indexable et auto-canonique ; chaque page indexable
 //     figure dans le sitemap ; llms.txt et llms-full.txt n'ont que des liens absolus et aucun gabarit non interpolé.
+//  6. noms accessibles : aria-label contenant le texte visible, listes déroulantes nommées (détail en §6 plus bas).
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -22,6 +23,7 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>(); // règle → messages
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
+const R6 = '6. noms accessibles';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -233,13 +235,44 @@ for (const nom of ['llms.txt', 'llms-full.txt']) {
   for (const m of s.matchAll(/\$\{[^}]*\}/g)) ko(R5, '/' + nom, `gabarit non interpolé « ${m[0]} » : …${s.slice(Math.max(0, m.index! - 40), m.index! + 20).replace(/\n/g, ' ')}…`);
 }
 
+/* ---------- 6. Noms accessibles (WCAG 2.5.3, 4.1.2) ---------- */
+// a) Un lien ou bouton à aria-label contient son texte visible : les mots du texte (balises retirées sans espace ajoutée,
+//    comme la concaténation d'axe ; svg, commentaires et .sr-only exclus) forment une suite contiguë des mots de l'étiquette.
+//    Un texte qui change selon la largeur (deux variantes) doit donc passer par le texte lui-même, pas par aria-label.
+// b) Un déclencheur de liste (role="combobox") a un nom : aria-label, aria-labelledby vers des id présents, ou <label for>.
+const SEG = new Intl.Segmenter('fr', { granularity: 'word' });
+const mots = (s: string) => [...SEG.segment(s.toLowerCase())].filter((x) => x.isWordLike).map((x) => x.segment);
+const contient = (meule: string[], aiguille: string[]) => {
+  for (let i = 0; i + aiguille.length <= meule.length; i++) if (aiguille.every((m, j) => meule[i + j] === m)) return true;
+  return false;
+};
+const sansSrOnly = (h: string) => h.replace(/<span\b[^>]*\bclass="[^"]*\bsr-only\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
+let nbNoms = 0;
+for (const p of pages.values()) {
+  for (const m of p.body.matchAll(/<(a|button)\b([^>]*\baria-label="[^"]*"[^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    nbNoms++;
+    const etiquette = attrs(m[2])['aria-label'] ?? '';
+    const vu = norm(decode(sansSrOnly(m[3].replace(/<!--[\s\S]*?-->/g, '').replace(/<svg\b[\s\S]*?<\/svg>/gi, '')).replace(/<[^>]+>/g, '')));
+    if (vu && !contient(mots(etiquette), mots(vu))) ko(R6, p.url, `<${m[1]}> aria-label « ${etiquette} » ne contient pas le texte visible « ${vu} »`);
+  }
+  const ids = new Set([...p.body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const pour = new Set([...p.body.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of p.body.matchAll(/<[a-z]+\b[^>]*\brole="combobox"[^>]*>/gi)) {
+    nbNoms++;
+    const a = attrs(m[0]);
+    const lb = (a['aria-labelledby'] ?? '').split(/\s+/).filter(Boolean);
+    const nomme = (a['aria-label'] ?? '').trim() !== '' || (lb.length > 0 && lb.every((i) => ids.has(i))) || (a.id !== undefined && pour.has(a.id));
+    if (!nomme) ko(R6, p.url, `liste ${a.id ? '#' + a.id : m[0].slice(0, 60)} sans nom (ni aria-label, ni aria-labelledby valide, ni <label for>)`);
+  }
+}
+
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5]) {
+for (const r of [R1, R2, R3, R4, R5, R6]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);
 }
-console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
+console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${nbNoms} noms accessibles, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
 process.exit(total ? 1 : 0);
