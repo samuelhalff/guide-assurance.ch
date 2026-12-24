@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef } from "react";
+import { forwardRef, useEffect } from "react";
 import { CaptureRappel, type CaptureRappelHandle } from "@/components/demande/capture-rappel";
 import { ecrirePreremplissage, lienDemande } from "@/lib/demande";
 import { demandeComparateur, type ProfilComparateur } from "@/lib/demande-comparateur";
@@ -54,10 +54,18 @@ export const OffreComparateur = forwardRef<
     /** Écart annuel entre la prime la plus haute et la plus basse, déjà formaté (null s'il n'y a qu'une offre). */
     ecartAn: string | null;
     onEnvoyee?: () => void;
+    /** Formulaire présent (true) ou seulement l'explication (false) : le bouton « Recevoir des offres » de la barre du bas
+        n'existe que si le formulaire existe (même calcul : demandeComparateur). */
+    onDisponible?: (formulaire: boolean) => void;
   }
->(function OffreComparateur({ locale, profil, ecartAn, onEnvoyee }, ref) {
+>(function OffreComparateur({ locale, profil, ecartAn, onEnvoyee, onDisponible }, ref) {
   const t = T[locale];
   const { demande, exclus } = demandeComparateur(profil);
+  const formulaire = demande !== null;
+  useEffect(() => {
+    onDisponible?.(formulaire);
+    return () => onDisponible?.(false);
+  }, [formulaire, onDisponible]);
   const anneesExclues = [...new Set(exclus.map((p) => p.annee))].join(", ");
   if (!demande) return <p className="note-outil offre-comparateur">{t.aucun}</p>;
   const { transmis } = profilsTransmissibles(profil.personnes);

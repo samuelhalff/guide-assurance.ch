@@ -389,6 +389,8 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
   const titreRef = useRef<HTMLHeadingElement>(null);
   const offreRef = useRef<OffreComparateurHandle>(null);
   const [offreEnvoyee, setOffreEnvoyee] = useState(false);
+  /* Le bloc d'offres a-t-il monté son formulaire ? (false avant son chargement, ou profil sans personne transmissible) */
+  const [offreDispo, setOffreDispo] = useState(false);
 
   /* Lieu : un seul résolveur (P.resoudreLieu) pour la saisie, le lien de profil et les formulaires d'entrée. Un NPA à
      cheval sur plusieurs régions de prime n'a pas de lieu tant que la commune n'est pas choisie. */
@@ -881,6 +883,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                   profil={{ npa: lieu.npa, personnes: lues.map((p) => ({ annee: p.annee, franchise: p.fr, accident: p.accident })) }}
                   ecartAn={r.total > 1 ? chf(r.offres[r.offres.length - 1].annuel - r.offres[0].annuel) : null}
                   onEnvoyee={() => setOffreEnvoyee(true)}
+                  onDisponible={setOffreDispo}
                 />
                 </div>
                 {visibles.length > OFFRES_AVANT_BLOC ? (
@@ -954,10 +957,10 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
             </div>
 
             {aListe && barre ? (
-              <div className={offreEnvoyee || offreVue ? "barre-collante" : "barre-collante avec-offre"}>
+              <div className={offreEnvoyee || offreVue || !offreDispo ? "barre-collante" : "barre-collante avec-offre"}>
                 <Button type="button" variant="commande" size="commande" className="border-filet font-narrow" onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}>{offreEnvoyee ? t.modifier : t.profilCourt}</Button>
                 <Button type="button" variant="commande" size="commande" className="border-filet font-narrow" onClick={() => reglagesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}>{offreEnvoyee ? t.trierFiltrer : t.trierCourt}</Button>
-                {offreEnvoyee || offreVue ? null : (
+                {offreEnvoyee || offreVue || !offreDispo ? null : (
                   <Button type="button" size="commande" className="border-sentier font-narrow font-bold" onClick={() => offreRef.current?.ouvrir()}>{t.offresCourt}</Button>
                 )}
               </div>

@@ -91,6 +91,15 @@ t("comparateur : sans « J’habite en Suisse » coché, aucune résidence n'est
   assert.match(bloc, /confirmerResidence\n/, "le bloc d'offres doit demander la case « J’habite en Suisse »");
   assert.match(bloc, /demandeComparateur\(profil, \{ habiteSuisse \}\)/);
 });
+t("comparateur : le bouton « Recevoir des offres » de la barre du bas suit la présence du formulaire", () => {
+  const bloc = readFileSync(new URL("../src/components/outils/offre-comparateur.tsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/components/outils/comparateur-primes.tsx", import.meta.url), "utf8");
+  assert.match(bloc, /const formulaire = demande !== null;[\s\S]*onDisponible\?\.\(formulaire\)/);
+  assert.match(bloc, /return \(\) => onDisponible\?\.\(false\)/);
+  assert.match(page, /onDisponible=\{setOffreDispo\}/);
+  const bouton = /\{([^{}]*)\? null : \(\s*<Button[\s\S]{0,300}?offreRef\.current\?\.ouvrir\(\)/.exec(page);
+  assert.ok(bouton && bouton[1].includes("!offreDispo"), "bouton de la barre affiché sans formulaire");
+});
 t("phrase de confidentialité : les clés annoncées sont celles envoyées", () => {
   const { demande } = demandeComparateur({ npa: "1201", personnes: [{ annee: 1990, franchise: 300, accident: false }] }, { habiteSuisse: true, maintenant });
   const envoyees = [...Object.keys(demande!.residence!), ...Object.keys(demande!.details!)].sort();
