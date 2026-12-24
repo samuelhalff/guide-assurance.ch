@@ -104,3 +104,6 @@ export const TEXTE_RAPPEL = {
     guideSuite: ", your name and number are enough.",
   },
 } as const;
+
+/* Qui peut être rappelé : règle unique, dans eligibilite-rappel.ts (sans alias d'import, lue aussi par les tests). */
+export { PUBLIC_HORS_SUISSE, RESSOURCES_HORS_SUISSE, TEXTE_RESIDENCE, rappelSousCondition } from "./eligibilite-rappel.ts";

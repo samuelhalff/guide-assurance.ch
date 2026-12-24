@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { suivre } from "@/lib/analytics";
-import { ecrirePreremplissage, lienDemande } from "@/lib/demande";
+import { ecrirePreremplissage, lienDemande, rappelSousCondition } from "@/lib/demande";
+import { AppelResidence } from "@/components/demande/appel-residence";
 import { DONNEES_UE, PAYS_UE, listePays } from "@/lib/primes-ue";
 import { ecartMin, offres, stats, trier, type Classe, type OffreUe, type Tri } from "@/lib/engines/primes-ue";
 import { chf, nombre } from "@/lib/nombres";
@@ -138,6 +139,8 @@ export function PrimesUe({ locale = "fr" }: { locale?: Locale }) {
   }, []);
 
   const href = lienDemande(locale, "frontaliers");
+  /* Public qui vit hors de Suisse : pas d'offre de rappel avant la condition de résidence (lib/demande.ts). */
+  const offre = !rappelSousCondition("frontaliers");
   const prerempli = () => ecrirePreremplissage({ porte: "frontaliers", besoin: ["changement"] });
 
   const prix = (m: number) => (parAn ? Math.round(m * 12 * 100) / 100 : m);
@@ -182,9 +185,11 @@ export function PrimesUe({ locale = "fr" }: { locale?: Locale }) {
 
   return (
     <div className="contents" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a[href^='/demande'], a[href^='/en/request']")) prerempli(); }}>
-      <div ref={ctaRef}>
-        <CtaOffres locale={locale} href={href} className="cta-haut-outil" />
-      </div>
+      {offre ? (
+        <div ref={ctaRef}>
+          <CtaOffres locale={locale} href={href} className="cta-haut-outil" />
+        </div>
+      ) : null}
       {/* Le clic sur un bouton « Recevoir des offres » préremplit la porte « frontaliers » (sessionStorage, jamais l'adresse, aucune valeur choisie). */}
       <div className="ph-sensitive outil outil-primes-ue mt-6" data-ph-mask>
         <form className="form" onSubmit={(e) => e.preventDefault()} noValidate>
@@ -289,9 +294,10 @@ export function PrimesUe({ locale = "fr" }: { locale?: Locale }) {
           <p className="m-0">{t.simulateur} {t.simulateurSuite}</p>
           <a data-slot="button" className={buttonVariants({ variant: "outline" })} href={fr ? "/simulateur-frontalier/" : "/en/cross-border-calculator/"}>{t.simulateurLien}</a>
         </div>
+        {offre ? null : <AppelResidence locale={locale} ici={fr ? "/assurance-maladie/primes-ue-aele/" : "/en/health-insurance/eu-efta-premiums/"} onClick={prerempli} />}
       </div>
 
-      <BarreOffres locale={locale} href={href} visible={!ctaVisible} />
+      {offre ? <BarreOffres locale={locale} href={href} visible={!ctaVisible} /> : null}
     </div>
   );
 }

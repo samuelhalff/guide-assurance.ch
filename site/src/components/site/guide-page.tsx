@@ -217,7 +217,7 @@ export function GuidePage({
             ) : null}
           </div>
           {porte ? (
-            <CtaDemande locale={locale} porte={porte} />
+            <CtaDemande locale={locale} porte={porte} ici={path} />
           ) : landing ? (
             <div className="cta-demande">
               <LienRappel locale={locale} emplacement="produit" sujet={landing.sujet} className={buttonVariants({ className: "max-[719px]:justify-between" })}>

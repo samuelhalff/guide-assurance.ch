@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRappelVu } from "@/components/demande/lien-rappel";
 import type { Porte } from "@shared/demande/portes-cles";
-import { RAPPEL, TEXTE_CTA, TEXTE_RAPPEL, ecrirePreremplissage, lienDemande, lirePreremplissage } from "@/lib/demande";
+import { RAPPEL, TEXTE_CTA, TEXTE_RAPPEL, ecrirePreremplissage, lienDemande, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { suivre } from "@/lib/analytics";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -41,7 +41,8 @@ export function BarreDemande({ locale = "fr", porte, rappelSujet, visible: visib
     };
   }, [visibleImpose]);
 
-  if (masquee) return null;
+  /* Public qui habite surtout en France : pas d'offre de rappel collante (la condition est dite dans la page). */
+  if (masquee || rappelSousCondition(porte ?? rappelSujet)) return null;
   const t = TEXTE_CTA[locale];
   const masquer = () => {
     setMasquee(true);

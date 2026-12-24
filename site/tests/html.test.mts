@@ -11,8 +11,10 @@
 //     paragraphes qui suivent ce titre dans sa section (joints par une espace, ligne de sources <p class="src"> exclue).
 //  5. sitemap.xml sans <priority> ni <changefreq>, chaque <loc> existe, est indexable et auto-canonique ; chaque page indexable
 //     figure dans le sitemap ; llms.txt et llms-full.txt n'ont que des liens absolus et aucun gabarit non interpolé.
+//  6. rappel sous condition : aucun lien vers le formulaire d’une porte au public surtout en France avant la condition de résidence.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PUBLIC_HORS_SUISSE, TEXTE_RESIDENCE } from '../src/lib/eligibilite-rappel.ts';
 
 const t0 = performance.now();
 const SITE = 'https://guide-assurance.ch';
@@ -21,7 +23,7 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 
 const echecs = new Map<string, string[]>(); // règle → messages
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
-const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
+const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt', R6 = '6. rappel sous condition';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -233,10 +235,27 @@ for (const nom of ['llms.txt', 'llms-full.txt']) {
   for (const m of s.matchAll(/\$\{[^}]*\}/g)) ko(R5, '/' + nom, `gabarit non interpolé « ${m[0]} » : …${s.slice(Math.max(0, m.index! - 40), m.index! + 20).replace(/\n/g, ' ')}…`);
 }
 
+/* ---------- 6. Rappel sous condition (src/lib/eligibilite-rappel.ts) ----------
+   Un lien vers le formulaire d'une porte dont le public habite surtout en France (frontaliers) n'apparaît jamais avant la
+   phrase qui dit la condition de résidence. Adresses du formulaire : DEMANDE de src/lib/demande.ts (/demande/<porte>/). */
+const BASE_DEMANDE: Record<string, string> = { fr: '/demande/', en: '/en/request/' };
+for (const p of pages.values()) {
+  const loc = p.lang.startsWith('en') ? 'en' : 'fr';
+  if (p.url.startsWith(BASE_DEMANDE[loc])) continue;
+  const condition = norm(TEXTE_RESIDENCE[loc].condition);
+  for (const porte of PUBLIC_HORS_SUISSE) {
+    const cible = `${BASE_DEMANDE[loc]}${porte}/`;
+    for (const m of p.body.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) {
+      if (m[1].split(/[?#]/)[0] !== cible) continue;
+      if (!texte(p.body.slice(0, m.index)).includes(condition)) ko(R6, p.url, `lien vers ${cible} avant la condition de résidence`);
+    }
+  }
+}
+
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5]) {
+for (const r of [R1, R2, R3, R4, R5, R6]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);

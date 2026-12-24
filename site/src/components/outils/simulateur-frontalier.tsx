@@ -9,7 +9,8 @@ import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Depliable } from "@/components/controle-depliable";
 import { CtaDemande } from "@/components/demande/cta-demande";
-import { TEXTE_CTA, ecrirePreremplissage, lienDemande } from "@/lib/demande";
+import { TEXTE_CTA, ecrirePreremplissage, lienDemande, rappelSousCondition } from "@/lib/demande";
+import { outils } from "@/lib/nav";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -224,6 +225,9 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   const eur = (x: number) => (isEn ? `€${nf(x)}` : `${nf(x)}${NB}€`);
   const qui = (q: string) => (isEn ? QUI_EN(q) : q);
 
+  /* Le public du simulateur habite surtout en France : pas d'offre de rappel avant la condition de résidence
+     (lib/demande.ts) ; le résultat reste entier, la condition et les ressources suivent le verdict (CtaDemande). */
+  const offreRappel = !rappelSousCondition("frontaliers");
   const [etape, setEtape] = useState<"ouvert" | "fait">("ouvert");
   const [personnes, setPersonnes] = useState<PersonneUI[]>([{ id: 1, enfant: false, naissance: "", situation: "suisse", revenu: "", moinsDe8h: false }]);
   const [tx, setTx] = useState("0.93");
@@ -303,13 +307,13 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
 
   return (
     <>
-      <div className="cta-haut-outil">
+      {offreRappel ? <div className="cta-haut-outil">
         <a data-slot="button" className={cn(buttonVariants(), "max-[719px]:justify-between")} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>
           {TEXTE_CTA[locale].bouton}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         </a>
         <p>{TEXTE_CTA[locale].rassurance}</p>
-      </div>
+      </div> : null}
 
       <div className="ph-sensitive outil outil-simulateur outil-frontalier" data-ph-mask>
         <form ref={formRef} className="form" onSubmit={(ev) => ev.preventDefault()} noValidate>
@@ -455,7 +459,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           {c ? (
             <>
               <div ref={ctaRef}>
-                <CtaDemande locale={locale} porte="frontaliers" emplacement="frontalier" onClick={prerempli} />
+                <CtaDemande locale={locale} porte="frontaliers" emplacement="frontalier" onClick={prerempli} ici={outils(locale).simulateur} />
               </div>
 
               <Card size="sm" className="qui">
@@ -502,7 +506,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} aria-label={t.voirResultat}>
             {t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))}
           </Button>
-          <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a>
+          {offreRappel ? <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a> : null}
         </div>
       ) : null}
     </>

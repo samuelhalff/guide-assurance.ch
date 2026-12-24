@@ -6,7 +6,7 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import { cantonFromNpa } from "@shared/demande/npa";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, lirePreremplissage } from "@/lib/demande";
+import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Consentements, Erreur, Puce, origine, typo } from "@/components/demande/formulaire-demande";
@@ -204,6 +204,8 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
               onChange={setSujet}
               options={def.besoin.choix.map((c) => ({ value: c.code, label: c.label[locale] }))}
             />
+            {/* Sujet dont le public habite surtout en France : la condition de résidence, dite avant l'envoi (lib/demande.ts). */}
+            {rappelSousCondition(sujet) ? <p className="aide" role="status">{TEXTE_RESIDENCE[locale].condition}</p> : null}
           </fieldset>
 
           <fieldset>

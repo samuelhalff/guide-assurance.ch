@@ -25,7 +25,7 @@ import { bornesQuand, champsDetails, erreursDetails, type Details } from "@share
 import { ChampTelephone, verifierTelephone } from "@/components/demande/champ-telephone";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE_ENVOYEE, TEXTE_CTA, effacerPreremplissage, estPorte, lirePreremplissage } from "@/lib/demande";
+import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, estPorte, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -60,8 +60,6 @@ const T = {
     oui: "Oui",
     non: "Non",
     horsTitre: "Nous ne pouvons pas encore vous aider",
-    horsGuides: "Lire le guide des frontaliers",
-    horsSimu: "Ouvrir le simulateur frontalier",
     horsRetour: "Modifier ma réponse",
     nom: "Nom complet",
     email: "E-mail",
@@ -107,8 +105,6 @@ const T = {
     oui: "Yes",
     non: "No",
     horsTitre: "We cannot help you yet",
-    horsGuides: "Read the cross-border guide",
-    horsSimu: "Open the cross-border calculator",
     horsRetour: "Change my answer",
     nom: "Full name",
     email: "Email",
@@ -141,10 +137,6 @@ const T = {
   },
 } as const;
 
-const LIENS_HORS = {
-  fr: { guide: "/frontaliers/", simu: "/simulateur-frontalier/" },
-  en: { guide: "/en/cross-border-workers/", simu: "/en/cross-border-calculator/" },
-};
 
 /* Clés : champs fixes, ou « d:<code> » pour une question propre à la porte. */
 type Erreurs = Partial<Record<string, string>>;
@@ -473,6 +465,8 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
                     <h2>{typo(def.besoin.question[locale], locale)}</h2>
                   )}
                 </legend>
+                {/* Porte dont le public habite surtout en France : la condition de résidence dès le premier écran (lib/demande.ts). */}
+                {rappelSousCondition(porte ?? undefined) ? <p className="aide">{TEXTE_RESIDENCE[locale].condition}</p> : null}
                 <p className="aide" id="aide-besoin">{def.besoinUnique ? t.unSeul : t.plusieurs}</p>
                 {def.besoinUnique ? (
                   <ChoixBoutons
@@ -573,8 +567,9 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
             <h1 id="titre-ecran" ref={titre} tabIndex={-1}>{t.horsTitre}</h1>
             <p>{RESIDENCE.francaisInfo[locale]}</p>
             <ul>
-              <li><a href={LIENS_HORS[locale].guide}>{t.horsGuides}</a></li>
-              <li><a href={LIENS_HORS[locale].simu}>{t.horsSimu}</a></li>
+              {RESSOURCES_HORS_SUISSE[locale].map((r) => (
+                <li key={r.href}><a href={r.href}>{r.texte}</a></li>
+              ))}
             </ul>
             <div className="actions-demande">
               <Button type="button" variant="outline" className="flex-none" onClick={() => setEcran(2)}>

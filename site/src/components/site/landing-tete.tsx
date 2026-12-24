@@ -4,7 +4,7 @@ import { TEXTE_LANDING, typoFr, type Landing } from "@/lib/landing";
 import { outils } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
 import type { Porte } from "@shared/demande/portes-cles";
-import { lienDemande } from "@/lib/demande";
+import { TEXTE_RESIDENCE, lienDemande, rappelSousCondition } from "@/lib/demande";
 import { buttonVariants } from "@/components/ui/button";
 
 const FLECHE = (
@@ -22,7 +22,16 @@ export function LandingTete({ h1, landing, locale = "fr", porte }: { h1: string;
   const o = outils(locale);
   const { action, sujet } = landing;
 
-  const rappelSecond = (
+  /* Rappel en second : pour un public qui habite surtout en France (lib/demande.ts, rappelSousCondition), la condition
+     de résidence remplace l'offre, avec le formulaire pour qui habite en Suisse. */
+  const tr = TEXTE_RESIDENCE[locale];
+  const rappelSecond = rappelSousCondition(sujet) ? (
+    <p className="landing-second">
+      <span>
+        {tr.condition} {tr.suisseQ} <a href={lienDemande(locale, "frontaliers")}>{tr.suisseLien}</a>
+      </span>
+    </p>
+  ) : (
     <p className="landing-second">
       <IconeTelephone size={16} />
       <span>
