@@ -21,6 +21,13 @@
   .sans-marge { margin: 0; }
   .page-outil, .page-guide { --wrap-max: 1180px; font-size: 18px; }
 
+  .suite-primes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--s5);
+    margin-block: var(--s5); padding: var(--s5); border-radius: var(--r); background: var(--sentier-teinte);
+  }
+  .suite-primes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+  .suite-primes p { margin: 0; font: 16px/1.4 var(--narrow); color: var(--encre); }
+
   .wrap { max-width: var(--wrap-max); margin: 0 auto; padding-inline: var(--s5); }
   /* En-tête et pied de page : même largeur (1280 px) sur toutes les pages, accueil compris ; seul le contenu des pages outil et guide se resserre à 1180 px. */
   .tete .wrap, .marge .wrap { max-width: 1280px; }
@@ -187,7 +194,7 @@
    entre 821 et 949 px et sous 375 px (390 px en anglais), icône seule (nom accessible porté par aria-label). */
 @layer components {
   .rappel-tete {
-    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; margin-right: 6px;
+    position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; margin-right: 6px;
     border: 1px solid var(--sentier-texte); border-radius: var(--r); background: var(--papier);
     font: 600 16px var(--sans); color: var(--sentier-texte); text-decoration: none; white-space: nowrap;
     transition: background-color .15s;
@@ -214,6 +221,11 @@
   @media (max-width: 399px) { .rappel-tete { padding: 0 6px; gap: 5px; margin-right: 0; } .tete .wrap { gap: var(--s2); } }
   @media (max-width: 389px) { .rappel-tete:lang(en) .rappel-court { display: none; } }
   @media (max-width: 374px) { .rappel-tete .rappel-court { display: none; } }
+  /* Icône seule (821–949 px, sous 390 px en anglais, sous 375 px) : le libellé long reste lu, masqué visuellement,
+     pour que le lien garde un nom accessible sans aria-label (WCAG 2.5.3). */
+  @media (min-width: 821px) and (max-width: 949px) { .rappel-tete .rappel-long { display: inline; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (max-width: 389px) { .rappel-tete:lang(en) .rappel-long { display: inline; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (max-width: 374px) { .rappel-tete .rappel-long { display: inline; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
   @media (prefers-reduced-motion: reduce) { .rappel-tete { transition: none; } }
   /* Titres équilibrés, pas de mot seul en fin de titre ; paragraphes sans veuve (passe d'écriture 22.11.2026). */
   h1, h2, h3 { text-wrap: balance; }

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { FaqSections, type FaqOutil } from "@/components/site/faq-sections";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 import {
   ANNEE_BAROMETRE as A,
   ANNEE_PREC as P,
-  DATE_BAROMETRE,
+  DATE_PAGE_BAROMETRE,
   DATE_OFSP,
   DONNEES,
   LIBELLE_PROFIL,
@@ -129,7 +131,7 @@ export function faqCanton(code: string, l: Locale): FaqOutil[] {
         {
           q: `Jusqu’à quand peut-on changer d’assureur${T}?`,
           a: [
-            `Pour un changement au 1er janvier ${A}, l’assureur doit recevoir la lettre de résiliation au plus tard le 30 novembre ${P} (art. 7, al. 2, LAMal). Avec la franchise de 300 francs et le libre choix du médecin, un changement au 1er juillet ${A} reste possible avec une lettre reçue le 31 mars ${A} (art. 7, al. 1, LAMal).`,
+            textesDelais(aujourdhuiZurich(), "fr").faq.a,
           ],
           src: (
             <>
@@ -160,7 +162,7 @@ export function faqCanton(code: string, l: Locale): FaqOutil[] {
         {
           q: "Until when can you change insurer?",
           a: [
-            `To change on 1 January ${A}, your insurer must receive the cancellation letter by 30 November ${P} at the latest (art. 7 para. 2 LAMal). With the CHF 300 deductible and free choice of doctor, a change on 1 July ${A} is still possible with a letter received by 31 March ${A} (art. 7 para. 1 LAMal).`,
+            textesDelais(aujourdhuiZurich(), "en").faq.a,
           ],
           src: (
             <>
@@ -298,7 +300,7 @@ export function BarometreCanton({ code, l }: { code: string; l: Locale }) {
           {sources}
         </section>
         <p className="maj">
-          {fr ? `Mis à jour le ${dateLongue(DATE_BAROMETRE, l)}. Données : OFSP.` : `Updated on ${dateLongue(DATE_BAROMETRE, l)}. Data: FOPH.`}
+          {fr ? `Mis à jour le ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Données : OFSP.` : `Updated on ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Data: FOPH.`}
         </p>
       </div>
     </>
@@ -408,7 +410,7 @@ export function BarometreHub({ l }: { l: Locale }) {
       <div className="faq faq-barometre">
         <FaqSections faq={faqHub(l)} />
         <p className="maj">
-          {fr ? `Mis à jour le ${dateLongue(DATE_BAROMETRE, l)}. Données : OFSP (primes moyennes cantonales, primes approuvées ${A}).` : `Updated on ${dateLongue(DATE_BAROMETRE, l)}. Data: FOPH (cantonal average premiums, approved ${A} premiums).`}
+          {fr ? `Mis à jour le ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Données : OFSP (primes moyennes cantonales, primes approuvées ${A}).` : `Updated on ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Data: FOPH (cantonal average premiums, approved ${A} premiums).`}
         </p>
       </div>
     </>

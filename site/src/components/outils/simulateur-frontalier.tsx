@@ -3,13 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as F from "@/lib/engines/frontaliers";
 import * as P from "@/lib/engines/primes";
 import primes from "@/data/primes-eu-fr-2027.json";
-import type { Locale } from "@/lib/i18n";
+import { dateLongue, type Locale } from "@/lib/i18n";
 import { suivre } from "@/lib/analytics";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Depliable } from "@/components/controle-depliable";
 import { CtaDemande } from "@/components/demande/cta-demande";
-import { TEXTE_CTA, ecrirePreremplissage, lienDemande } from "@/lib/demande";
+import { TEXTE_CTA, ecrirePreremplissage, lienDemande, rappelSousCondition } from "@/lib/demande";
+import { outils } from "@/lib/nav";
 import { cn } from "cn";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { INSECABLE as NB, ESPACE_FINE as T } from "@/lib/nombres";
+import { BarreFlottante } from "@/components/demande/barre-demande";
 
 /* Simulateur frontalier : le foyer se décrit personne par personne, comme dans le comparateur de primes
    (comparateur-primes.tsx). Calcul : src/lib/engines/frontaliers.ts (comparerFoyer). Résultat instantané, sans bouton.
@@ -75,9 +77,9 @@ const TXT = {
     verifier: `Indiquez une année de naissance entre ${ANNEE - 120} et ${ANNEE}.`,
     enFrancs: (tx: string) => `Payé en francs${T}? Divisez le montant par ${tx}, le taux de change retenu plus bas.`,
     classe: { adulte: "tarif adulte en 2027", jeune: "tarif jeune adulte (19 à 25 ans) en 2027", enfant: "tarif enfant (18 ans ou moins) en 2027" } as Record<F.Classe, string>,
-    change: "Taux de change",
+    change: "Taux de change indicatif",
     changeLabel: "1 euro vaut (en francs)",
-    changeAide: "Taux retenu au 22.11.2026, que vous pouvez changer. Chaque montant reste aussi donné dans sa monnaie d’origine.",
+    changeAide: "Hypothèse de calcul du 22.11.2026. Vous pouvez saisir votre propre taux. Chaque montant reste aussi donné dans sa monnaie d’origine.",
     resultat: "Ce que paierait votre foyer en 2027",
     france: "Assurance maladie française",
     lamal: "LAMal",
@@ -88,6 +90,11 @@ const TXT = {
     des: "dès",
     mediane: (x: string, max: string, n: number) => `Prime médiane ${x}, la plus haute ${max}${n > 1 ? ", tout le foyer chez le même assureur" : ""}.`,
     attente: "Indiquez votre année de naissance et vos revenus pour voir le résultat.",
+    aCompleter: (l: string[]) => `Pour voir le résultat, complétez${T}: ${l.join(`${T}; `)}.`,
+    manqueNaissance: "année de naissance",
+    manqueRevenu: "revenus 2025 (0 si aucun)",
+    manqueTaux: "taux de change (1 euro en francs)",
+    tauxInvalide: "Indiquez le nombre de francs pour un euro, par exemple 0,93.",
     verdictPlus: (x: string) => `Pour ce foyer, la LAMal coûte au moins ${x} de plus par an que l’assurance française, même avec la prime la plus basse de la liste.`,
     verdictMixte: (a: string, b: string) => `Avec la prime la plus basse, la LAMal coûte ${a} de moins par an que l’assurance française ; avec une prime médiane, ${b} de plus.`,
     verdictMoins: (x: string) => `Pour ce foyer, la LAMal coûte ${x} de moins par an, même avec une prime médiane.`,
@@ -101,15 +108,14 @@ const TXT = {
       `Avec l’assurance française, le foyer paie ${n > 1 ? `${n} cotisations, une par frontalier` : "votre cotisation"}${proches ? ", et les proches sans activité sont rattachés sans frais" : ""}.`,
     horsChoix: (l: string) => `Dans les deux cas, ces personnes sont assurées en France par l’activité d’un adulte du foyer${T}: ${l}.`,
     horsCalcul: (l: string) => `Non compté, car son affiliation dépend de sa situation${T}: ${l}.`,
-    provisoire: (l: string) => `Chiffres 2027 provisoires côté français${T}: ${l}.`,
+    provisoire: (l: string) => `Chiffres 2027 provisoires côté français au ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "fr")}, date de notre dernière vérification${T}: ${l}.`,
     caption: (n: number) => `Primes LAMal 2027 du foyer chez chacun des ${n} assureurs, triées de la plus basse à la plus haute.`,
     thAssureur: "Assureur",
     thMois: "CHF / mois",
     thAn: "CHF / an",
     source:
-      "Sources : OFSP, primes 2027 des assurés résidant en France (Prämien_EU), opendata.swiss, mise à jour du 29.09.2026 ; Urssaf, cotisation maladie des frontaliers (page mise à jour le 24.09.2026). Franchise de 300 CHF, la seule possible pour un résident en France (art. 101a OAMal). Une seule prime par assureur pour toute la France : le département de résidence ne change pas le calcul.",
+      "Sources : OFSP, primes 2027 des assurés résidant en France (Prämien_EU), opendata.swiss, mise à jour du 29.09.2026 ; Urssaf, cotisation maladie des frontaliers (page mise à jour le 24.09.2026). Franchise de 300 CHF pour les adultes et jeunes adultes, de 0 CHF pour les enfants (art. 101a et 103 OAMal). Une seule prime par assureur pour toute la France : le département de résidence ne change pas le calcul.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal dès ${ch}`,
-    voirResultat: "Voir le résultat",
   },
   en: {
     ctaHaut: "Get help with my choice",
@@ -146,9 +152,9 @@ const TXT = {
     verifier: `Enter a year of birth between ${ANNEE - 120} and ${ANNEE}.`,
     enFrancs: (tx: string) => `Paid in francs? Divide the amount by ${tx}, the exchange rate used below.`,
     classe: { adulte: "adult rate in 2027", jeune: "young adult rate (19 to 25) in 2027", enfant: "child rate (18 or under) in 2027" } as Record<F.Classe, string>,
-    change: "Exchange rate",
+    change: "Assumed exchange rate",
     changeLabel: "1 euro is worth (in francs)",
-    changeAide: "Rate assumed on 22.11.2026, which you can change. Each amount is also shown in its original currency.",
+    changeAide: "Calculation assumption dated 22.11.2026. You can enter your own rate. Each amount is also shown in its original currency.",
     resultat: "What your household would pay in 2027",
     france: "French health insurance",
     lamal: "LAMal",
@@ -159,6 +165,11 @@ const TXT = {
     des: "from",
     mediane: (x: string, max: string, n: number) => `Median premium ${x}, highest ${max}${n > 1 ? ", whole household with the same insurer" : ""}.`,
     attente: "Enter your year of birth and your income to see the result.",
+    aCompleter: (l: string[]) => `To see the result, fill in: ${l.join("; ")}.`,
+    manqueNaissance: "year of birth",
+    manqueRevenu: "2025 income (0 if none)",
+    manqueTaux: "exchange rate (1 euro in francs)",
+    tauxInvalide: "Enter the number of francs for one euro, for example 0.93.",
     verdictPlus: (x: string) => `For this household, LAMal costs at least ${x} more per year than French health insurance, even with the lowest premium on the list.`,
     verdictMixte: (a: string, b: string) => `With the lowest premium, LAMal costs ${a} less per year than French health insurance; with a median premium, ${b} more.`,
     verdictMoins: (x: string) => `For this household, LAMal costs ${x} less per year, even with a median premium.`,
@@ -172,15 +183,14 @@ const TXT = {
       `With French health insurance, the household pays ${n > 1 ? `${n} contributions, one per cross-border worker` : "your contribution"}${proches ? ", and relatives not in paid work are attached at no cost" : ""}.`,
     horsChoix: (l: string) => `In both cases, these people are covered in France through an adult’s work in France: ${l}.`,
     horsCalcul: (l: string) => `Not counted, because their cover depends on their situation: ${l}.`,
-    provisoire: (l: string) => `Provisional 2027 figures on the French side: ${l}.`,
+    provisoire: (l: string) => `Provisional 2027 figures on the French side as of ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "en")}, the date of our last check: ${l}.`,
     caption: (n: number) => `2027 LAMal premiums for the household with each of the ${n} insurers, sorted from lowest to highest.`,
     thAssureur: "Insurer",
     thMois: "CHF / month",
     thAn: "CHF / year",
     source:
-      "Sources: FOPH (OFSP), 2027 premiums for insured persons living in France (Prämien_EU), opendata.swiss, update of 29.09.2026; Urssaf, health contribution for cross-border workers (page updated on 24.09.2026). Deductible of CHF 300, the only one possible for a resident of France (art. 101a OAMal). Each insurer has a single premium for the whole of France, so your département does not change the calculation.",
+      "Sources: FOPH (OFSP), 2027 premiums for insured persons living in France (Prämien_EU), opendata.swiss, update of 29.09.2026; Urssaf, health contribution for cross-border workers (page updated on 24.09.2026). Deductible of CHF 300 for adults and young adults, CHF 0 for children (art. 101a and 103 OAMal). Each insurer has a single premium for the whole of France, so your département does not change the calculation.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal from ${ch}`,
-    voirResultat: "See the result",
   },
 };
 
@@ -190,10 +200,6 @@ const PROVISOIRE_EN: Record<string, string> = {
   "PASS 2027 annoncé, arrêté à paraître": "2027 social security ceiling (PASS) announced, decree still to be published",
 };
 
-const lireNombre = (s: string) => {
-  const v = parseFloat(String(s).replace(/[\s  ']/g, "").replace(",", "."));
-  return Number.isFinite(v) ? v : 0;
-};
 
 function Pastilles<V extends string>({ nom, valeurs, val, choisir, label, classe = "" }: {
   nom: string; valeurs: readonly V[]; val: V; choisir: (x: V) => void; label: (x: V) => React.ReactNode; classe?: string;
@@ -218,8 +224,12 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   const eur = (x: number) => (isEn ? `€${nf(x)}` : `${nf(x)}${NB}€`);
   const qui = (q: string) => (isEn ? QUI_EN(q) : q);
 
+  /* Le public du simulateur habite surtout en France : pas d'offre de rappel avant la condition de résidence
+     (lib/demande.ts) ; le résultat reste entier, la condition et les ressources suivent le verdict (CtaDemande). */
+  const offreRappel = !rappelSousCondition("frontaliers");
   const [etape, setEtape] = useState<"ouvert" | "fait">("ouvert");
   const [personnes, setPersonnes] = useState<PersonneUI[]>([{ id: 1, enfant: false, naissance: "", situation: "suisse", revenu: "", moinsDe8h: false }]);
+  const exemple = F.cotisationFR(60000, 2027);
   const [tx, setTx] = useState("0.93");
   /* Années quittées (blur) : l'erreur d'année s'affiche après la saisie, jamais pendant les premiers chiffres. */
   const [quittes, setQuittes] = useState<number[]>([]);
@@ -232,29 +242,19 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   const ajouter = (enfant: boolean) =>
     setPersonnes((cur) => (cur.length >= MAX_PERSONNES ? cur : [...cur, { id: Math.max(...cur.map((x) => x.id)) + 1, enfant, naissance: "", situation: "sans", revenu: "", moinsDe8h: false }]));
 
-  /* Années valides seulement : une personne en cours de saisie n'est pas comptée, le reste du foyer reste affiché. */
+  /* Saisie complète exigée (F.validerSaisie) : chaque année, le revenu de chaque frontalier (zéro compris, jamais un
+     champ vide pris pour zéro) et le taux de change. Tant qu'il manque un champ, aucun chiffre ni verdict. */
   const lues = personnes.map((p) => {
     const annee = parseInt(p.naissance, 10);
     const ok = p.naissance.length === 4 && P.anneeValide(annee, ANNEE);
     const erreur = p.naissance.length > 0 && !ok && (p.naissance.length === 4 || quittes.includes(p.id));
     return { ...p, annee, ok, erreur, cl: ok ? F.classe(annee, ANNEE) : null };
   });
-  const valides = lues.filter((p) => p.ok);
-  /* Résultat seulement quand le visiteur a donné son année et ses revenus : aucun chiffre pour un profil qui n’est pas le sien. */
-  const pret = lues[0].ok && lues[0].revenu.trim() !== "";
-
-  const c = useMemo(
-    () =>
-      pret
-        ? F.comparerFoyer(D, {
-            annee: ANNEE,
-            tauxEurChf: lireNombre(tx) || 1,
-            personnes: valides.map((p) => ({ naissance: p.annee, enfant: p.enfant, situation: p.situation, revenu: lireNombre(p.revenu), moinsDe8h: p.moinsDe8h })),
-          })
-        : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pret, tx, JSON.stringify(valides)],
-  );
+  const saisie = useMemo(() => F.validerSaisie(personnes, tx, ANNEE), [personnes, tx]);
+  const c = useMemo(() => (saisie.foyer ? F.comparerFoyer(D, saisie.foyer) : null), [saisie]);
+  const pret = Boolean(c);
+  const commence = personnes.some((p) => p.naissance || p.revenu.trim());
+  const tauxLu = F.lireTaux(tx);
 
   /* Mesure : un seul événement, au premier changement de saisie (aucune valeur n'est envoyée). */
   const monte = useRef(false);
@@ -285,10 +285,16 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
       householdSize: Math.min(4, Math.max(1, personnes.length)),
     });
   }
-  const txAffiche = String(lireNombre(tx) || 1).replace(".", isEn ? "." : ",");
+  const txAffiche = (tauxLu === null ? tx : String(tauxLu)).replace(".", isEn ? "." : ",");
 
   const nAdulte = (k: number) => lues.slice(0, k + 1).filter((p, i) => i === 0 || !p.enfant).length;
   const nEnfant = (k: number) => lues.slice(0, k + 1).filter((p, i) => i > 0 && p.enfant).length;
+  const titrePersonne = (k: number) => (k === 0 ? t.vous : lues[k].enfant ? t.enfant(nEnfant(k)) : t.adulte(nAdulte(k)));
+  const manques = saisie.manques.map((m) => {
+    if (m.champ === "taux") return t.manqueTaux;
+    const k = personnes.findIndex((p) => p.id === m.id);
+    return `${titrePersonne(k)}${isEn ? ": " : `${T}: `}${m.champ === "revenu" ? t.manqueRevenu : t.manqueNaissance}`;
+  });
 
   let verdict = "";
   if (c) {
@@ -301,13 +307,13 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
 
   return (
     <>
-      <div className="cta-haut-outil">
+      {offreRappel ? <div className="cta-haut-outil">
         <a data-slot="button" className={cn(buttonVariants(), "max-[719px]:justify-between")} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>
           {TEXTE_CTA[locale].bouton}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         </a>
         <p>{TEXTE_CTA[locale].rassurance}</p>
-      </div>
+      </div> : null}
 
       <div className="ph-sensitive outil outil-simulateur outil-frontalier" data-ph-mask>
         <form ref={formRef} className="form" onSubmit={(ev) => ev.preventDefault()} noValidate>
@@ -328,7 +334,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <legend>{t.foyer}</legend>
             <p className="note-outil foyer-aide">{t.foyerAide}</p>
             {lues.map((p, k) => {
-              const titre = k === 0 ? t.vous : p.enfant ? t.enfant(nEnfant(k)) : t.adulte(nAdulte(k));
+              const titre = titrePersonne(k);
               const frontalier = k === 0 || (!p.enfant && p.situation === "suisse");
               return (
                 <fieldset className="personne" key={p.id}>
@@ -346,27 +352,19 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                       <Input
                         id={`sf-n-${p.id}`}
                         inputMode="numeric"
-                        maxLength={4}
-                        placeholder={p.enfant ? "2016" : "1988"}
+                        placeholder={`${isEn ? "e.g." : "ex."} ${p.enfant ? "2016" : "1988"}`}
                         value={p.naissance}
                         aria-describedby={`sf-cl-${p.id}`}
                         aria-invalid={p.erreur || undefined}
                         onFocus={() => setQuittes((q) => q.filter((x) => x !== p.id))}
                         onBlur={() => setQuittes((q) => (q.includes(p.id) ? q : [...q, p.id]))}
-                        onChange={(e) => maj(p.id, { naissance: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                        onChange={(e) => maj(p.id, { naissance: e.target.value.trim() })}
                       />
                     </div>
                     {frontalier ? (
                       <div className="champ">
                         <label htmlFor={`sf-r-${p.id}`}>{t.revenu}</label>
-                        <Input
-                          id={`sf-r-${p.id}`}
-                          inputMode="numeric"
-                          placeholder="55000"
-                          value={p.revenu}
-                          aria-describedby={`sf-ra-${p.id}`}
-                          onChange={(e) => maj(p.id, { revenu: e.target.value.replace(/[^\d\s']/g, "").slice(0, 9) })}
-                        />
+                        <ChampRevenu id={`sf-r-${p.id}`} aide={`sf-ra-${p.id}`} valeur={p.revenu} locale={locale} onValeur={(revenu) => maj(p.id, { revenu })} />
                         <small className="aide-champ" id={`sf-ra-${p.id}`}>{t.enFrancs(txAffiche)}</small>
                       </div>
                     ) : null}
@@ -416,8 +414,8 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <Depliable className="taux-change" titre={<>{t.change}{isEn ? ": " : `${T}: `}{tx.replace(".", isEn ? "." : ",")}</>}>
               <div className="champ">
                 <label htmlFor="sf-tx">{t.changeLabel}</label>
-                <Input id="sf-tx" inputMode="decimal" value={tx} onChange={(e) => setTx(e.target.value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5))} />
-                <span className="aide">{t.changeAide}</span>
+                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value)} />
+                <span className="aide" id="sf-tx-aide">{tauxLu === null ? t.tauxInvalide : t.changeAide}</span>
               </div>
             </Depliable>
           </fieldset>
@@ -447,12 +445,25 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           {c && etape === "fait" ? <Alert variant="attention" className="provisoire">{t.dejaChoisi}</Alert> : null}
           {/* Seule ligne annoncée aux lecteurs d'écran : la phrase d'attente, puis la synthèse (même nœud, toujours présent). */}
           <div aria-live="polite">
-            {c ? <Alert variant="info" className="verdict">{verdict}</Alert> : <p className="attente">{t.attente}</p>}
+            {c ? <Alert variant="info" className="verdict">{verdict}</Alert> : <p className="attente">{commence && manques.length ? t.aCompleter(manques) : t.attente}</p>}
           </div>
+          {!c ? (
+            <Card size="sm">
+              <CardContent>
+                <h3>{isEn ? "Example for one cross-border worker" : "Exemple pour un frontalier"}</h3>
+                <p>{isEn
+                  ? `With €60,000 of 2025 income, the estimated 2027 Urssaf contribution is ${eur(exemple.annuelle)} a year. The rate and allowance are provisional.`
+                  : `Pour 60 000 € de revenus en 2025, la cotisation Urssaf 2027 est estimée à ${eur(exemple.annuelle)} par an. Le taux et l’abattement sont provisoires.`}</p>
+                <p className="note-outil">{isEn
+                  ? "The comparison shows your household’s annual LAMal premiums in francs alongside its French contribution in euros and francs."
+                  : "Vous verrez les primes LAMal annuelles de votre foyer en francs et sa cotisation française en euros et en francs."}</p>
+              </CardContent>
+            </Card>
+          ) : null}
           {c ? (
             <>
               <div ref={ctaRef}>
-                <CtaDemande locale={locale} porte="frontaliers" emplacement="frontalier" onClick={prerempli} />
+                <CtaDemande locale={locale} porte="frontaliers" emplacement="frontalier" onClick={prerempli} ici={outils(locale).simulateur} />
               </div>
 
               <Card size="sm" className="qui">
@@ -494,14 +505,40 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
         </section>
       </div>
 
+      {/* Barre du bas : règle commune (BarreFlottante : fermeture, cachée près d'un champ ou au focus). Nom accessible
+          = texte visible (pas d'aria-label). */}
       {c ? (
-        <div className="barre-demande barre-frontalier" data-visible={barre || undefined} aria-hidden={!barre} inert={!barre}>
-          <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} aria-label={t.voirResultat}>
-            {t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))}
-          </Button>
-          <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a>
-        </div>
+        <BarreFlottante locale={locale} visible={barre} className="barre-frontalier">
+          <ResumeBarre texte={t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))} onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />
+          {offreRappel ? <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a> : null}
+        </BarreFlottante>
       ) : null}
     </>
+  );
+}
+
+/* Champ du revenu : la saisie est gardée telle quelle, sans troncature ni filtre, et jugée entière par
+   F.lireMontant ; un format non admis est signalé, jamais réinterprété. Composant sans état, testé
+   (tests/composants.test.mts). */
+export function ChampRevenu({ id, aide, valeur, onValeur, locale = "fr" }: { id: string; aide: string; valeur: string; onValeur: (v: string) => void; locale?: Locale }) {
+  return (
+    <Input
+      id={id}
+      inputMode="decimal"
+      placeholder={locale === "en" ? "e.g. 55000" : "ex. 55 000"}
+      value={valeur}
+      aria-describedby={aide}
+      aria-invalid={(valeur.trim() !== "" && F.lireMontant(valeur) === null) || undefined}
+      onChange={(e) => onValeur(e.target.value)}
+    />
+  );
+}
+
+/* Résumé de la barre du bas : le nom accessible est le texte visible (pas d'aria-label). Testé (tests/composants.test.mts). */
+export function ResumeBarre({ texte, onClick }: { texte: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={onClick}>
+      {texte}
+    </Button>
   );
 }

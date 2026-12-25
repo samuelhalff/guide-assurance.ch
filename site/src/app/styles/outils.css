@@ -5,6 +5,9 @@
   .page-outil h1 { font-size: 31px; font-weight: 800; }
   .page-outil h2 { font-size: 25px; font-weight: 800; }
   .page-outil .intro { margin: var(--s3) 0 0; color: var(--encre-2); max-width: 60ch; }
+  .confidentialite-outil { margin-top: var(--s2); max-width: 64ch; }
+  .confidentialite-outil summary { padding-block: var(--s3); cursor: pointer; color: var(--lac-encre); font: 600 16px/1.35 var(--narrow); }
+  .confidentialite-outil .prive { margin: 0 0 var(--s3); }
   .prive { display: flex; gap: 10px; align-items: flex-start; margin: var(--s4) 0 0; font-family: var(--narrow); font-size: 16px; color: var(--encre); }
   .prive svg { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 2px; }
   .partage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s2) 0 0 -10px; }
@@ -311,10 +314,10 @@
   .duel-serre .prix small.des { display: inline; margin: 0; }
   .duel-serre .duel-option p { font-size: 16px; line-height: 1.35; }
   .outil-frontalier .attente { font: 16px var(--narrow); color: var(--encre-2); }
+  /* Barre du simulateur : résumé et fermeture sur une ligne, hauteur commune (--barre-h de demande.css). */
   @media (max-width: 820px) {
-    :root:has(.barre-frontalier) { --barre-h: 111px; }
-    .barre-demande.barre-frontalier { flex-direction: column; align-items: stretch; padding-left: var(--s3); }
-    .barre-frontalier .barre-resume { flex: 0 0 auto; min-width: 0; }
+    .barre-demande.barre-frontalier { padding-left: var(--s3); }
+    .barre-frontalier .barre-resume { flex: 1 1 auto; min-width: 0; }
   }
   @media (min-width: 720px) {
     .outil-frontalier .pastilles-4 { grid-template-columns: repeat(4, 1fr); }
@@ -348,6 +351,13 @@
   .subsides-resultat .base { margin: 6px 0 0; font: 16px var(--narrow); color: var(--encre-2); }
   .subsides-resultat .cta-offres { margin: var(--s4) 0 0; }
   .subsides-resultat table { margin-top: var(--s3); }
+  .index-outil { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block: var(--s4); }
+  .index-outil a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: var(--s2) var(--s3);
+    font: 700 17px/1.2 var(--narrow); color: var(--lac-encre); border: 1px solid var(--filet); border-radius: 8px;
+  }
+  .index-outil a:is(:hover, :focus-visible) { border-color: currentColor; }
+  .subsides-canton, .titre-section-3a[id] { scroll-margin-top: var(--s4); }
   .subsides-canton { margin: var(--s6) 0 0; max-width: 72ch; }
   .subsides-canton h2 { margin-bottom: var(--s3); }
   .subsides-canton p { margin: 0 0 var(--s3); }

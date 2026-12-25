@@ -4,12 +4,12 @@ title: "Politique de confidentialité"
 description: "{{MESURE_DESCRIPTION}}"
 h1: "Politique de confidentialité"
 rubrique: legal
-updated: 2026-11-23
+updated: 2026-12-25
 sources:
   - { label: "Loi fédérale sur la protection des données, nLPD (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/2022/491/fr" }
 faq:
   - q: "Les outils envoient-ils mes données à Guide Assurance ?"
-    a: "Non. La lettre de résiliation et le simulateur frontalier calculent dans votre navigateur. Ce que vous saisissez ne nous est pas envoyé."
+    a: "Non. La lettre de résiliation et le simulateur frontalier calculent dans votre navigateur. Ce que vous saisissez ne nous est pas envoyé, sauf ce que reprend une demande de rappel si vous en faites une (pour le simulateur : votre situation, votre année de naissance et la taille du foyer), jamais votre revenu."
   - q: "Le site utilise-t-il des cookies ?"
     a: "{{MESURE_FAQ}}"
   - q: "Mes données sont-elles transmises à des assureurs ?"
@@ -26,7 +26,7 @@ Contact pour toute question sur vos données : {{CONTACT_EMAIL}}
 
 ## Les outils calculent dans votre navigateur
 
-La lettre de résiliation et le simulateur frontalier font leurs calculs dans votre navigateur, sur votre appareil. Les informations que vous saisissez (nom, adresse, revenu, composition du foyer) restent sur votre appareil : nos serveurs ne les reçoivent pas et nous ne les gardons pas. Quand vous fermez la page, elles disparaissent, sauf si vous imprimez ou enregistrez vous-même la lettre.
+La lettre de résiliation et le simulateur frontalier font leurs calculs dans votre navigateur, sur votre appareil. Les informations que vous saisissez (nom, adresse, revenu, composition du foyer) restent sur votre appareil : nos serveurs ne les reçoivent pas et nous ne les gardons pas. Si vous habitez en Suisse et demandez ensuite à être rappelé depuis le simulateur, la demande reprend votre situation, votre année de naissance et la taille du foyer, jamais votre revenu (voir [Demandes de rappel](#demandes)). Quand vous fermez la page, elles disparaissent, sauf si vous imprimez ou enregistrez vous-même la lettre.
 
 {{MESURE_SECTION}}
 

@@ -1,28 +1,82 @@
 // node tests/mesure.test.mts : consentement par défaut (script du <head>), persistance PostHog, source IA, UTM (src/lib/mesure-regles.ts)
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import * as M from '../src/lib/mesure-regles.ts';
 let n = 0, ko = 0;
 function eq(nom: string, got: unknown, exp: unknown) { n++; if (JSON.stringify(got) !== JSON.stringify(exp)) { ko++; console.log('ÉCHEC', nom, '\n  obtenu ', got, '\n  attendu', exp); } }
 
 /* Exécute le script du <head> dans un bac à sable et rend le dataLayer. */
-function executer(opts: { choix?: string | null; referent?: string; search?: string; dejaVu?: boolean } = {}) {
+function executer(opts: { choix?: string | null; referent?: string; search?: string; dejaVu?: boolean; refusAvantChargement?: boolean; refusMemoire?: boolean; stockageKo?: boolean; charger?: boolean } = {}) {
   const local = new Map<string, string>(opts.choix ? [['ga-consentement', opts.choix]] : []);
   const session = new Map<string, string>(opts.dejaVu ? [['ga-ia-vu', '1']] : []);
-  const stockage = (m: Map<string, string>) => ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, String(v)) });
+  const stockage = (m: Map<string, string>) => ({ getItem: (k: string) => { if (opts.stockageKo) throw new Error('SecurityError'); return m.get(k) ?? null; }, setItem: (k: string, v: string) => void m.set(k, String(v)) });
   const ecoute: (() => void)[] = [];
   const ctx: Record<string, unknown> = {
     localStorage: stockage(local), sessionStorage: stockage(session), URLSearchParams, URL,
     location: { search: opts.search ?? '' },
-    document: { referrer: opts.referent ?? '', readyState: 'loading', createElement: () => ({}), head: { appendChild() {} } },
+    document: { referrer: opts.referent ?? '', readyState: 'loading', createElement: () => ({}), head: { appendChild: (e: { src?: string }) => scripts.push(String(e.src)) } },
     addEventListener: (_: string, f: () => void) => ecoute.push(f),
+    setTimeout: (f: () => void) => f(),
   };
+  const scripts: string[] = [];
   ctx.window = ctx;
   vm.runInNewContext(M.scriptAmorce('GTM-TEST', 'ga-consentement'), ctx);
-  return { dl: (ctx.dataLayer as unknown[]).map((a) => (a && typeof a === 'object' && 'length' in (a as object) ? Array.from(a as ArrayLike<unknown>) : a)), session };
+  /* Refus donné entre l'affichage et le chargement différé de GTM. */
+  if (opts.refusAvantChargement) local.set('ga-consentement', 'non');
+  /* Refus en mémoire seulement (stockage refusé, navigation privée) : ecrireChoix pose window.__refusGoogle. */
+  if (opts.refusMemoire) ctx.__refusGoogle = true;
+  if (opts.charger) for (const f of ecoute) f();
+  return { scripts, dl: (ctx.dataLayer as unknown[]).map((a) => (a && typeof a === 'object' && 'length' in (a as object) ? Array.from(a as ArrayLike<unknown>) : a)), session };
 }
 const consent = (dl: unknown[], type: string) => dl.filter((a) => Array.isArray(a) && a[0] === 'consent' && a[1] === type).map((a) => (a as unknown[])[2] as Record<string, unknown>);
 
 eq('script vide sans GTM', M.scriptAmorce('', 'x'), '');
+/* Refus (défaut prudent) : aucune requête Google, pas même les pings sans cookie du Consent Mode. */
+eq('sans choix : GTM chargé', executer({ charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
+eq('accord : GTM chargé', executer({ choix: 'oui', charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
+eq('refus enregistré : GTM jamais chargé', executer({ choix: 'non', charger: true }).scripts, []);
+eq('refus avant le chargement différé : GTM jamais chargé', executer({ refusAvantChargement: true, charger: true }).scripts, []);
+eq('refus en mémoire, stockage refusé : GTM jamais chargé', executer({ stockageKo: true, refusMemoire: true, charger: true }).scripts, []);
+eq('GTM en téléchargement : présent', M.gtmPresent({ querySelector: () => ({}) }, {}), true);
+eq('GTM exécuté : présent', M.gtmPresent({ querySelector: () => null }, { google_tag_manager: {} }), true);
+eq('GTM jamais demandé : absent', M.gtmPresent({ querySelector: () => null }, {}), false);
+/* Refus : rechargement seulement si le refus est enregistré ; sinon coupure sur place (un rechargement perdrait le refus
+   en mémoire et redemanderait GTM : démontré ci-dessous dans un navigateur simulé). */
+eq('refus enregistré, GTM présent : rechargement', M.actionRefus(true, true), 'recharger');
+eq('refus non enregistré, GTM présent : coupure, jamais de rechargement', M.actionRefus(true, false), 'couper');
+eq('refus sans GTM : rien', M.actionRefus(false, false), 'rien');
+eq('navigateur simulé, stockage refusé : la page rechargée redemanderait GTM', executer({ stockageKo: true, charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
+{
+  /* Balise GA4 enregistrée après l'initialisation du conteneur : la surveillance lui pose ga-disable. */
+  const w: Record<string, unknown> = { google_tag_manager: { 'GTM-TEST': {} }, dataLayer: [] as unknown[] };
+  let tic: (() => void) | null = null;
+  M.couperGoogle(w);
+  M.surveillerGoogle(w, (f) => { tic = f; });
+  (w.google_tag_manager as Record<string, unknown>)['G-TARD42'] = {};
+  eq('GA4 tardif : pas encore coupé avant le passage', w['ga-disable-G-TARD42'], undefined);
+  (tic as unknown as () => void)();
+  eq('GA4 tardif : coupé au passage suivant', w['ga-disable-G-TARD42'], true);
+}
+{
+  const src = readFileSync(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');
+  eq('ecrireChoix : enregistrement vérifié par relecture', /persiste = localStorage\.getItem\(CLE\) === c/.test(src), true);
+  eq('ecrireChoix : rechargement décidé par actionRefus seul', (src.match(/location\.reload\(\)/g) ?? []).length, 2);
+}
+{
+  /* Le refus coupe Google avant tout : aucune commande « consent update » n'est envoyée à Google au moment du refus. */
+  const src = readFileSync(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');
+  const corps = src.slice(src.indexOf('export function ecrireChoix'), src.indexOf('let modeSite'));
+  eq('refus : pas de consent update vers Google', /gtag\?\.\("consent", "update", (?:c === "oui" \? ACCORDE : )?REFUSE/.test(corps), false);
+  eq('refus : marqueur de conversion consommé avant le test du choix', src.indexOf('sessionStorage.removeItem(CLE_LEAD)') < src.indexOf('if (lireChoix() === "non") return;'), true);
+}
+{
+  const w: Record<string, unknown> = { google_tag_manager: { 'GTM-TEST': {}, 'G-ABC123': {} }, dataLayer: [] as unknown[], gtag: () => 1 };
+  eq('refus après chargement : GA4 désactivé par identifiant', M.couperGoogle(w), ['G-ABC123']);
+  eq('refus après chargement : drapeau ga-disable', w['ga-disable-G-ABC123'], true);
+  (w.dataLayer as { push: (x: unknown) => unknown }).push({ event: 'scroll' });
+  (w.gtag as (...a: unknown[]) => unknown)('event', 'scroll');
+  eq('refus après chargement : rien n’entre plus dans le dataLayer', (w.dataLayer as unknown[]).length, 0);
+}
 {
   const { dl } = executer();
   const d = consent(dl, 'default');
@@ -132,5 +186,11 @@ eq('attributionLue sans canal', M.attributionLue(JSON.stringify({ page_arrivee: 
   eq('file : rien à garder, rien d’écrit', M.fileAGarder(null, [], null, false), null);
 }
 
+/* Politique de mesure : elle dit ce que fait le code après un refus (aucune requête Google), jamais des « signaux sans cookie ». */
+{
+  const pol = readFileSync(new URL('../src/lib/content/mesure.ts', import.meta.url), 'utf8');
+  eq('politique : pas de signaux sans cookie après refus', /signaux sans cookie|cookie-free signals/.test(pol), false);
+  eq('politique : rien après refus (FR, EN)', /second outil ne reçoit plus rien/.test(pol) && /second tool receives nothing more/.test(pol), true);
+}
 console.log(ko ? `${ko}/${n} échecs` : `mesure : ${n} vérifications OK`);
 if (ko) process.exit(1);

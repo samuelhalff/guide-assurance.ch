@@ -96,7 +96,7 @@ Motor vehicle liability insurance is compulsory before any use on the road (art.
 
 ## When can you change basic insurer after arriving?
 
-Once you are insured, you can change basic insurer for 1 January of each year. For 2027, the letter must be received by Monday 30 November 2026 at the latest (art. 7 para. 2 LAMal). The [Cancellation letter](/en/cancellation-letter/) tool calculates the date and prepares the letter.
+Once you are insured, you can change basic insurer for 1 January of each year. {{LAMAL_JANVIER_MAJ}} (art. 7 para. 2 LAMal). The [Cancellation letter](/en/cancellation-letter/) tool calculates the date and prepares the letter.
 
 ## What this page does not cover
 

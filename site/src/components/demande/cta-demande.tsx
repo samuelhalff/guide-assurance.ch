@@ -1,11 +1,14 @@
 import type { Porte } from "@shared/demande/portes-cles";
-import { TEXTE_CTA, TEXTE_RAPPEL, lienDemande } from "@/lib/demande";
+import { TEXTE_CTA, TEXTE_RAPPEL, lienDemande, rappelSousCondition } from "@/lib/demande";
+import { AppelResidence } from "@/components/demande/appel-residence";
 import { LienRappel, type EmplacementRappel } from "@/components/demande/lien-rappel";
 import { buttonVariants } from "@/components/ui/button";
 
 /* Appel au formulaire de demande : bouton plein + ligne de réassurance + lien vers le formulaire court « Être rappelé ». `onClick` sert au simulateur
-   (préremplissage en sessionStorage juste avant de partir). */
-export function CtaDemande({ locale = "fr", porte, onClick, emplacement = "guide" }: { locale?: "fr" | "en"; porte: Porte; onClick?: () => void; emplacement?: EmplacementRappel }) {
+   (préremplissage en sessionStorage juste avant de partir). Porte dont le public habite surtout en France
+   (rappelSousCondition) : la condition de résidence et les ressources du site à la place de l'offre. `ici` : adresse de la page. */
+export function CtaDemande({ locale = "fr", porte, onClick, emplacement = "guide", ici }: { locale?: "fr" | "en"; porte: Porte; onClick?: () => void; emplacement?: EmplacementRappel; ici?: string }) {
+  if (rappelSousCondition(porte)) return <AppelResidence locale={locale} ici={ici} onClick={onClick} />;
   const t = TEXTE_CTA[locale];
   return (
     <div className="cta-demande">

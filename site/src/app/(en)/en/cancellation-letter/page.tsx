@@ -13,6 +13,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule, isoZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 
 /* English version of /lettre-resiliation/: English interface, same engine. The letter itself stays in French. */
 const PATH = OUTILS_EN.lettre;
@@ -29,11 +31,14 @@ const MIETTES: Miette[] = [
   { name: "Cancellation letter" },
 ];
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "en");
+
 /* Questions affichées sous l'outil, reprises telles quelles dans le JSON-LD (FAQPage). */
 const FAQ: FaqOutil[] = [
   {
-    q: "When is the deadline to cancel basic health insurance for 2027?",
-    a: ["Your insurer must receive your letter by 30 November 2026 at the latest for you to change insurer on 1 January 2027. This one-month period applies after the new premiums are announced (art. 7 para. 2 LAMal).", "With the CHF 300 deductible and free choice of doctor, a change on 30 June is also possible, with a letter received by 31 March (art. 7 para. 1 LAMal). With another deductible or a family doctor, HMO or Telmed model, a change is possible only at the end of the year (art. 94 and 100 OAMal, Health Insurance Ordinance)."],
+    q: DELAIS.faq.q,
+    a: [`${DELAIS.essentiel} This one-month period applies after the new premiums are announced.`, `${majuscule(CONDITION_JUILLET.en.avec)}, a change on 30 June is also possible, with a letter received by 31 March (art. 7 para. 1 LAMal). With an optional deductible or a family doctor, HMO or Telmed model, a change is possible only at the end of the year (art. 94 and 100 OAMal, Health Insurance Ordinance).`],
   },
   {
     q: "When can you cancel supplementary insurance?",
@@ -115,7 +120,7 @@ export default function Page() {
             title="Swiss health insurance cancellation letter"
             text="Prepare a LAMal or supplementary insurance cancellation letter, with the deadline calculated under the law."
           />
-          <LettreResiliation locale="en" aujourdhuiIso={new Date().toISOString().slice(0, 10)} />
+          <LettreResiliation locale="en" aujourdhuiIso={isoZurich()} />
           <p className="lien-lettre">
             Several contracts to keep track of (car, household, supplementary)? <Link href="/en/renewal-reminders/">Put their renewal dates in your calendar</Link>, with an alert before each deadline.
           </p>

@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site/site-header";
+import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
@@ -12,7 +13,7 @@ import { DICT, dateLongue, type Locale } from "@/lib/i18n";
 import { HUB_OUTILS, outils, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import { ROUTES_IDEES, cheminBarometre } from "@/lib/pages-idees";
 import { META as CAISSES_META, chiffresCles } from "@/lib/caisses-lamal";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a } from "@/lib/taux3a";
 import { COMPTES_LP, RELEVE_LE as RELEVE_LP, TAUX_MAX as LP_MAX, TAUX_MIN as LP_MIN } from "@/lib/tauxlp";
 import { CANTONS_BAROMETRE, DATE_OFSP, DONNEES as BAROMETRE } from "@/lib/barometre";
 import { groupes } from "@/lib/chiffres-cles";
@@ -25,6 +26,7 @@ import { DONNEES_UE } from "@/lib/primes-ue";
 const NB_PAYS_UE = Object.keys(DONNEES_UE.pays).length;
 import * as SM from "@/lib/engines/somme-menage";
 import { LU_LE as LU_LE_PJ, NB_CONTRATS as NB_CONTRATS_PJ } from "@/lib/garanties-pj";
+import { CONDITION_JUILLET } from "@/lib/engines/delais";
 
 /* « Outils et chiffres » (/outils/, /en/tools/) : les outils et les pages de données en deux groupes, une phrase
    par page avec son chiffre clé daté, tiré des mêmes fichiers que les pages elles-mêmes. Menu principal. */
@@ -105,7 +107,7 @@ function lignes(l: Locale) {
           href: ROUTES_IDEES.rappels.fr,
           titre: "Rappels d’échéance",
           chiffre: "3 dates",
-          legende: "Résilier la LAMal avant le 30 novembre, verser sur le 3e pilier avant le 31 décembre, et résilier avant le 31 mars pour changer au 30 juin si vous avez la franchise de 300 francs.",
+          legende: `Résilier la LAMal avant le 30 novembre, verser sur le 3e pilier avant le 31 décembre, et résilier avant le 31 mars pour changer au 30 juin ${CONDITION_JUILLET.fr.avec}.`,
           texte: "Le fichier d’agenda (.ics) se crée dans votre navigateur, sans e-mail, avec une alerte avant chaque date et les échéances de vos propres contrats.",
           cta: "Créer mes rappels",
         },
@@ -113,7 +115,7 @@ function lignes(l: Locale) {
           href: o.taux3a,
           titre: "Taux des comptes 3a",
           chiffre: `${nb(TAUX_MIN, 2)} à ${pct(TAUX_MAX, l, 2)}`,
-          legende: `d’intérêt sur un compte 3a, selon la banque. ${COMPTES_3A.length} banques comparées, taux relevés le ${dateCh(RELEVE_LE)}.`,
+          legende: `d’intérêt sur un compte 3a, selon la banque. ${COMPTES_3A.length} banques comparées, taux relevés le ${dateCh(RELEVE_LE)}${reprises3a("fr")}.`,
           texte: "Chaque taux est relevé sur la page de la banque, avec ses conditions, et la liste va du plus élevé au plus bas.",
           cta: "Voir les taux",
         },
@@ -203,7 +205,7 @@ function lignes(l: Locale) {
           href: ROUTES_IDEES.rappels.en,
           titre: "Renewal reminders",
           chiffre: "3 dates",
-          legende: "Cancel basic insurance by 30 November, pay into pillar 3a by 31 December, and cancel by 31 March to switch on 30 June if you have the CHF 300 deductible.",
+          legende: `Cancel basic insurance by 30 November, pay into pillar 3a by 31 December, and cancel by 31 March to switch on 30 June ${CONDITION_JUILLET.en.avec}.`,
           texte: "The calendar file (.ics) is built in your browser, with no e-mail, an alert before each date and the renewal dates of your own contracts.",
           cta: "Create my reminders",
         },
@@ -211,7 +213,7 @@ function lignes(l: Locale) {
           href: o.taux3a,
           titre: "Pillar 3a interest rates",
           chiffre: `${nb(TAUX_MIN, 2)} to ${pct(TAUX_MAX, l, 2)}`,
-          legende: `interest on a pillar 3a account, depending on the bank. ${COMPTES_3A.length} banks compared, rates read on ${dateCh(RELEVE_LE)}.`,
+          legende: `interest on a pillar 3a account, depending on the bank. ${COMPTES_3A.length} banks compared, rates read on ${dateCh(RELEVE_LE)}${reprises3a("en")}.`,
           texte: "Each rate is read on the bank’s own page, with its conditions, and the list runs from highest to lowest.",
           cta: "See rates",
         },
@@ -366,7 +368,7 @@ const TXT = {
     faq: [
       {
         q: `Les outils sont-ils gratuits et sans inscription${N}?`,
-        a: "Oui. Aucun compte ni adresse e-mail n’est demandé. Les calculs se font dans votre navigateur et les chiffres que vous saisissez ne nous sont pas transmis.",
+        a: `Oui. Aucun compte ni adresse e-mail n’est demandé. ${PHRASE_PRIVEE_OUTILS.fr}`,
       },
       {
         q: `D’où viennent les chiffres${N}?`,
@@ -408,7 +410,7 @@ const TXT = {
     faq: [
       {
         q: "Are the tools free and sign-up free?",
-        a: "Yes. No account or e-mail address is needed. Calculations run in your browser and the figures you enter are not sent to us.",
+        a: `Yes. No account or e-mail address is needed. ${PHRASE_PRIVEE_OUTILS.en}`,
       },
       {
         q: "Where do the figures come from?",

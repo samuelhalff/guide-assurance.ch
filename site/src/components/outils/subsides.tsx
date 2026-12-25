@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import * as S from "@/lib/engines/subsides";
 import { DEMARCHE, LIMITES_OUTIL, NOMS, REVENU, TRANSPARENCE_VD, primesOfsp } from "@/lib/subsides";
 import { suivre } from "@/lib/analytics";
-import { lienDemande } from "@/lib/demande";
+import { lienDemande, TEXTE_CTA } from "@/lib/demande";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
-import { BarreOffres, CtaOffres } from "@/components/outils/cta-offres";
+import { CtaOffres } from "@/components/outils/cta-offres";
 import { Choix } from "@/components/outils/choix";
 import { Depliable } from "@/components/controle-depliable";
 import { Interrupteur } from "@/components/controle-interrupteur";
@@ -21,6 +21,7 @@ import { nombre, ESPACE_FINE as N } from "@/lib/nombres";
 
 /* Estimation du subside d'assurance maladie 2027. Tout se calcule dans le navigateur ; rien de ce qui est saisi (revenu,
    ménage, primes) n'est envoyé : ni à la mesure, ni au formulaire de demande. */
+const J = S.NES_JEUNES_ADULTES;
 const TXT = {
   fr: {
     canton: "Canton de domicile",
@@ -31,7 +32,7 @@ const TXT = {
     jeunes: "Jeunes adultes de 19 à 25 ans à charge, en formation",
     region: (c: S.Canton) => (c === "VD" ? "Région de primes" : "Région de votre district"),
     activite: "Au moins un parent exerce une activité professionnelle",
-    jeunePrincipal: (c: boolean) => (c ? "L’un de vous deux est né en 2002 ou après (19 à 25 ans en 2027)" : "Vous êtes né ou née en 2002 ou après (19 à 25 ans en 2027)"),
+    jeunePrincipal: (c: boolean) => (c ? `L’un de vous deux est né entre ${J.de} et ${J.a} (19 à 25 ans en ${S.DONNEES.annee})` : `Vous êtes né ou née entre ${J.de} et ${J.a} (19 à 25 ans en ${S.DONNEES.annee})`),
     etatCivil: "Vous êtes",
     maries: "Mariés ou partenaires enregistrés",
     concubins: "Non mariés",
@@ -82,7 +83,7 @@ const TXT = {
     } as Record<string, string>,
     infoVS: "Le Valais n’a pas encore publié son barème 2027 (au 24 novembre 2026) : aucun montant n’est calculé. Voir la fiche du canton plus bas.",
     comparer: "Comparer les primes 2027 selon votre NPA",
-    comparerTexte: "Le subside se déduit de la prime : une prime plus basse réduit d’autant ce que vous payez.",
+    comparerTexte: "Le subside se déduit de la prime. Le calculateur donne ce qui reste à payer pour la prime saisie ; selon le canton, le subside dépend lui-même de la prime (Vaud notamment) : refaites le calcul avec la prime de l’offre comparée.",
     liens: "Pour aller plus loin",
     lettre: "Lettre de résiliation de l’assurance maladie",
     chiffres: "Chiffres clés 2027",
@@ -90,7 +91,7 @@ const TXT = {
       VD: [["1", "Région 1 : Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Région 2 : Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "District de la Sarine (région 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine ou Veveyse (région 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Recevoir des offres",
+    ctaCanton: "Vous souhaitez discuter de votre prime avec un conseiller ?",
     pasEnvoye: "Aucune de ces valeurs n’est transmise.",
   },
   en: {
@@ -102,7 +103,7 @@ const TXT = {
     jeunes: "Dependent young adults aged 19 to 25, in training",
     region: (c: S.Canton) => (c === "VD" ? "Premium region" : "Region of your district"),
     activite: "At least one parent is in paid work",
-    jeunePrincipal: (c: boolean) => (c ? "One of you was born in 2002 or later (aged 19 to 25 in 2027)" : "You were born in 2002 or later (aged 19 to 25 in 2027)"),
+    jeunePrincipal: (c: boolean) => (c ? `One of you was born between ${J.de} and ${J.a} (aged 19 to 25 in ${S.DONNEES.annee})` : `You were born between ${J.de} and ${J.a} (aged 19 to 25 in ${S.DONNEES.annee})`),
     etatCivil: "You are",
     maries: "Married or in a registered partnership",
     concubins: "Not married",
@@ -153,7 +154,7 @@ const TXT = {
     } as Record<string, string>,
     infoVS: "Valais had not published its 2027 scale on 24 November 2026: no amount is calculated. See the canton’s card below.",
     comparer: "Compare 2027 premiums for your postcode",
-    comparerTexte: "The subsidy comes off the premium: a lower premium lowers what you pay by the same amount.",
+    comparerTexte: "The subsidy comes off the premium. The calculator gives what is left to pay for the premium entered; in some cantons the subsidy itself depends on the premium (Vaud in particular), so run the calculation again with the premium of the offer you compare.",
     liens: "Going further",
     lettre: "Health insurance cancellation letter",
     chiffres: "Key figures 2027",
@@ -161,7 +162,7 @@ const TXT = {
       VD: [["1", "Region 1: Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Region 2: Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "Sarine district (region 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine or Veveyse (region 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Get quotes",
+    ctaCanton: "Want to discuss your premium with an adviser?",
     pasEnvoye: "None of these values is sent.",
   },
 } as const;
@@ -354,7 +355,6 @@ export function Subsides({ locale }: { locale: Locale }) {
   const [vAutre, setVAutre] = useState("");
   const [vCom, setVCom] = useState("");
   const [vFrais, setVFrais] = useState("");
-  const [ctaVisible, setCtaVisible] = useState(true);
   const utilise = useRef(false);
   const f = (x: number, d = 0) => nombre(x, d, locale);
 
@@ -415,23 +415,6 @@ export function Subsides({ locale }: { locale: Locale }) {
   const cats = { adulte: t.adulte, jeuneAdulte: t.jeune, enfant: t.enfant };
   const vd = canton === "VD";
 
-  const ctaPresent = calculable && r != null;
-  /* Barre collante (mobile) : visible quand aucun bouton « Recevoir des offres » de la page n'est à l'écran. */
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll("[data-cta-subsides]"));
-    if (!els.length || typeof IntersectionObserver === "undefined") return;
-    const vus = new Set<Element>();
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        if (e.isIntersecting) vus.add(e.target);
-        else vus.delete(e.target);
-      }
-      setCtaVisible(vus.size > 0);
-    });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [ctaPresent]);
-
   const ligne = r ? (
     <div className="s-ligne">
       <p>{!r.calcule ? t.horsPerimetre[r.raison] : r.exclu ? t.excluFortuneVd(S.seuilFortuneVD(menage)) : r.droit ? t.ligneSubside(f(r.subsideMensuel)) : t.aucun}</p>
@@ -449,8 +432,11 @@ export function Subsides({ locale }: { locale: Locale }) {
           <Card>
             <CardContent>
               <fieldset>
-                <legend>{t.canton}</legend>
-                <Choix id="s-canton" name="canton" value={canton} options={cantons} onChange={(v) => { setCanton(v); toucher(); }} />
+                <legend id="s-canton-libelle">{t.canton}</legend>
+                <Choix id="s-canton" labelledBy="s-canton-libelle" name="canton" value={canton} options={cantons} onChange={(v) => { setCanton(v); toucher(); }} />
+                <a className="lien-tap" href={`#${canton.toLowerCase()}`}>
+                  {locale === "fr" ? (calculable ? "Voir le barème" : "Voir les informations") : (calculable ? "View scale" : "View information")} · {NOMS[canton][locale]}
+                </a>
               </fieldset>
               {calculable ? (
                 <>
@@ -531,8 +517,8 @@ export function Subsides({ locale }: { locale: Locale }) {
                   ) : null}
                   {vdTaxation ? (
                     <fieldset className="dernier s-taxation">
-                      <Nombre id="s-v-net" label={tv.net} aide={tv.netAide} placeholder="60 000" value={vNet} locale={locale} negatif onChange={(x) => { setVNet(x); toucher(); }} />
-                      <Nombre id="s-v-primes" label={tv.primes} aide={tv.primesAide} placeholder="3 000" value={vPrimes} locale={locale} onChange={(x) => { setVPrimes(x); toucher(); }} />
+                      <Nombre id="s-v-net" label={tv.net} aide={tv.netAide} placeholder={locale === "en" ? "e.g. 60000" : "ex. 60 000"} value={vNet} locale={locale} negatif onChange={(x) => { setVNet(x); toucher(); }} />
+                      <Nombre id="s-v-primes" label={tv.primes} aide={tv.primesAide} placeholder={locale === "en" ? "e.g. 3000" : "ex. 3 000"} value={vPrimes} locale={locale} onChange={(x) => { setVPrimes(x); toucher(); }} />
                       <Nombre id="s-v-mob" label={tv.mob} aide={tv.mobAide(couple === "couple")} placeholder="0" value={vMob} locale={locale} onChange={(x) => { setVMob(x); toucher(); }} />
                       {detailSeuil ? <Nombre id="s-v-mob-seuil" label={tv.mobSeuil} aide={tv.mobSeuilAide(f(S.seuilFortuneVD(menage)))} placeholder={f(mobN)} value={vMobSeuil} locale={locale} onChange={(x) => { setVMobSeuil(x); toucher(); }} /> : null}
                       <Depliable className="affiner" titre={tv.rare}>
@@ -551,7 +537,7 @@ export function Subsides({ locale }: { locale: Locale }) {
                   ) : (
                   <fieldset className="dernier">
                     <legend><label htmlFor="s-revenu">{REVENU[canton].nom[locale]}</label></legend>
-                    <Input id="s-revenu" inputMode="numeric" autoComplete="off" placeholder="45 000" value={revenu} onChange={(ev) => { setRevenu(ev.target.value); toucher(); }} aria-describedby="s-revenu-aide" />
+                    <Input id="s-revenu" inputMode="numeric" autoComplete="off" placeholder={locale === "en" ? "e.g. 45000" : "ex. 45 000"} value={revenu} onChange={(ev) => { setRevenu(ev.target.value); toucher(); }} aria-describedby="s-revenu-aide" />
                     <p className="note-outil" id="s-revenu-aide">{t.revenuNote} {REVENU[canton].aide[locale]}</p>
                     {ligne}
                   </fieldset>
@@ -685,10 +671,8 @@ export function Subsides({ locale }: { locale: Locale }) {
                   {vd ? <p className="base">{TRANSPARENCE_VD[locale]}</p> : null}
                 </>
               ) : null}
-              {r ? (
-                <div data-cta-subsides>
-                  <CtaOffres locale={locale} href={href} pleine />
-                </div>
+              {r?.calcule ? (
+                <CtaOffres locale={locale} href={href} libelle={TEXTE_CTA[locale].bouton} note={`${t.ctaCanton} ${TEXTE_CTA[locale].rassurance}`} pleine />
               ) : null}
             </CardContent>
           </Card>
@@ -711,7 +695,6 @@ export function Subsides({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
-      <BarreOffres locale={locale} href={href} visible={!ctaVisible} />
     </>
   );
 }

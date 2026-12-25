@@ -1,8 +1,10 @@
+import { PHRASE_PRIVEE_COMPARATEUR } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
+import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { ComparateurPrimes } from "@/components/outils/comparateur-primes";
@@ -13,6 +15,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE, DATE_PRIMES } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 
 /* English version of /assurance-maladie/comparateur/: same tool, English interface. */
 const PATH = OUTILS_EN.comparateur;
@@ -21,6 +25,8 @@ const TITRE = "Compare 2027 LAMal health insurance premiums";
 const DESCRIPTION =
   "2027 LAMal premiums of the offers in your region for your postcode, age, deductible and model, sorted from lowest to highest. FOPH (OFSP) data.";
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "en");
 const FAQ = [
   {
     q: "Do the benefits vary from one insurer to another?",
@@ -35,11 +41,13 @@ const FAQ = [
     a: "They are the model categories the FOPH uses from 2027. With PRAXIS, the first point of contact is a designated practice (family doctor or HMO centre). With TEL_DIG, you start with a call or an app, and with PHARM, with a partner pharmacy. FLEX lets you choose between several first points of contact. The standard model keeps the free choice of doctor.",
   },
   {
-    q: "What is the deadline to change insurer for 2027?",
-    a: "Your cancellation letter must reach the insurer by Monday 30 November 2026 at the latest for a change on 1 January 2027 (art. 7 para. 2 LAMal). The new insurer must accept you, whatever your state of health.",
+    q: DELAIS.faq.q,
+    /* Full answer from the deadline engine (passed deadline, 1 July change under CONDITION_JUILLET, 1 January). */
+    a: `${DELAIS.faq.a} The new insurer must accept you, whatever your state of health.`,
   },
   {
     q: "Where do the premiums come from?",
+    src: <>Source: <a href="https://www.priminfo.admin.ch/" rel="noopener">priminfo.admin.ch</a> (FOPH), premiums retrieved on {dateLongue(DATE_PRIMES, "en")}; <a href="https://www.priminfo.admin.ch/downloads/praemienregionen-2027.xlsx" rel="noopener">2027 premium regions</a>.</>,
     a: `They come from the 2027 premiums approved by the Federal Office of Public Health (FOPH, OFSP in French), published on priminfo.admin.ch and retrieved on ${dateLongue(DATE_PRIMES, "en")}, and from the FOPH 2027 premium regions file. Amounts are monthly, in Swiss francs, before the redistribution of environmental levies.`,
   },
 ];
@@ -99,19 +107,20 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Compare 2027 health insurance premiums</h1>
-          <p className="intro">
-            From your postcode, year of birth and deductible, the tool lists the 2027 premiums of the offers in your region, sorted from the lowest to the highest. Basic benefits are identical from one insurer to the next, so it is up to you to judge what the difference in premium is worth.
-          </p>
+          <p className="intro">Enter your postcode, year of birth and deductible to see premiums in your region, lowest first.</p>
+          <ComparateurPrimes locale="en" donneesDu={DATE_PRIMES} />
+          {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
+          <SuitePrimes locale="en" emplacement="comparateur" />
+          <p className="note-outil">Basic benefits are the same with every insurer. Consider whether the model’s terms justify the difference in premium.</p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
             </svg>
-            The calculation runs in your browser. We receive neither your postcode nor your age.
+            {PHRASE_PRIVEE_COMPARATEUR.en}
           </p>
           <BandeConfiance locale="en" signaux={["ofsp", "offres", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Compare 2027 LAMal premiums" text="The 2027 LAMal premiums for your postcode, age and deductible, sorted from lowest to highest." locale="en" />
-          <ComparateurPrimes locale="en" donneesDu={DATE_PRIMES} />
           <TableauReperes locale="en" replie />
         </div>
 
@@ -120,6 +129,7 @@ export default function Page() {
             <section key={f.q}>
               <h2>{f.q}</h2>
               <p>{f.a}</p>
+              {"src" in f && f.src ? <p className="src">{f.src}</p> : null}
             </section>
           ))}
           <p className="maj">Updated on {dateLongue(DATE_PAGE.comparateur, "en")}. Data: FOPH (OFSP), 2027 premiums and 2027 premium regions.</p>

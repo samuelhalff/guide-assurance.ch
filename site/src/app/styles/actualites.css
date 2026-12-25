@@ -6,6 +6,8 @@
   .page-actualite h1 { max-width: 30ch; }
   .actu-dates { margin-top: var(--s4); }
 
+  .actu-outils { display: flex; flex-wrap: wrap; column-gap: var(--s5); margin-top: var(--s3); }
+  .actu-outils a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lac-encre); font-weight: 600; }
   .liste-actualites { list-style: none; margin: var(--s6) 0 var(--s5); padding: 0; border-top: 1px solid var(--filet); max-width: 72ch; }
   .liste-actualites li { padding: var(--s5) 0; border-bottom: 1px solid var(--filet); }
   .liste-actualites time { display: block; font: 16px var(--narrow); color: var(--encre-2); }

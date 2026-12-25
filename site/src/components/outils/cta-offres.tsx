@@ -1,15 +1,17 @@
 "use client";
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
+import { TEXTE_CTA } from "@/lib/demande";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
+import { BarreFlottante } from "@/components/demande/barre-demande";
 
 /* Appel « Recevoir des offres » des outils ménage et protection juridique : même bouton que CtaDemande, mais vers une
    porte de la demande (adresse construite par DEMANDE_PORTE, src/lib/demande-porte.ts).
    BarreOffres : version collante du bas d'écran (mobile seulement, styles .barre-demande), affichée quand `visible`. */
 export const TEXTE_OFFRES = {
-  fr: { bouton: "Recevoir des offres", rassurance: "C’est gratuit et sans engagement, et un seul conseiller vous contacte." },
-  en: { bouton: "Get quotes", rassurance: "It is free and without commitment, and only one adviser contacts you." },
+  fr: { bouton: "Recevoir des offres", rassurance: TEXTE_CTA.fr.rassurance },
+  en: { bouton: "Get quotes", rassurance: TEXTE_CTA.en.rassurance },
 } as const;
 
 const FLECHE = (
@@ -32,14 +34,15 @@ export function CtaOffres({ locale, href, libelle, note, className, pleine, onCl
   );
 }
 
-/* `detail` : seconde ligne, plus petite (ex. la somme assurée), pour que le libellé tienne sur une ligne à côté du bouton de l'assistant. */
+/* `detail` : seconde ligne, plus petite (ex. la somme assurée), pour que le libellé tienne sur une ligne à côté du bouton de l'assistant.
+   Même règle que les autres barres (BarreFlottante) : fermeture, cachée quand un champ de l'outil est à l'écran ou a le focus. */
 export function BarreOffres({ locale, href, libelle, detail, visible, onClick }: { locale: Locale; href: string; libelle?: string; detail?: string; visible: boolean; onClick?: () => void }) {
   return (
-    <div className="barre-demande barre-offres" data-visible={visible || undefined} aria-hidden={!visible} inert={!visible}>
+    <BarreFlottante locale={locale} visible={visible} className="barre-offres">
       <a data-slot="button" className={buttonVariants({ size: "barre" })} href={href} onClick={onClick}>
         <span>{libelle ?? TEXTE_OFFRES[locale].bouton}</span>
         {detail ? <small>{detail}</small> : null}
       </a>
-    </div>
+    </BarreFlottante>
   );
 }

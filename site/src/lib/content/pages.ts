@@ -6,6 +6,11 @@ import { remplacementsMesure } from "@/lib/content/mesure";
 import { PAGES_EN_FR, PAGES_FR_EN, type Locale } from "@/lib/i18n";
 import { lireLanding, type Landing } from "@/lib/landing";
 import { DATE_TEXTE, maxIso } from "@/lib/donnees";
+import { empilerTableaux } from "@/lib/content/tableaux";
+import { changementDelais, remplacementsDelais } from "@/lib/delais-textes";
+import { remplacementsPrive } from "@/lib/champs-transmis";
+import { remplacementsFrontaliers } from "@/lib/frontalier-reserve";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
 
 /* Pages rédigées en Markdown (content/fr/*.md), lues au build. Le texte vient de research/06-produits.md. */
 export type Rubrique = "particuliers" | "entreprises" | "situations" | "legal";
@@ -28,10 +33,12 @@ export type PageContenu = {
 };
 
 const DIR = (locale: Locale) => path.join(process.cwd(), "content", locale);
-/* Coordonnées de contact : remplacées ici, une seule fois, quand la boîte existe. */
+/* Coordonnées de contact : remplacées ici, une seule fois, quand la boîte existe. Délais LAMal ({{LAMAL_…}}) : textes
+   calculés au jour du build à Zurich (src/lib/delais-textes.ts), jamais une date écrite à la main. */
 const REMPLACEMENTS: Record<string, string> = { "{{CONTACT_EMAIL}}": process.env.CONTACT_EMAIL ?? "contact@guide-assurance.ch" };
 
 marked.use({ gfm: true });
+
 
 /* Ordre de lecture des listes : de l'assurance la plus courante à la plus spécialisée. */
 const ORDRE = [
@@ -52,9 +59,13 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
       let brut = fs.readFileSync(path.join(DIR(locale), f), "utf8");
-      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale) })) brut = brut.split(k).join(v);
+      /* Délais calculés dans le texte : la page change de fond le jour où ces textes changent. */
+      const jetons = [...new Set(brut.match(/\{\{LAMAL_[A-Z_]+\}\}/g) ?? [])];
+      const delais = jetons.length ? changementDelais(aujourdhuiZurich(), locale, jetons) : "";
+      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()), ...remplacementsPrive(locale), ...remplacementsFrontaliers(locale) })) brut = brut.split(k).join(v);
       const { data, content } = matter(brut);
-      const updated = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
+      const ecrit = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
+      const updated = delais > ecrit ? delais : ecrit;
       return {
         slug: String(data.slug),
         fr: data.fr ? String(data.fr) : undefined,
@@ -68,7 +79,7 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
         outils: (data.outils ?? []) as string[],
         faq: (data.faq ?? []) as PageContenu["faq"],
         landing: lireLanding(data.landing),
-        html: marked.parse(content) as string,
+        html: empilerTableaux(marked.parse(content) as string),
         markdown: content.trim(),
         mots: content.split(/\s+/).filter(Boolean).length,
       };

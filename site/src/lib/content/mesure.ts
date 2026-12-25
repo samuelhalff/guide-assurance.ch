@@ -26,7 +26,7 @@ Non. Le site n’utilise aucun cookie et aucun outil de mesure d’audience. Si 
 
 ## Comment l’audience est-elle mesurée${N}?
 
-Nous mesurons la lecture des pages et l’usage des outils pour savoir quels guides servent et les améliorer. Ce que vous saisissez dans les outils ou dans le formulaire de demande (nom, adresse, revenu, dates, santé) n’est jamais envoyé, et vos conversations avec l’assistant ne sont jamais enregistrées.
+Nous mesurons la lecture des pages et l’usage des outils pour savoir quels guides servent et les améliorer. Ce que vous saisissez dans les outils ou dans le formulaire de demande (nom, adresse, revenu, dates, santé) n’est jamais envoyé à la mesure d’audience, et vos conversations avec l’assistant ne sont jamais enregistrées.
 
 Nous relevons les pages vues et le temps passé, la profondeur de lecture, les clics (y compris l’endroit cliqué sur la page, pour des cartes de chaleur), les liens suivis vers d’autres sites, les fichiers téléchargés, les questions de FAQ ouvertes, l’usage des outils sans les valeurs saisies, le nombre de résultats du comparateur et la vitesse d’affichage. Nous notons aussi le site d’où vous venez, par exemple un assistant d’intelligence artificielle, et les paramètres de campagne du lien d’arrivée.
 ${ph ? `
@@ -36,7 +36,7 @@ ${ph ? `
 ### Votre choix
 
 - Tout est actif d’office, d’où que vous consultiez le site. Si vous ne choisissez rien dans le bandeau, c’est comme si vous aviez accepté${N}: les cookies de mesure d’audience sont déposés${ph ? ", le premier outil garde un identifiant sur votre appareil (cookie et stockage local, 1 an) et peut enregistrer la visite" : ""}. Seul un clic sur «${N}Refuser${N}» change cela.
-- Si vous refusez, plus aucun cookie de mesure n’est déposé et le second outil ne reçoit plus que des signaux sans cookie.${ph ? " Le premier outil cesse d’enregistrer la visite et ne garde plus rien sur votre appareil." : ""}
+- Si vous refusez, plus aucun cookie de mesure n’est déposé et le second outil ne reçoit plus rien${N}: son gestionnaire de balises n’est plus chargé, et s’il l’était déjà sur la page, il est coupé.${ph ? " Le premier outil cesse d’enregistrer la visite et ne garde plus rien sur votre appareil." : ""}
 - Votre choix est enregistré dans votre navigateur. Vous pouvez le changer à tout moment avec le lien «${N}Cookies${N}» en bas de page.` : ""}
 `,
   },
@@ -62,7 +62,7 @@ No. The site uses no cookies and no audience measurement tool. If this changes, 
 
 ## How is traffic measured?
 
-We measure how pages are read and how the tools are used, to learn which guides help and to improve them. What you type into the tools or the request form (name, address, income, dates, health) is never sent, and your conversations with the assistant are never recorded.
+We measure how pages are read and how the tools are used, to learn which guides help and to improve them. What you type into the tools or the request form (name, address, income, dates, health) is never sent to the analytics tools, and your conversations with the assistant are never recorded.
 
 We record page views and time on page, how far you scroll, clicks (including where on the page you click, for heatmaps), links followed to other sites, files downloaded, FAQ questions opened, tool use without the values you enter, the number of comparison results and loading speed. We also note the site you came from, such as an AI assistant, and the campaign parameters of the link you arrived by.
 ${ph ? `
@@ -72,7 +72,7 @@ ${ph ? `
 ### Your choice
 
 - Everything is on by default, wherever you visit from. If you make no choice in the banner, it counts as accepting: analytics cookies are set${ph ? ", the first tool keeps an identifier on your device (cookie and local storage, 1 year) and may record the visit" : ""}. Only clicking "Decline" changes this.
-- If you decline, no analytics cookie is set any more and the second tool only receives cookie-free signals.${ph ? " The first tool stops recording the visit and keeps nothing on your device." : ""}
+- If you decline, no analytics cookie is set any more and the second tool receives nothing more: its tag manager is no longer loaded, and if it was already loaded on the page, it is switched off.${ph ? " The first tool stops recording the visit and keeps nothing on your device." : ""}
 - Your choice is stored in your browser and can be changed at any time with the "Cookies" link at the bottom of the page.` : ""}
 `,
   },

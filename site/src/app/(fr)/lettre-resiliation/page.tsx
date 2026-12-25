@@ -13,6 +13,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS } from "@/lib/nav";
+import { CONDITION_JUILLET, aujourdhuiZurich, majuscule, isoZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 
 const PATH = OUTILS.lettre;
 const URL_ = abs(PATH);
@@ -28,11 +30,14 @@ const MIETTES: Miette[] = [
   { name: "Lettre de résiliation" },
 ];
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "fr");
+
 /* Questions affichées sous l'outil, reprises telles quelles dans le JSON-LD (FAQPage). */
 const FAQ: FaqOutil[] = [
   {
-    q: "Jusqu’à quand résilier l’assurance de base pour 2027 ?",
-    a: ["Votre lettre doit être reçue par l’assureur au plus tard le 30 novembre 2026 pour changer d’assureur au 1er janvier 2027. Ce délai d’un mois s’applique après l’annonce des nouvelles primes (art. 7, al. 2, LAMal).", "Avec la franchise de 300 francs et le libre choix du médecin, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une autre franchise ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal)."],
+    q: DELAIS.faq.q,
+    a: [`${DELAIS.essentiel} Ce délai d’un mois s’applique après l’annonce des nouvelles primes.`, `${majuscule(CONDITION_JUILLET.fr.avec)}, un changement au 30 juin est aussi possible, avec une lettre reçue le 31 mars (art. 7, al. 1, LAMal). Avec une franchise à option ou un modèle médecin de famille, HMO ou Telmed, le changement n’est possible qu’en fin d’année (art. 94 et 100 OAMal).`],
   },
   {
     q: "Quand peut-on résilier une assurance complémentaire ?",
@@ -109,7 +114,7 @@ export default function Page() {
             Ce que vous tapez reste sur votre appareil. La lettre est créée dans votre navigateur ; nous ne recevons ni ne gardons rien.
           </p>
           <PartagerOutil path={PATH} title="Lettre de résiliation d’assurance maladie" text="Préparer sa lettre de résiliation LAMal ou complémentaire, avec la date limite calculée selon la loi." />
-          <LettreResiliation aujourdhuiIso={new Date().toISOString().slice(0, 10)} />
+          <LettreResiliation aujourdhuiIso={isoZurich()} />
           <p className="lien-lettre">
             Plusieurs contrats à suivre (auto, ménage, complémentaire) ? <Link href="/rappels-echeances/">Mettez leurs échéances dans votre agenda</Link>, avec une alerte avant chaque délai.
           </p>

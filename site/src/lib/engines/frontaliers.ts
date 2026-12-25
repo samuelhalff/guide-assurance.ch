@@ -11,7 +11,9 @@
 export const PASS: Record<number, number> = { 2018: 39732, 2024: 46368, 2025: 47100, 2026: 48060, 2027: 48900 };
 export const TAUX: Record<number, number> = { 2018: 0.08, 2024: 0.08, 2025: 0.08, 2026: 0.08, 2027: 0.08 };
 /* Ce qui n'est pas encore confirmé par un texte publié, à revérifier avant la mise en ligne */
-const PROVISOIRE: Record<number, string[]> = { 2027: ['taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée', 'PASS 2027 annoncé, arrêté à paraître'] };
+export const PROVISOIRE: Record<number, string[]> = { 2027: ['taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée', 'PASS 2027 annoncé, arrêté à paraître'] };
+/* Date de la dernière vérification des chiffres provisoires (voir l'en-tête), affichée à côté du simulateur et du résultat. */
+export const PROVISOIRE_VERIFIE_LE = "2026-11-23";
 
 export type Cotisation = { base: number; abattement: number; taux: number; cotisation: number; annuelle: number; mensuelle: number; jours: number; provisoire: string[] };
 
@@ -115,8 +117,57 @@ function versPersonnes(f: Foyer): PersonneFoyer[] {
   return ps;
 }
 
+/* Saisie complète exigée : chaque frontalier a un revenu donné (zéro compris, jamais un champ vide pris pour zéro)
+   et le taux de change est un nombre positif. Sinon, aucun résultat : un revenu manquant peut inverser la comparaison. */
 export function comparerFoyer(data: DonneesPrimes, f: FoyerPersonnes) {
+  if (!(f.tauxEurChf > 0) || !Number.isFinite(f.tauxEurChf)) throw new Error('Taux de change manquant ou invalide');
+  f.personnes.forEach((p, i) => {
+    if (!Number.isInteger(p.naissance)) throw new Error('Année de naissance manquante : personne ' + (i + 1));
+    const frontalier = i === 0 || (!p.enfant && (p.situation ?? 'sans') === 'suisse');
+    if (frontalier && (p.revenu === undefined || !Number.isFinite(p.revenu))) throw new Error('Revenu manquant : personne ' + (i + 1));
+  });
   return comparerMembres(data, membresFoyer(f.personnes, f.annee), f.annee, f.tauxEurChf);
+}
+
+/* ===== Saisie du simulateur (texte brut des champs) =====
+   Un champ vide n'est jamais un zéro : « 0 » est un revenu nul déclaré, « » un revenu pas encore donné.
+   Formats admis, et eux seuls : chiffres, groupes de milliers séparés par une espace ou une apostrophe (60 000, 60'000,
+   60’000), puis une virgule ou un point et une ou deux décimales (30000,50 ; 30'000.50). Toute autre saisie (60.000,
+   30000-50, 30 000 + 500, 1,234,567, CHF 55000) est refusée telle quelle, jamais réinterprétée. */
+const RE_MONTANT = /^(?:\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/;
+/* La saisie est jugée entière, telle que tapée : jamais tronquée ni filtrée avant (une suite « + 500 » derrière un montant
+   valide fait refuser le tout). */
+export function lireMontant(s: string): number | null {
+  const brut = String(s).trim();
+  const m = RE_MONTANT.exec(brut);
+  if (!m) return null;
+  const v = parseFloat(brut.replace(/[ \u00a0\u202f'\u2019]/g, '').replace(',', '.'));
+  return Number.isFinite(v) ? v : null;
+}
+/* Taux de change : francs pour un euro, règle propre (un chiffre, puis jusqu'à quatre décimales après une virgule ou un
+   point : 0,93 ; 0.9351), bornes larges 0,5 à 2. */
+export function lireTaux(s: string): number | null {
+  const m = /^\d(?:[.,]\d{1,4})?$/.exec(String(s).trim());
+  const v = m ? parseFloat(m[0].replace(',', '.')) : null;
+  return v !== null && v >= 0.5 && v <= 2 ? v : null;
+}
+export type SaisiePersonne = { id: number; enfant: boolean; naissance: string; situation: Situation; revenu: string; moinsDe8h: boolean };
+export type Manque = { id: number | null; champ: 'naissance' | 'revenu' | 'taux' };
+/* Champs à compléter, dans l'ordre de l'écran, et le foyer prêt pour comparerFoyer quand il ne manque rien. */
+export function validerSaisie(ps: SaisiePersonne[], tx: string, annee: number): { foyer: FoyerPersonnes | null; manques: Manque[] } {
+  const manques: Manque[] = [];
+  const personnes: PersonneFoyer[] = [];
+  ps.forEach((p, i) => {
+    const n = /^\d{4}$/.test(p.naissance) ? parseInt(p.naissance, 10) : NaN;
+    if (!(n >= annee - 120 && n <= annee)) manques.push({ id: p.id, champ: 'naissance' });
+    const frontalier = i === 0 || (!p.enfant && p.situation === 'suisse');
+    const revenu = frontalier ? lireMontant(p.revenu) : null;
+    if (frontalier && revenu === null) manques.push({ id: p.id, champ: 'revenu' });
+    personnes.push({ naissance: n, enfant: i > 0 && p.enfant, situation: p.situation, ...(frontalier && revenu !== null ? { revenu } : {}), moinsDe8h: p.moinsDe8h });
+  });
+  const tauxEurChf = lireTaux(tx);
+  if (tauxEurChf === null) manques.push({ id: null, champ: 'taux' });
+  return { foyer: manques.length ? null : { annee, tauxEurChf: tauxEurChf!, personnes }, manques };
 }
 export function comparer(data: DonneesPrimes, f: Foyer) {
   return comparerMembres(data, foyer(f), f.annee, f.tauxEurChf);

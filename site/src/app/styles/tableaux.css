@@ -27,4 +27,13 @@
   :where([data-slot="table"]) :where(td, th):has([role="checkbox"]) {
     @apply pr-0;
   }
+  /* Précision sous un chiffre (<small> dans une cellule : « coûts des fonds non publiés », commune…) : toujours sur sa
+     propre ligne, en texte courant, jamais collée au montant ni gardée sur la ligne d'un nowrap. */
+  :where([data-slot="table"]) :where(td, th) > :where(small) {
+    display: block; white-space: normal; font: 400 16px/1.35 var(--narrow); color: var(--encre-2); letter-spacing: 0;
+  }
 }
+
+/* Largeurs minimales communes des colonnes des tableaux de données : libellé (nom, offre), texte (conditions),
+   note (renseignements courts, source). Un tableau les reprend plutôt que de fixer ses propres valeurs. */
+:root { --col-libelle: 13em; --col-texte: 18em; --col-note: 12em; }

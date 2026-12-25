@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
 import { dateLongue, type Locale } from "@/lib/i18n";
-import { MAJ_IDEES, ROUTES_IDEES } from "@/lib/pages-idees";
+import { MAJ_IDEES, MAJ_KIT_RH, ROUTES_IDEES } from "@/lib/pages-idees";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
 import { buttonVariants } from "@/components/ui/button";
 import { ESPACE_FINE as T } from "@/lib/nombres";
@@ -44,7 +44,7 @@ const TXT = {
     ],
     rappel: "Vous cherchez aussi une assurance accidents (LAA) ou une perte de gain maladie pour votre entreprise ? Un conseiller peut vous rappeler. ",
     lienEntreprises: "Les assurances obligatoires et facultatives d’une PME sont décrites dans le guide Entreprises.",
-    maj: `Mis à jour le ${dateLongue(MAJ_IDEES, "fr")}. Sources${T}: Fedlex (LAMal, OLAA), CLEISS, canton de Genève.`,
+    maj: `Mis à jour le ${dateLongue(MAJ_KIT_RH, "fr")}. Sources${T}: Fedlex (LAMal, OLAA), CLEISS, canton de Genève.`,
   },
   en: {
     titre: "HR kit: health insurance for cross-border staff (PDF)",
@@ -63,7 +63,7 @@ const TXT = {
     ],
     rappel: "Also looking for accident insurance (LAA) or sickness daily allowance cover for your company? An adviser can call you back. ",
     lienEntreprises: "The compulsory and optional insurance of a small business is described in the Business guide.",
-    maj: `Updated on ${dateLongue(MAJ_IDEES, "en")}. Sources: Fedlex (LAMal, OLAA), CLEISS, canton of Geneva.`,
+    maj: `Updated on ${dateLongue(MAJ_KIT_RH, "en")}. Sources: Fedlex (LAMal, OLAA), CLEISS, canton of Geneva.`,
   },
 };
 
@@ -71,7 +71,7 @@ const FAQ: Record<Locale, FaqOutil[]> = {
   fr: [
     {
       q: `Quel délai pour un frontalier qui vit en France${T}?`,
-      a: ["Il a trois mois dès le début de son activité en Suisse pour choisir entre la LAMal et l’assurance maladie française (art. 3, al. 3, LAMal ; CLEISS). Ce choix est en principe irrévocable. À Genève, la personne qui ne renvoie pas le formulaire du Service de l’assurance-maladie dans ce délai est affiliée d’office à la LAMal."],
+      a: ["Ressortissant suisse ou de l’UE, il a trois mois dès le début de son activité en Suisse pour choisir entre la LAMal et l’assurance maladie française (art. 3, al. 3, LAMal ; CLEISS). Ce choix est en principe irrévocable. Pour les autres nationalités, dont l’AELE et le Royaume-Uni, des règles particulières s’appliquent (OFSP). À Genève, le frontalier titulaire du droit d’option qui ne renvoie pas le formulaire du Service de l’assurance-maladie dans ce délai est affilié d’office à la LAMal."],
     },
     {
       q: `Quel délai pour une personne qui s’installe en Suisse${T}?`,
@@ -94,7 +94,7 @@ const FAQ: Record<Locale, FaqOutil[]> = {
   en: [
     {
       q: "What deadline applies to a cross-border worker living in France?",
-      a: ["They have three months from the start of their work in Switzerland to choose between LAMal and French health insurance (art. 3 para. 3 LAMal; CLEISS). The choice is in principle irrevocable. In Geneva, anyone who does not return the cantonal health insurance office’s form within this period is enrolled in LAMal automatically."],
+      a: ["Swiss and EU nationals have three months from the start of their work in Switzerland to choose between LAMal and French health insurance (art. 3 para. 3 LAMal; CLEISS). The choice is in principle irrevocable. Other nationalities, including EFTA and the UK, follow specific rules (FOPH). In Geneva, a cross-border worker entitled to the option who does not return the cantonal health insurance office’s form within this period is enrolled in LAMal automatically."],
     },
     {
       q: "What deadline applies to someone moving to Switzerland?",
@@ -134,7 +134,7 @@ export function PageKitRh({ l }: { l: Locale }) {
     inLanguage: lang === "fr" ? "fr-CH" : "en",
     encodingFormat: "application/pdf",
     url: abs(PDF_KIT[lang]),
-    dateModified: MAJ_IDEES,
+    dateModified: MAJ_KIT_RH,
     publisher: { "@id": ORG_ID },
   });
   const LD = graph(
@@ -148,7 +148,7 @@ export function PageKitRh({ l }: { l: Locale }) {
       isPartOf: { "@id": WEBSITE_ID },
       publisher: { "@id": ORG_ID },
       datePublished: MAJ_IDEES,
-      dateModified: MAJ_IDEES,
+      dateModified: MAJ_KIT_RH,
       breadcrumb: { "@id": `${URL_}#breadcrumb` },
       hasPart: [{ "@id": `${URL_}#pdf-fr` }, { "@id": `${URL_}#pdf-en` }],
       citation: Object.values(FED),

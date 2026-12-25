@@ -7,26 +7,32 @@ import { autreLangue, equivalent, pageParSlug, toutesLesPages } from "@/lib/cont
 import { porteDePage } from "@/lib/demande";
 import { CorpsAvecAppel } from "@/components/demande/corps-avec-appel";
 import { PRODUITS_LIES, rubriqueDePage } from "@/lib/landing";
+import { COMPTES_3A } from "@/lib/taux3a";
+import { NB_INSTITUTIONS } from "@/lib/tauxlp";
+import { CONFIANCE } from "@/lib/confiance";
+import ASS3A from "@/data/assureurs-3a-3b.json";
+import { enLettres, libelleSubsides } from "@/lib/couverture";
 
 /* Guides in English (content/en/*.md), served under /en/. Each file names its French page (`fr`). */
 const RUBRIQUES = { particuliers: "personal insurance", entreprises: "business insurance", situations: "situations", legal: "information" } as const;
 const OUTILS_LIES: Record<string, { href: string; titre: string; detail: string }> = {
   "simulateur-frontalier": { href: OUTILS_EN.simulateur, titre: "Cross-border worker: LAMal or French health insurance?", detail: "Calculator, 2027 premiums" },
   "primes-ue": { href: OUTILS_EN.primesUe, titre: "2027 Swiss premiums for EU residents", detail: "By country and insurer, FOPH data" },
-  subsides: { href: OUTILS_EN.subsides, titre: "2027 health insurance subsidies", detail: "Official scales for six cantons, estimate" },
+  subsides: { href: OUTILS_EN.subsides, titre: "2027 health insurance subsidies", detail: `${libelleSubsides("en")}. Valais: information only.` },
   "comparateur-primes": { href: OUTILS_EN.comparateur, titre: "Compare 2027 LAMal premiums", detail: "Approved premiums, lowest to highest" },
   "lettre-resiliation": { href: OUTILS_EN.lettre, titre: "Cancellation letter", detail: "Deadline and a letter ready to print" },
-  "taux-3a": { href: OUTILS_EN.taux3a, titre: "Pillar 3a accounts: interest rates", detail: "17 banks, rates read on their own pages" },
-  "taux-libre-passage": { href: OUTILS_EN.tauxLibrePassage, titre: "Vested benefits accounts: interest rates", detail: "23 institutions, rates read on their own pages" },
+  "taux-3a": { href: OUTILS_EN.taux3a, titre: "Pillar 3a accounts: interest rates", detail: `${COMPTES_3A.length} banks, rates read on their own pages` },
+  "taux-libre-passage": { href: OUTILS_EN.tauxLibrePassage, titre: "Vested benefits accounts: interest rates", detail: `${NB_INSTITUTIONS} institutions, rates read on their own pages` },
   "economie-impot-3a": { href: OUTILS_EN.impot3a, titre: "Pillar 3a tax savings", detail: "French-speaking Switzerland, 2026 tax scales" },
   "somme-menage": { href: OUTILS_EN.sommeMenage, titre: "Work out your household sum insured", detail: "Three questions, Baloise and Zurich methods" },
   "caisses-chiffres": { href: OUTILS_EN.caissesChiffres, titre: "Swiss health insurers in figures", detail: "Insured, administrative costs and solvency, FOPH 2024" },
   "historique-3a": { href: PAGES_DONNEES_EN.historique3a, titre: "Pillar 3a rate history", detail: "SNB mean since 2017, Monday surveys" },
   "communes-3a": { href: PAGES_DONNEES_EN.communes3a, titre: "Pillar 3a tax savings by municipality", detail: "Every municipality in Romandy, 2026 tax scales" },
   "barometre-primes": { href: "/en/health-insurance/premium-barometer/", titre: "2027 LAMal premium barometer", detail: "Six French-speaking cantons, increase and gaps, FOPH" },
-  "primes-regions": { href: PAGES_DONNEES_EN.regions, titre: "2027 LAMal premiums by region", detail: "Median and quartiles of the ten regions in Romandy" },
+  "primes-regions": { href: PAGES_DONNEES_EN.regions, titre: "2027 LAMal premiums by region", detail: `Median and quartiles of the ${enLettres(CONFIANCE.regions, "en")} regions in Romandy` },
   "chiffres-cles": { href: PAGES_DONNEES_EN.chiffres, titre: "Key figures 2027", detail: "Premiums, pillar 3a, deadlines: dated and sourced" },
-  "garanties-pj": { href: OUTILS_EN.garantiesPj, titre: "Legal protection: what the policies cover", detail: "12 policies read in their terms, no ranking" },
+  "assurance-3a": { href: OUTILS_EN.assurance3a, titre: "Pillar 3a and 3b with an insurer", detail: `${ASS3A.assureurs.length} life insurers, policies read in their public documents, no ranking` },
+  "garanties-pj": { href: OUTILS_EN.garantiesPj, titre: "Legal protection: what the policies cover", detail: `${CONFIANCE.contratsPj} policies read in their terms, no ranking` },
 };
 
 type Params = { slug: string[] };

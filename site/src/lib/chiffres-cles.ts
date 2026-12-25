@@ -10,12 +10,19 @@ import * as C from "@/lib/engines/communes-3a";
 import * as H from "@/lib/engines/historique-3a";
 import { PUBLIE_LE_SNB, SNB_3A, SOURCE_SNB, decimalesSnb, moisTexte, reperes as reperesSnb } from "@/lib/engines/taux-snb";
 import { DATE_PRIMES } from "@/lib/date-primes";
+import { CONDITION_JUILLET, aujourdhuiZurich, calendrierLamal, majuscule } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
+import { dateTexte } from "@/lib/dates";
 import { abs } from "@/lib/site";
 import { OUTILS, OUTILS_EN, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
 import { chf, pct, ESPACE_FINE as N } from "@/lib/nombres";
 
 const dc = (iso: string) => iso.split("-").reverse().join(".");
+/* Délais LAMal au jour du build (Zurich) : un délai passé n'est jamais donné comme à venir. */
+const CAL = calendrierLamal(aujourdhuiZurich());
+const DELAIS_FR = textesDelais(aujourdhuiZurich(), "fr");
+const DELAIS_EN = textesDelais(aujourdhuiZurich(), "en");
 
 export type Source = { label: string; url: string };
 export type Fait = { id: string; texte: string; validite: string; sources: Source[]; methode: string };
@@ -225,24 +232,26 @@ export function groupes(l: Locale): Groupe[] {
       id: "delais",
       question: fr ? `Quels délais faut-il connaître pour 2027${N}?` : "Which deadlines matter for 2027?",
       reponse: fr
-        ? `Pour changer d’assurance de base au 1er janvier 2027, la résiliation doit être reçue par l’assureur au plus tard le 30 novembre 2026 (art. 7, al. 2, LAMal). Les autres délais dépendent de la situation : complémentaire, frontalier, arrivée en Suisse ou versement 3a.`
-        : "To switch basic health insurance on 1 January 2027, the insurer must receive the cancellation by 30 November 2026 at the latest (art. 7(2) LAMal). Other deadlines depend on the situation: supplementary insurance, cross-border work, moving to Switzerland or a 3a payment.",
+        ? `${DELAIS_FR.essentiel} Les autres délais dépendent de la situation : complémentaire, frontalier, arrivée en Suisse ou versement 3a.`
+        : `${DELAIS_EN.essentiel} Other deadlines depend on the situation: supplementary insurance, cross-border work, moving to Switzerland or a 3a payment.`,
       faits: [
         {
           id: "resiliation-lamal-30-novembre",
           texte: fr
-            ? `Pour changer d’assurance de base au 1er janvier 2027, la lettre de résiliation doit parvenir à l’assureur au plus tard le 30 novembre 2026 (art. 7, al. 2, LAMal).`
-            : "To switch basic health insurance on 1 January 2027, the cancellation letter must reach the insurer by 30 November 2026 at the latest (art. 7(2) LAMal).",
-          validite: fr ? "Valable jusqu’au 30 novembre 2026, pour un changement au 1er janvier 2027." : "Valid until 30 November 2026, for a switch on 1 January 2027.",
+            ? `Pour changer d’assurance de base au ${dateTexte(CAL.janvier.debut, "fr")}, la lettre de résiliation doit parvenir à l’assureur au plus tard le ${dateTexte(CAL.janvier.dl, "fr")} (art. 7, al. 2, LAMal).`
+            : `To switch basic health insurance on ${dateTexte(CAL.janvier.debut, "en")}, the cancellation letter must reach the insurer by ${dateTexte(CAL.janvier.dl, "en")} at the latest (art. 7(2) LAMal).`,
+          validite: fr ? `Valable jusqu’au ${dateTexte(CAL.janvier.dl, "fr")}, pour un changement au ${dateTexte(CAL.janvier.debut, "fr")}.` : `Valid until ${dateTexte(CAL.janvier.dl, "en")}, for a switch on ${dateTexte(CAL.janvier.debut, "en")}.`,
           sources: [S.lamal7()],
           methode: fr ? "Délai légal ; la date de réception compte, pas celle de l’envoi." : "Statutory deadline; the date of receipt counts, not the date of posting.",
         },
         {
           id: "resiliation-lamal-30-juin",
           texte: fr
-            ? `Avec la franchise de 300${N}CHF et le modèle standard, l’assurance de base peut aussi être résiliée pour le 30 juin, par une lettre reçue au plus tard le 31 mars (art. 7, al. 1, LAMal).`
-            : "With the CHF 300 deductible and the standard model, basic insurance can also be cancelled for 30 June, by a letter received by 31 March at the latest (art. 7(1) LAMal).",
-          validite: fr ? "Règle permanente ; prochaine échéance le 31 mars 2027 pour le 30 juin 2027." : "Permanent rule; next deadline 31 March 2027 for 30 June 2027.",
+            ? `${majuscule(CONDITION_JUILLET.fr.avec)}, l’assurance de base peut aussi être résiliée pour le 30 juin, par une lettre reçue au plus tard le 31 mars (art. 7, al. 1, LAMal).`
+            : `${majuscule(CONDITION_JUILLET.en.avec)}, basic insurance can also be cancelled for 30 June, by a letter received by 31 March at the latest (art. 7(1) LAMal).`,
+          validite: fr
+            ? `Règle permanente${N}; prochaine échéance le ${dateTexte(CAL.juillet.dl, "fr")} pour le ${dateTexte(new Date(CAL.juillet.debut.getFullYear(), 5, 30), "fr")}.`
+            : `Permanent rule; next deadline ${dateTexte(CAL.juillet.dl, "en")} for ${dateTexte(new Date(CAL.juillet.debut.getFullYear(), 5, 30), "en")}.`,
           sources: [S.lamal7()],
           methode: fr ? "Délai légal." : "Statutory deadline.",
         },
@@ -258,8 +267,8 @@ export function groupes(l: Locale): Groupe[] {
         {
           id: "frontaliers-droit-option",
           texte: fr
-            ? `Une personne qui vit en France et commence à travailler en Suisse a 3 mois dès le début de son activité pour choisir entre la LAMal et l’assurance maladie française (droit d’option).`
-            : "A person living in France who starts working in Switzerland has three months from the start of work to choose between LAMal and French health insurance (right of option).",
+            ? `Une personne de nationalité suisse ou d’un État de l’UE qui vit en France et commence à travailler en Suisse a 3 mois dès le début de son activité pour choisir entre la LAMal et l’assurance maladie française (droit d’option).`
+            : "A Swiss or EU national living in France who starts working in Switzerland has three months from the start of work to choose between LAMal and French health insurance (right of option).",
           validite: fr ? "Règle permanente." : "Permanent rule.",
           sources: [S.cleiss(l), S.lamal3()],
           methode: fr ? "Délai fixé par l’accord sur la libre circulation, décrit par le CLEISS ; en principe irrévocable." : "Deadline set under the free movement agreement, as described by CLEISS; in principle irrevocable.",

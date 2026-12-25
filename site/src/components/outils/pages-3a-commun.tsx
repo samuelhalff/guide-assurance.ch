@@ -1,4 +1,4 @@
-import { FRAIS_COMPTES, FRAIS_VERIFIE_LE, TITRES_3A } from "@/lib/frais3a";
+import { FRAIS_COMPTES, TITRES_3A, TITRES_LUS_LE, fraisComptesLus } from "@/lib/frais3a";
 import * as I from "@/lib/engines/impot3a";
 import { COMPTES_3A, RELEVE_LE, dateCh } from "@/lib/taux3a";
 import { nombre as formaterNombre } from "@/lib/nombres";
@@ -13,7 +13,8 @@ export const P27 = I.PLAFONDS["2027"];
 export const NB = COMPTES_3A.length;
 export const RELEVE = dateCh(RELEVE_LE);
 export const NT = TITRES_3A.length;
-export const FRAIS_LE = dateCh(FRAIS_VERIFIE_LE);
+export const TITRES_LE = dateCh(TITRES_LUS_LE);
+export const FRAIS_COMPTES_LUS = { fr: fraisComptesLus("fr"), en: fraisComptesLus("en") };
 export const GRATUITS = COMPTES_3A.filter((c) => FRAIS_COMPTES[c.id]?.tenue_chf === 0).length;
 export const mediane = (() => {
   const t = COMPTES_3A.map((c) => c.taux).sort((a, b) => a - b);

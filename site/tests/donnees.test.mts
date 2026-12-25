@@ -9,6 +9,7 @@ import * as C from "../src/lib/engines/communes-3a.ts";
 import * as R from "../src/lib/engines/regions-primes.ts";
 import * as P from "../src/lib/engines/primes.ts";
 import * as Fr from "../src/lib/engines/frais3a.ts";
+import * as R3 from "../src/lib/engines/releves-3a.ts";
 
 let n = 0;
 const t = (nom: string, fn: () => void) => {
@@ -93,7 +94,7 @@ t("régions : valeurs relevées sur le résumé du comparateur (chef-lieu, adult
     assert.strictEqual(Math.round(p.min * 100), c.profils[0].premiere, `${r.cle} première offre`);
     assert.strictEqual(p.n, c.nombre, `${r.cle} nombre d'offres`);
   }
-  assert.strictEqual(R.hashComparateur(R.REGIONS[0], R.PROFILS[0]), "#npa=1201&p=1990.300.1");
+  assert.strictEqual(R.hashComparateur(R.REGIONS[0], R.PROFILS[0]), "#lieu=GE.0&q=Gen%C3%A8ve&p=1990.300.1"); // région et nom du chef-lieu, jamais de NPA : P.ecrireHashProfil
 });
 
 t("historique des taux 3a : relevés datés, 17 comptes, notes BNS encadrées par des relevés", () => {
@@ -152,6 +153,50 @@ t("frais 3a : formats", () => {
   assert.strictEqual(Fr.partActions({ actions_min_pct: null, actions_max_pct: 97 }, true), "up to 97%");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 50, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, transfert ou clôture 50\u00A0CHF.");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: null, transfert_chf: null, note_fr: "", note_en: "", url: "", lu_le: "" }, true), "Account fee not published, transfer fee not published.");
+});
+
+/* Fraîcheur des taux 3a : la date affichée est celle du dernier relevé du lundi (historique), pas celle du premier relevé ;
+   les taux affichés sont ceux de ce dernier relevé ; un taux inchangé est dit inchangé depuis le premier relevé. */
+t("relevés 3a : dernier contrôle, date par banque, changements tirés de l'historique", () => {
+  const e = R3.etatReleves([
+    { date: "2026-01-05", comptes: [{ id: "a", taux: 0.5 }, { id: "b", taux: 0.2 }] },
+    { date: "2026-01-12", comptes: [{ id: "a", taux: 0.5 }, { id: "b", taux: 0.3 }] },
+    { date: "2026-01-19", comptes: [{ id: "a", taux: 0.5, lu_le: "2026-01-12" }, { id: "b", taux: 0.3 }] },
+  ]);
+  assert.strictEqual(e.dernier, "2026-01-19");
+  assert.strictEqual(e.premier, "2026-01-05");
+  assert.deepStrictEqual(e.comptes.a, { taux: 0.5, verifie_le: "2026-01-12", depuis: "2026-01-05", change: false });
+  assert.deepStrictEqual(e.comptes.b, { taux: 0.3, verifie_le: "2026-01-19", depuis: "2026-01-12", change: true });
+  assert.strictEqual(e.dernierChangement, "2026-01-12");
+  assert.strictEqual(R3.etatReleves([{ date: "2026-01-05", comptes: [{ id: "a", taux: 1 }] }, { date: "2026-01-12", comptes: [{ id: "a", taux: 1 }] }]).dernierChangement, null);
+  const h = lire("../src/data/taux-3a-historique.json");
+  const reel = R3.etatReleves(h.releves);
+  assert.strictEqual(reel.dernier, h.releves.map((r: { date: string }) => r.date).sort().pop());
+  const actuel = lire("../src/data/taux-3a.json");
+  assert.ok(actuel.releve_le <= reel.dernier, "taux-3a.json plus récent que l'historique");
+  for (const c of actuel.comptes) assert.strictEqual(reel.comptes[c.id]?.taux, c.taux, `${c.id} : taux affiché ≠ dernier relevé de l'historique`);
+});
+
+/* Résumé des frais de sortie : il ne nomme que ce que le tarif cité nomme (extrait relevé). Un tarif qui ne parle que de
+   clôture ne devient pas « transfert ou clôture », un tarif qui ne parle que de transfert non plus. */
+t("frais 3a : le résumé des frais de sortie suit le libellé du tarif", () => {
+  const frais = lire("../src/data/frais-3a.json");
+  for (const [id, f] of Object.entries(frais.comptes) as [string, Fr.FraisCompte & { extrait: string }][]) {
+    if (f.transfert_chf === null) continue;
+    const transfert = /transf/i.test(f.extrait), cloture = /cl[ôo]ture|lib[ée]ration|saldierung|aufl[öo]sung|r[ée]siliation|retrait|solde de compte/i.test(f.extrait);
+    /* Chaque frais chiffré (gratuit compris) dit ce que le tarif nomme, sauf si le tarif nomme les deux. */
+    if (!(transfert && cloture)) assert.ok(f.sortie, `${id} : frais de sortie ${f.transfert_chf} CHF sans « sortie » alors que le tarif ne nomme pas transfert et clôture`);
+    for (const en of [false, true]) {
+      const r = Fr.resumeFraisCompte(f, en);
+      if (f.transfert_chf === 0 && !transfert) assert.ok(!/transfert (?:ou clôture )?gratuit|free transfer/i.test(r), `${id} : « ${r} » dit le transfert gratuit sans que le tarif le dise`);
+      if (!transfert) assert.ok(!/transfert \d|transfert ou|transfer \w*\s*(CHF|or)|or closure/i.test(r) || /non nommé|not named/.test(r), `${id} : « ${r} » nomme un transfert absent du tarif`);
+      if (!cloture) assert.ok(!/cl[ôo]ture|closure/i.test(r), `${id} : « ${r} » nomme une clôture absente du tarif`);
+      if (f.gratuit_retraite) assert.ok(/retraite|retirement/.test(r), `${id} : exception de la retraite absente du résumé`);
+    }
+  }
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture gratuite, transfert non nommé au tarif.");
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }, true), "Free account, free closure, transfer not named in the price list.");
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 120, sortie: "cloture", gratuit_retraite: true, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture 120\u00A0CHF (gratuite à l’âge de la retraite), transfert non nommé au tarif.");
 });
 
 console.log(`donnees : ${n} tests passés`);

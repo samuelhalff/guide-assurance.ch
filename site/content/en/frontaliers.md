@@ -2,16 +2,16 @@
 slug: /en/cross-border-workers/
 fr: /frontaliers/
 title: "Cross-border workers: LAMal or French insurance?"
-description: "France-Switzerland cross-border workers have 3 months to choose between LAMal and French health insurance. The choice is in principle irrevocable."
+description: "Swiss and EU cross-border workers living in France have 3 months to choose between LAMal and French insurance. The choice is final in principle."
 h1: "Cross-border workers: Swiss LAMal or French health insurance?"
 rubrique: situations
-updated: 2026-11-22
+updated: 2026-12-25
 landing:
   action: simulateur
   sujet: frontaliers
   objet: "your cross-border insurance"
   service: "Health insurance for cross-border workers (right of option)"
-  reponse: "You have 3 months from starting work in Switzerland to choose between LAMal and French insurance. The choice is in principle irrevocable and covers your household."
+  reponse: "If you are a Swiss or EU national, you have 3 months from starting work in Switzerland to choose between LAMal and French insurance (right of option, CLEISS); other nationalities, including EFTA and the UK, follow specific rules (FOPH). The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
   demandeTitre: "What do you need for the calculator?"
   varieTitre: "What weighs in the choice?"
   demande:
@@ -36,7 +36,7 @@ sources:
 outils: [simulateur-frontalier, primes-ue]
 faq:
   - q: "How long do you have to choose between LAMal and French insurance?"
-    a: "You have 3 months from the start of work in Switzerland (CLEISS, the French centre for European and international social security liaison). In Geneva, if no form is returned within this period, the person is enrolled in LAMal (compulsory basic health insurance) automatically."
+    a: "Swiss and EU nationals have 3 months from the start of work in Switzerland (CLEISS, the French centre for European and international social security liaison). In Geneva, a cross-border worker entitled to the option who has not returned the form within this period is enrolled in LAMal (compulsory basic health insurance) automatically. Other nationalities, including EFTA and the UK, follow specific rules (FOPH)."
   - q: "Can you change your mind after exercising the option right?"
     a: "In principle no, the choice is irrevocable. It can be made again only if you take up or resume work in Switzerland (for example after unemployment), if you settle in France or if you retire (official form, CLEISS)."
   - q: "With LAMal, must the whole family be with the same insurer?"
@@ -47,13 +47,13 @@ faq:
     a: "On priminfo.admin.ch, the FOPH (OFSP, Federal Office of Public Health) calculator, by choosing the country of residence. The Guide Assurance calculator uses these 2027 premiums for the 13 insurers offered to residents of France."
 ---
 
-If you live in France and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and binds your whole household. If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
+If you live in France, are a Swiss or EU national and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and also covers your dependent family members. A spouse who works in France or is also a cross-border worker has their own situation (see below). If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
 
 ## What is the deadline to choose?
 
 The deadline is **3 months from the start of your work in Switzerland** (CLEISS, the French centre for European and international social security liaison). The Swiss legal basis is art. 3 para. 3 LAMal, which extends the obligation to be insured to certain people living outside Switzerland.
 
-In Geneva, the Health Insurance Service asks new cross-border workers to return a form within 3 months. If you do not reply within this period, you are enrolled in LAMal automatically. On the French side, you declare the choice with the “Choice of health insurance system” form.
+In Geneva, the Health Insurance Service asks new cross-border workers to return a form within 3 months. If you are entitled to the option and do not reply within this period, you are enrolled in LAMal automatically. On the French side, you declare the choice with the “Choice of health insurance system” form.
 
 ## Can you change the choice later?
 
@@ -80,9 +80,9 @@ Not if you are an employed cross-border worker working at least **8 hours a week
 
 LAMal premiums for EU residents differ from those for Swiss residents, and priminfo.admin.ch publishes them country by country. For EU residents, the deductible and the co-payment follow special rules (art. 103 para. 6 and 7 OAMal, the Health Insurance Ordinance). In French insurance, Urssaf calculates the contribution on your income, after an allowance.
 
-In an example calculated by Guide Assurance, a household of four people pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen.
+In an example calculated by Guide Assurance, a household of four people living in France pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen. The household in this example: an employed cross-border worker insured without accident cover, a spouse with no paid work and two children aged 9 and 12, insured with accident cover ({{SOURCE_EXEMPLE_FOYER}}).
 
-The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. The calculation is done in your browser, and your figures do not reach us.
+The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the [13 insurers available to residents of France](https://www.priminfo.admin.ch/downloads/gesamtbericht_eu-2027.pdf) (FOPH report, PDF read on 24.11.2026), sorted by household premium. It also estimates the Urssaf contribution for your income. {{PRIVE_FRONTALIER}}
 
 ## What can you compare?
 
@@ -92,7 +92,7 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 
 ## What are the common pitfalls?
 
-1. In Geneva, letting the 3 months pass means automatic enrolment in LAMal.
+1. In Geneva, if you are entitled to the option, letting the 3 months pass means you are automatically enrolled in LAMal.
 2. With LAMal, the household total is what counts, so comparing per person gives the wrong figure.
 3. If you work 8 hours or more a week, accident cover in LAMal is superfluous, because the LAA already covers you.
 4. When the spouse works in France, the children come first under the French system, which changes the household calculation.
@@ -100,7 +100,7 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 
 ## Can you change LAMal insurer?
 
-Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: for a change on 1 January 2027, the letter must be received by 30 November 2026 at the latest. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
+Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: {{LAMAL_JANVIER}}. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
 
 ## What this page does not cover
 

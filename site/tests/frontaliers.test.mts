@@ -132,4 +132,59 @@ t('revenu négatif ramené à zéro, enfant de 19 ans au tarif jeune', () => {
   const c = P([{ naissance: 1985, revenu: -5 }, { naissance: 2008, enfant: true }]);
   assert.strictEqual(c.france.eur, 0); assert.strictEqual(c.assuresCH[1].classe, 'jeune');
 });
+// Saisie complète exigée (simulateur) : un revenu vide n'est pas un zéro, un taux vide n'est pas 1, pas de verdict avant.
+const S = (o) => ({ id: 1, enfant: false, naissance: '1985', situation: 'suisse', revenu: '60000', moinsDe8h: false, ...o });
+const V = (ps, tx = '0.93') => F.validerSaisie(ps, tx, 2027);
+t('deux frontaliers à 60 000 € : second revenu vide → aucun résultat', () => {
+  const v = V([S({}), S({ id: 2, naissance: '1986', revenu: '' })]);
+  assert.strictEqual(v.foyer, null);
+  assert.deepStrictEqual(v.manques, [{ id: 2, champ: 'revenu' }]);
+  const complet = V([S({}), S({ id: 2, naissance: '1986' })]);
+  assert.strictEqual(F.comparerFoyer(data, complet.foyer).france.eur, 3822 * 2);
+});
+t('revenu 0 déclaré : accepté, cotisation nulle', () => {
+  const v = V([S({ revenu: '0' })]);
+  assert.ok(v.foyer); assert.strictEqual(F.comparerFoyer(data, v.foyer).france.eur, 0);
+});
+t('revenu avec espaces et apostrophes', () => {
+  assert.strictEqual(F.lireMontant("60 000"), 60000); assert.strictEqual(F.lireMontant("60'000"), 60000);
+  assert.strictEqual(F.lireMontant(''), null); assert.strictEqual(F.lireMontant(' '), null); assert.strictEqual(F.lireMontant('abc'), null);
+  /* Saisie réelle (filtre de frappe puis lecture) : les décimales ne sont jamais collées aux francs. */
+  const saisie = (x: string) => F.lireMontant(x);
+  /* Saisie jugée entière : un long préfixe valide suivi de « + 500 » est refusé, jamais tronqué en montant valide. */
+  for (const x of ['12345678901234567890 + 500', "123'456'789'012'345'678 + 500", '1234567890123456789012345.5 + 1']) assert.strictEqual(saisie(x), null, x);
+  assert.strictEqual(F.lireTaux('0.9351 + 1'), null);
+  assert.strictEqual(saisie('30000,50'), 30000.5); assert.strictEqual(saisie('30000.50'), 30000.5);
+  assert.strictEqual(saisie("30'000.50"), 30000.5); assert.strictEqual(saisie('30’000,5'), 30000.5); assert.strictEqual(saisie('30 000,50'), 30000.5);
+  assert.strictEqual(saisie('55000'), 55000); assert.strictEqual(saisie(' 55000 '), 55000);
+  /* Formats non admis : refusés tels quels, jamais des chiffres recollés. */
+  for (const x of ['CHF 55000', '60.000', '1,234,567', '30000,', '30000-50', '30 000 + 500', '3 0000', '30000,505', '-500', '5e4', '30’00'])
+    assert.strictEqual(saisie(x), null, x);
+  /* Taux de change : règle propre, jusqu'à quatre décimales, 0,5 à 2. */
+  for (const [x, v] of [['0.93', 0.93], ['0,935', 0.935], ['1.025', 1.025], ['0.9351', 0.9351], ['1', 1]] as const) assert.strictEqual(F.lireTaux(x), v, x);
+  for (const x of ['0.4', '2.5', '0.93512', '0..9', '0,9-3', '']) assert.strictEqual(F.lireTaux(x), null, x);
+});
+t('taux de change vide ou invalide : jamais 1, aucun résultat', () => {
+  for (const tx of ['', '.', '0', '0.0', '15', 'x']) {
+    const v = V([S({})], tx);
+    assert.strictEqual(v.foyer, null, tx);
+    assert.deepStrictEqual(v.manques, [{ id: null, champ: 'taux' }], tx);
+  }
+  assert.strictEqual(V([S({})], '0,93').foyer.tauxEurChf, 0.93);
+});
+t('années incomplètes ou hors bornes : personne signalée, pas omise', () => {
+  const v = V([S({}), S({ id: 2, enfant: true, naissance: '201', revenu: '' }), S({ id: 3, situation: 'sans', naissance: '', revenu: '' })]);
+  assert.strictEqual(v.foyer, null);
+  assert.deepStrictEqual(v.manques, [{ id: 2, champ: 'naissance' }, { id: 3, champ: 'naissance' }]);
+  assert.deepStrictEqual(V([S({ naissance: '2030' })]).manques, [{ id: 1, champ: 'naissance' }]);
+});
+t('proches sans activité et enfants : pas de revenu demandé', () => {
+  const v = V([S({}), S({ id: 2, situation: 'sans', naissance: '1987', revenu: '' }), S({ id: 3, enfant: true, naissance: '2016', revenu: '' })]);
+  assert.ok(v.foyer); assert.strictEqual(F.comparerFoyer(data, v.foyer).assuresCH.length, 3);
+});
+t('moteur : revenu manquant ou taux invalide refusés', () => {
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0.93, personnes: [{ naissance: 1985 }] }));
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0.93, personnes: [{ naissance: 1985, revenu: 60000 }, { naissance: 1986, situation: 'suisse' }] }));
+  assert.throws(() => F.comparerFoyer(data, { annee: 2027, tauxEurChf: 0, personnes: [{ naissance: 1985, revenu: 60000 }] }));
+});
 console.log(n + ' tests OK');

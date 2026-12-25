@@ -25,12 +25,12 @@ import { bornesQuand, champsDetails, erreursDetails, type Details } from "@share
 import { ChampTelephone, verifierTelephone } from "@/components/demande/champ-telephone";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE_ENVOYEE, TEXTE_CTA, effacerPreremplissage, estPorte, lirePreremplissage } from "@/lib/demande";
+import { anneeNaissanceValide, dureeOuverture, emailValide, envoyerDemande, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
+import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, effacerPreremplissage, estPorte, lirePreremplissage } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Depliable } from "@/components/controle-depliable";
-import { Interrupteur } from "@/components/controle-interrupteur";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,7 +42,8 @@ type Ecran = 1 | 2 | 3 | "hors-suisse";
 
 /* Typographie française des libellés partagés : espace fine insécable avant ; : ? ! */
 export const typo = (s: string, locale: Locale) => (locale === "fr" ? s.replace(/ ([;:?!])/g, `${NB}$1`) : s);
-const ANNEE = new Date().getFullYear();
+/* Année de naissance la plus récente acceptée par le contrat (même horloge UTC que shared/demande/schema.ts). */
+const ANNEE = new Date().getUTCFullYear();
 
 const T = {
   fr: {
@@ -60,8 +61,6 @@ const T = {
     oui: "Oui",
     non: "Non",
     horsTitre: "Nous ne pouvons pas encore vous aider",
-    horsGuides: "Lire le guide des frontaliers",
-    horsSimu: "Ouvrir le simulateur frontalier",
     horsRetour: "Modifier ma réponse",
     nom: "Nom complet",
     email: "E-mail",
@@ -76,6 +75,7 @@ const T = {
       porte: "Choisissez un domaine.",
       besoin: "Choisissez au moins une option.",
       npa: "Entrez un NPA à 4 chiffres.",
+      suisse: "Répondez à cette question pour continuer.",
       annee: `Entrez une année entre 1900 et ${ANNEE}.`,
       personnes: "Choisissez le nombre de personnes.",
       nom: "Entrez votre nom et votre prénom.",
@@ -107,8 +107,6 @@ const T = {
     oui: "Yes",
     non: "No",
     horsTitre: "We cannot help you yet",
-    horsGuides: "Read the cross-border guide",
-    horsSimu: "Open the cross-border calculator",
     horsRetour: "Change my answer",
     nom: "Full name",
     email: "Email",
@@ -123,6 +121,7 @@ const T = {
       porte: "Choose an area.",
       besoin: "Choose at least one option.",
       npa: "Enter a 4-digit postcode.",
+      suisse: "Answer this question to continue.",
       annee: `Enter a year between 1900 and ${ANNEE}.`,
       personnes: "Choose the number of people.",
       nom: "Enter your first and last name.",
@@ -141,10 +140,6 @@ const T = {
   },
 } as const;
 
-const LIENS_HORS = {
-  fr: { guide: "/frontaliers/", simu: "/simulateur-frontalier/" },
-  en: { guide: "/en/cross-border-workers/", simu: "/en/cross-border-calculator/" },
-};
 
 /* Clés : champs fixes, ou « d:<code> » pour une question propre à la porte. */
 type Erreurs = Partial<Record<string, string>>;
@@ -213,7 +208,8 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
   const [npa, setNpa] = useState("");
   const [annee, setAnnee] = useState("");
   const [personnes, setPersonnes] = useState<number | null>(null);
-  const [enSuisse, setEnSuisse] = useState(true);
+  /* « J’habite en Suisse » : aucune réponse par défaut ; seule une réponse « Oui » du visiteur déclare la résidence. */
+  const [enSuisse, setEnSuisse] = useState<boolean | null>(null);
   const [nom, setNom] = useState("");
   const [tel, setTel] = useState("");
   const [email, setEmail] = useState("");
@@ -315,10 +311,10 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       else if (!besoin.length) e.besoin = def?.besoinUnique ? t.err.choix : t.err.besoin;
       Object.assign(e, erreursPorte(1));
     }
-    if (n === 2 && enSuisse) {
-      if (!/^\d{4}$/.test(npa)) e.npa = t.err.npa;
-      const a = Number(annee);
-      if (profil.annee && (!/^\d{4}$/.test(annee) || a < 1900 || a > ANNEE)) e.annee = t.err.annee;
+    if (n === 2 && enSuisse === null) e.suisse = t.err.suisse;
+    if (n === 2 && enSuisse === true) {
+      if (!npaValide(npa)) e.npa = t.err.npa;
+      if (profil.annee && (!/^\d{4}$/.test(annee) || !anneeNaissanceValide(Number(annee)))) e.annee = t.err.annee;
       if (profil.personnes && !personnes) e.personnes = t.err.personnes;
       Object.assign(e, erreursPorte(2));
     }
@@ -327,7 +323,7 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       const tl = verifierTelephone(tel, locale);
       if (tl.erreur) e.tel = tl.erreur;
       Object.assign(e, erreursPorte(3));
-      if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) e.email = t.err.email;
+      if (email.trim() && !emailValide(email)) e.email = t.err.email;
       if (!accord) e.consent = t.err.consent;
       if (avecSante && !accordSante) e.sante = t.err.sante;
     }
@@ -349,15 +345,37 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       focusErreur();
       return;
     }
-    if (n === 2 && !enSuisse) setEcran("hors-suisse");
+    if (n === 2 && enSuisse === false) setEcran("hors-suisse");
     else setEcran((n + 1) as 2 | 3);
   }
 
+  /* Premier champ invalide visible (jamais l'<input> natif masqué d'un groupe de boutons). */
   function focusErreur() {
-    requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>("[aria-invalid='true'], .groupe-invalide input");
-      el?.focus();
-    });
+    requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
+  }
+
+  /* Refus du validateur du contrat → message sur le champ concerné et écran où il se trouve. */
+  function erreursDuContrat(chemins: string[]): { e: Erreurs; ecran: 1 | 2 | 3 } {
+    const e: Erreurs = {};
+    let ecranMin: 1 | 2 | 3 = 3;
+    const sur = (k: string, msg: string, n: 1 | 2 | 3) => {
+      e[k] = msg;
+      if (n < ecranMin) ecranMin = n;
+    };
+    for (const c of chemins) {
+      if (c === "contact.email") sur("email", t.err.email, 3);
+      else if (c === "contact.fullName") sur("nom", t.err.nom, 3);
+      else if (c === "contact.phone") sur("tel", verifierTelephone(tel, locale).erreur ?? t.err.autre, 3);
+      else if (c === "residence.npa") sur("npa", t.err.npa, 2);
+      else if (c === "residence.birthYear" || (c === "residence" && profil.annee && !anneeNaissanceValide(Number(annee)))) sur("annee", t.err.annee, 2);
+      else if (c === "residence.householdSize") sur("personnes", t.err.personnes, 2);
+      else if (c.startsWith("besoin")) sur("besoin", t.err.besoin, 1);
+      else if (c.startsWith("details.") && porte) {
+        const champ = champsDetails(porte).find((x) => x.code === c.slice(8));
+        if (champ) sur(`d:${champ.code}`, t.err.choix, champ.ecran === 0 ? 1 : (champ.ecran as 1 | 2 | 3));
+      }
+    }
+    return { e, ecran: ecranMin };
   }
 
   async function envoyer(ev: React.FormEvent) {
@@ -400,11 +418,31 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const { e: e2, ecran: n } = erreursDuContrat(refus);
+      if (Object.keys(e2).length) {
+        setErreurs(e2);
+        if (n !== 3) setEcran(n);
+        focusErreur();
+      } else setEchec(t.err.autre);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse: enSuisse === true });
+      if ("refus" in r) {
+        setEcran(2);
+        setErreurs({ suisse: t.err.suisse });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(FUNNEL_EVENTS.envoyee, { porte }, true);
         marquerLead(porte);
@@ -448,6 +486,10 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
 
         {ecran === 1 ? (
           <section aria-labelledby="titre-ecran">
+            <p className="aide">
+              {TEXTE_CTA[locale].rassurance}{" "}
+              {locale === "fr" ? "Indiquez votre besoin, puis votre lieu de résidence et vos coordonnées." : "Tell us what you need, then where you live and how to reach you."}
+            </p>
             {!porteFixee ? (
               <fieldset className={erreurs.porte ? "groupe-invalide" : undefined} aria-describedby={erreurs.porte ? "err-porte" : undefined}>
                 <legend>
@@ -521,11 +563,21 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
         {ecran === 2 ? (
           <section aria-labelledby="titre-ecran">
             <h1 id="titre-ecran" ref={titre} tabIndex={-1}>{ETAPES[locale][1]}</h1>
-            <div className="bascule-ligne">
-              <span id="lib-suisse">{RESIDENCE.question[locale]}</span>
-              <Interrupteur checked={enSuisse} onChange={setEnSuisse} labelledBy="lib-suisse" texteOui={t.oui} texteNon={t.non} />
-            </div>
-            {enSuisse ? (
+            <fieldset className={erreurs.suisse ? "groupe-invalide" : undefined} aria-describedby={erreurs.suisse ? "err-suisse" : undefined}>
+              <legend className="legende-champ" id="lib-suisse">{RESIDENCE.question[locale]}</legend>
+              <ChoixBoutons
+                variante="puce"
+                className="puces"
+                name="habite-suisse"
+                labelledBy="lib-suisse"
+                invalid={!!erreurs.suisse}
+                value={enSuisse === null ? null : enSuisse ? "oui" : "non"}
+                onChange={(v) => setEnSuisse(v === "oui")}
+                options={[{ value: "oui", label: t.oui }, { value: "non", label: t.non }]}
+              />
+              <Erreur id="err-suisse" msg={erreurs.suisse} />
+            </fieldset>
+            {enSuisse === true ? (
               <>
                 <div className="champ">
                   <label htmlFor="npa">{t.npa}</label>
@@ -573,8 +625,9 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
             <h1 id="titre-ecran" ref={titre} tabIndex={-1}>{t.horsTitre}</h1>
             <p>{RESIDENCE.francaisInfo[locale]}</p>
             <ul>
-              <li><a href={LIENS_HORS[locale].guide}>{t.horsGuides}</a></li>
-              <li><a href={LIENS_HORS[locale].simu}>{t.horsSimu}</a></li>
+              {RESSOURCES_HORS_SUISSE[locale].map((r) => (
+                <li key={r.href}><a href={r.href}>{r.texte}</a></li>
+              ))}
             </ul>
             <div className="actions-demande">
               <Button type="button" variant="outline" className="flex-none" onClick={() => setEcran(2)}>

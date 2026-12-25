@@ -4,7 +4,7 @@ title: "Listes non payantes et aucun contrat recommandé"
 description: "Guide Assurance ne vend aucune place dans ses listes, trie les offres selon un critère affiché et ne recommande aucun contrat. Le rappel est décrit ici."
 h1: "Nos liens avec les assureurs et les courtiers"
 rubrique: legal
-updated: 2026-11-22
+updated: 2026-12-25
 sources:
   - { label: "Art. 182a OS (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/2005/735/fr#art_182_a" }
 faq:
@@ -34,7 +34,7 @@ L’éditeur du site et ses coordonnées figurent dans les [mentions légales](/
 
 ## Être rappelé par un conseiller
 
-Si vous le demandez, un conseiller d’un courtier en assurances partenaire, en Suisse romande, vous rappelle. C’est le seul courtier qui reçoit des demandes du site. Le formulaire indique avant l’envoi à quel type de destinataire la demande est transmise, et la [politique de confidentialité](/confidentialite/#demandes) décrit ce qui est enregistré.
+Si vous habitez en Suisse et le demandez, un conseiller d’un courtier en assurances partenaire, en Suisse romande, vous rappelle. C’est le seul courtier qui reçoit des demandes du site. Le formulaire indique avant l’envoi à quel type de destinataire la demande est transmise, et la [politique de confidentialité](/confidentialite/#demandes) décrit ce qui est enregistré.
 
 ## Ce que cette page ne couvre pas
 

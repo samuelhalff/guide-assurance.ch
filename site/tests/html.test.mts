@@ -11,8 +11,13 @@
 //     paragraphes qui suivent ce titre dans sa section (joints par une espace, ligne de sources <p class="src"> exclue).
 //  5. sitemap.xml sans <priority> ni <changefreq>, chaque <loc> existe, est indexable et auto-canonique ; chaque page indexable
 //     figure dans le sitemap ; llms.txt et llms-full.txt n'ont que des liens absolus et aucun gabarit non interpolé.
+//  6. noms accessibles : aria-label contenant le texte visible, listes déroulantes nommées (détail en §6 plus bas).
+//  7. tableaux : tableaux du contenu empilables sur mobile (data-label), pas de renseignement répété (détail en §7).
+//  8. CSS : barres flottantes cachées quand un champ a le focus, marge de défilement ; fil d'Ariane sans mot coupé.
+//  9. rappel sous condition : aucun lien vers le formulaire d’une porte au public surtout en France avant la condition de résidence.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PUBLIC_HORS_SUISSE, RESSOURCES_HORS_SUISSE, TEXTE_RESIDENCE } from '../src/lib/eligibilite-rappel.ts';
 
 const t0 = performance.now();
 const SITE = 'https://guide-assurance.ch';
@@ -22,6 +27,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>(); // règle → messages
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
+const R6 = '6. noms accessibles', R7 = '7. tableaux', R8 = '8. éléments flottants et fil';
+const R9 = '9. rappel sous condition';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -233,13 +240,123 @@ for (const nom of ['llms.txt', 'llms-full.txt']) {
   for (const m of s.matchAll(/\$\{[^}]*\}/g)) ko(R5, '/' + nom, `gabarit non interpolé « ${m[0]} » : …${s.slice(Math.max(0, m.index! - 40), m.index! + 20).replace(/\n/g, ' ')}…`);
 }
 
+/* ---------- 6. Noms accessibles (WCAG 2.5.3, 4.1.2) ---------- */
+// a) Un lien ou bouton à aria-label contient son texte visible : les mots du texte (balises retirées sans espace ajoutée,
+//    comme la concaténation d'axe ; svg, commentaires et .sr-only exclus) forment une suite contiguë des mots de l'étiquette.
+//    Un texte qui change selon la largeur (deux variantes) doit donc passer par le texte lui-même, pas par aria-label.
+// b) Un déclencheur de liste (role="combobox") a un nom : aria-label, aria-labelledby vers des id présents, ou <label for>.
+const SEG = new Intl.Segmenter('fr', { granularity: 'word' });
+const mots = (s: string) => [...SEG.segment(s.toLowerCase())].filter((x) => x.isWordLike).map((x) => x.segment);
+const contient = (meule: string[], aiguille: string[]) => {
+  for (let i = 0; i + aiguille.length <= meule.length; i++) if (aiguille.every((m, j) => meule[i + j] === m)) return true;
+  return false;
+};
+const sansSrOnly = (h: string) => h.replace(/<span\b[^>]*\bclass="[^"]*\bsr-only\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, '');
+let nbNoms = 0;
+for (const p of pages.values()) {
+  for (const m of p.body.matchAll(/<(a|button)\b([^>]*\baria-label="[^"]*"[^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    nbNoms++;
+    const etiquette = attrs(m[2])['aria-label'] ?? '';
+    const vu = norm(decode(sansSrOnly(m[3].replace(/<!--[\s\S]*?-->/g, '').replace(/<svg\b[\s\S]*?<\/svg>/gi, '')).replace(/<[^>]+>/g, '')));
+    if (vu && !contient(mots(etiquette), mots(vu))) ko(R6, p.url, `<${m[1]}> aria-label « ${etiquette} » ne contient pas le texte visible « ${vu} »`);
+  }
+  const ids = new Set([...p.body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const pour = new Set([...p.body.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of p.body.matchAll(/<[a-z]+\b[^>]*\brole="combobox"[^>]*>/gi)) {
+    nbNoms++;
+    const a = attrs(m[0]);
+    const lb = (a['aria-labelledby'] ?? '').split(/\s+/).filter(Boolean);
+    const nomme = (a['aria-label'] ?? '').trim() !== '' || (lb.length > 0 && lb.every((i) => ids.has(i))) || (a.id !== undefined && pour.has(a.id));
+    if (!nomme) ko(R6, p.url, `liste ${a.id ? '#' + a.id : m[0].slice(0, 60)} sans nom (ni aria-label, ni aria-labelledby valide, ni <label for>)`);
+  }
+}
+
+/* ---------- 7. Tableaux ---------- */
+// a) Tableau du contenu (Markdown) de trois colonnes ou plus : chaque cellule porte data-label (en-tête de sa colonne), que
+//    le CSS affiche sur mobile où les lignes s'empilent : toutes les valeurs restent visibles sans défilement horizontal.
+// b) Cellule du tableau des solutions 3a en titres : un même renseignement (« minimum ») n'y figure qu'une fois.
+let nbTableaux = 0;
+for (const p of pages.values()) {
+  for (const m of p.body.matchAll(/<table\b([^>]*)>([\s\S]*?)<\/table>/gi)) {
+    // Tableau Markdown (marked) : <table> nu, ou marqué tableau-empile, et en-têtes sans scope (les tableaux écrits en JSX
+    // portent data-slot, une classe propre ou scope="col").
+    if (!/^(\s+class="tableau-empile")?$/.test(m[1]) || /<th\b[^>]*\bscope=/.test(m[2])) continue;
+    nbTableaux++;
+    const nbCol = (/<thead>[\s\S]*?<\/thead>/i.exec(m[2])?.[0].match(/<th\b/gi) ?? []).length;
+    if (nbCol < 3) continue;
+    if (!m[1].includes('tableau-empile')) ko(R7, p.url, `tableau de ${nbCol} colonnes sans classe tableau-empile`);
+    const corps = /<tbody>([\s\S]*?)<\/tbody>/i.exec(m[2])?.[1] ?? '';
+    for (const td of corps.matchAll(/<td\b([^>]*)>/gi)) if (!attrs(`<t ${td[1]}>`)['data-label']) { ko(R7, p.url, `cellule sans data-label dans un tableau de ${nbCol} colonnes`); break; }
+  }
+  for (const m of p.body.matchAll(/<table\b[^>]*\btable-taux\b[\s\S]*?<\/table>/gi))
+    for (const td of m[0].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)) {
+      const n = (texte(td[1]).match(/\bminimum\b/gi) ?? []).length;
+      if (n > 1) ko(R7, p.url, `« minimum » répété dans une cellule : ${texte(td[1]).slice(0, 80)}`);
+    }
+}
+
+/* ---------- 8. Éléments flottants, fil d'Ariane (CSS exporté) ---------- */
+function* css(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) yield* css(p); else if (e.name.endsWith('.css')) yield readFileSync(p, 'utf8');
+  }
+}
+const CSS = existsSync(join(OUT, '_next')) ? [...css(join(OUT, '_next'))].join('\n') : '';
+const regles = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), decl: m[2] }));
+if (!CSS) ko(R8, '/_next', 'aucune feuille de style exportée');
+else {
+  for (const r of regles) if (/\.fil\b/.test(r.sel) && /text-overflow:\s*ellipsis/.test(r.decl)) ko(R8, 'CSS', `fil d'Ariane coupé par des points de suspension (${r.sel})`);
+  if (!regles.some((r) => /\.fil li:last-child/.test(r.sel) && /display:\s*none/.test(r.decl))) ko(R8, 'CSS', "fil d'Ariane : la page courante n'est pas omise sur mobile");
+  if (!regles.some((r) => /:focus\)/.test(r.sel) && /\.barre-demande/.test(r.sel) && /translateY\(110%\)/.test(r.decl))) ko(R8, 'CSS', 'barre du bas : pas cachée quand un champ a le focus');
+  if (!regles.some((r) => /\.barre-demande\[data-visible\]/.test(r.sel) && /scroll-padding-bottom/.test(r.decl))) ko(R8, 'CSS', 'barre du bas : pas de marge de défilement (un élément focalisé peut passer dessous)');
+}
+
+/* Barres du bas : toutes passent par BarreFlottante (src/components/demande/barre-demande.tsx : fermeture, cachée près
+   d'un champ et au focus, hauteur commune) ; aucune barre faite à la main, aucune hauteur propre. */
+{
+  const srcDir = join(import.meta.dirname, '..', 'src');
+  const tsx = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tsx(join(d, e.name)) : e.name.endsWith('.tsx') ? [join(d, e.name)] : []));
+  for (const f of tsx(srcDir)) {
+    if (f.endsWith('barre-demande.tsx')) continue;
+    if (/className=["{`][^>]*\bbarre-demande\b/.test(readFileSync(f, 'utf8'))) ko(R8, relative(srcDir, f), 'barre du bas faite à la main (utiliser BarreFlottante)');
+  }
+  for (const r of regles) if (/--barre-h\s*:/.test(r.decl) && !/^:root$/.test(r.sel)) ko(R8, 'CSS', `hauteur de barre propre (${r.sel})`);
+}
+
+/* ---------- 9. Rappel sous condition (src/lib/eligibilite-rappel.ts) ----------
+   Un lien vers le formulaire d'une porte dont le public habite surtout en France (frontaliers) n'apparaît jamais avant la
+   phrase qui dit la condition de résidence. Adresses du formulaire : DEMANDE et RAPPEL de src/lib/demande.ts
+   (/demande/<porte>/, formulaire court /demande/rappel/). Pages au public surtout en France : celles des ressources
+   RESSOURCES_HORS_SUISSE et toute page qui dit la condition ; aucun lien d'appel (formulaire de la porte ou formulaire court,
+   tête comprise) n'y précède la condition. */
+const BASE_DEMANDE: Record<string, string> = { fr: '/demande/', en: '/en/request/' };
+// RAPPEL de src/lib/demande.ts (non importable ici : alias @shared) ; une adresse périmée échoue ci-dessous (page absente).
+const RAPPEL: Record<string, string> = { fr: '/demande/rappel/', en: '/en/request/call-back/' };
+for (const u of Object.values(RAPPEL)) if (![...pages.values()].some((p) => p.url === u)) ko(R9, u, 'formulaire court absent de l’export (adresse RAPPEL changée ?)');
+const PAGES_HORS_SUISSE = new Set(Object.values(RESSOURCES_HORS_SUISSE).flatMap((l) => l.map((r) => r.href)));
+for (const href of PAGES_HORS_SUISSE) if (![...pages.values()].some((p) => p.url === href)) ko(R9, href, 'page au public surtout en France absente de l’export');
+for (const p of pages.values()) {
+  const loc = p.lang.startsWith('en') ? 'en' : 'fr';
+  if (p.url.startsWith(BASE_DEMANDE[loc])) continue;
+  const condition = norm(TEXTE_RESIDENCE[loc].condition);
+  const horsSuisse = PAGES_HORS_SUISSE.has(p.url) || texte(p.body).includes(condition);
+  const cibles = new Set(PUBLIC_HORS_SUISSE.map((porte) => `${BASE_DEMANDE[loc]}${porte}/`));
+  if (horsSuisse) cibles.add(RAPPEL[loc]);
+  for (const m of p.body.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) {
+    const cible = m[1].split(/[?#]/)[0];
+    if (!cibles.has(cible)) continue;
+    if (!texte(p.body.slice(0, m.index)).includes(condition)) ko(R9, p.url, `lien vers ${cible} avant la condition de résidence`);
+  }
+}
+
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5]) {
+for (const r of [R1, R2, R3, R4, R5, R6, R7, R8, R9]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);
 }
-console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
+console.log(`${pages.size} pages, ${nbQuestions} questions FAQ, ${nbNoms} noms accessibles, ${nbTableaux} tableaux du contenu, ${locs.length} URL du sitemap contrôlées en ${ms} ms : ${total ? `${total} échec(s)` : 'tout est conforme'}`);
 process.exit(total ? 1 : 0);

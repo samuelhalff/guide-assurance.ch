@@ -1,3 +1,4 @@
+import { TEXTE_RESIDENCE } from "@/lib/eligibilite-rappel";
 import { Depliable } from "@/components/controle-depliable";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -10,7 +11,6 @@ import type { Rubrique } from "@/lib/nav";
 import { DICT, dateLongue, type Locale } from "@/lib/i18n";
 import type { Porte } from "@shared/demande/portes-cles";
 import { CtaDemande } from "@/components/demande/cta-demande";
-import { BarreDemande } from "@/components/demande/barre-demande";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { LandingTete } from "@/components/site/landing-tete";
 import { jsonLdAccueil } from "@/lib/jsonld-accueil";
@@ -72,7 +72,7 @@ export function GuidePage({
   noteFooter?: string;
   locale?: Locale;
   altPath?: string;
-  /** Porte du formulaire de demande : appel en fin d'article et barre collante (mobile). */
+  /** Porte du formulaire de demande : appel en fin d’article. */
   porte?: Porte;
   /** Page produit en landing : bloc de tête (lib/landing.ts), Service et WebApplication en JSON-LD, rappel en fin de page. */
   landing?: Landing;
@@ -94,7 +94,8 @@ export function GuidePage({
           "@id": `${url}#service`,
           name: locale === "fr" ? `${landing.service} : information et rappel par un conseiller` : `${landing.service}: information and adviser call-back`,
           serviceType: landing.service,
-          description: landing.reponse,
+          /* Le rappel est réservé aux personnes qui habitent en Suisse (contrat de demande) : dit dans la description même. */
+          description: `${landing.reponse} ${TEXTE_RESIDENCE[locale].condition}`,
           url,
           provider: { "@id": ORG_ID },
           areaServed: ZONE_DESSERVIE,
@@ -146,7 +147,7 @@ export function GuidePage({
   return (
     <div className={landing ? "page-guide page-landing" : "page-guide"}>
       <JsonLd data={ld} />
-      <SiteHeader current={rubrique} locale={locale} altPath={altPath} />
+      <SiteHeader current={rubrique} locale={locale} altPath={altPath} sujet={porte ?? landing?.sujet} />
       <main id="contenu">
         <div className="wrap">
           <Breadcrumbs items={miettes} locale={locale} />
@@ -217,7 +218,7 @@ export function GuidePage({
             ) : null}
           </div>
           {porte ? (
-            <CtaDemande locale={locale} porte={porte} />
+            <CtaDemande locale={locale} porte={porte} ici={path} />
           ) : landing ? (
             <div className="cta-demande">
               <LienRappel locale={locale} emplacement="produit" sujet={landing.sujet} className={buttonVariants({ className: "max-[719px]:justify-between" })}>
@@ -242,7 +243,6 @@ export function GuidePage({
         ) : null}
       </main>
       <SiteFooter note={noteFooter} locale={locale} altPath={altPath} />
-      {porte ? <BarreDemande locale={locale} porte={porte} /> : landing ? <BarreDemande locale={locale} rappelSujet={landing.sujet} /> : null}
     </div>
   );
 }

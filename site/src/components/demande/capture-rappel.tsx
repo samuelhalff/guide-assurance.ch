@@ -7,7 +7,9 @@ import { CRENEAUX, CRENEAU_LABELS, PORTES, type Creneau, type Porte } from "@sha
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import type { Demande } from "@shared/demande/schema";
 import { marquerLead, mesurerLead, suivre, type Evenement } from "@/lib/analytics";
-import { TEXTE_CTA } from "@/lib/demande";
+import { TEXTE_CTA, TEXTE_RESIDENCE } from "@/lib/demande";
+import { CaseResidence } from "@/components/demande/case-residence";
+import { dureeOuverture, envoyerDemande, erreursContrat, focaliserPremierInvalide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +27,7 @@ const NNBSP = " ";
 const T = {
   fr: {
     nom: "Prénom et nom",
+    npa: "NPA de votre domicile",
     creneauQ: `Quand préférez-vous être appelé${NNBSP}?`,
     facultatif: "facultatif",
     envoi: "Envoi…",
@@ -38,10 +41,12 @@ const T = {
       robot: "La vérification anti-robot n’est pas terminée. Réessayez dans un instant.",
       trop: "Trop de demandes en peu de temps. Réessayez dans une minute.",
       autre: "L’envoi n’a pas abouti. Vos réponses sont conservées, il suffit de réessayer.",
+      contrat: "Cette demande ne peut pas être envoyée telle quelle. La demande complète permet de tout décrire.",
     },
   },
   en: {
     nom: "First and last name",
+    npa: "Home postcode",
     creneauQ: "When would you prefer us to call?",
     facultatif: "optional",
     envoi: "Sending…",
@@ -55,11 +60,12 @@ const T = {
       robot: "The anti-robot check has not finished yet. Try again in a moment.",
       trop: "Too many requests in a short time. Try again in a minute.",
       autre: "Your request could not be sent. Your answers are still here, so please try again.",
+      contrat: "This request cannot be sent as it is. The full request lets you describe everything.",
     },
   },
 } as const;
 
-type Erreurs = Partial<Record<"nom" | "tel" | "consent", string>>;
+type Erreurs = Partial<Record<"nom" | "tel" | "npa" | "residence" | "consent", string>>;
 
 /** Ce que l'appelant ajoute à la demande : porte, besoin, profil éventuel (codes et nombres contrôlés par le schéma). */
 export type DemandeCapture = Pick<Demande, "porte" | "besoin"> & Partial<Pick<Demande, "residence" | "details">>;
@@ -76,7 +82,14 @@ export const CaptureRappel = forwardRef<
     /** Paragraphes sous le titre (promesse, explication). */
     intro: React.ReactNode;
     bouton: string;
-    demande: () => DemandeCapture;
+    /** `habiteSuisse` : réponse à la case « J’habite en Suisse » (affichée et obligatoire si `confirmerResidence`) ;
+        `npa` : NPA du domicile tapé dans le bloc (champ affiché si `npa` est passé), sinon "". */
+    demande: (r: { habiteSuisse: boolean; npa: string }) => DemandeCapture;
+    /** Champ « NPA de votre domicile », obligatoire : valeur de départ (seulement un NPA donné par le visiteur, reprise
+        quand elle change tant que le visiteur n'a pas modifié le champ) et contrôle (message d'erreur, ou null). */
+    npa?: { initial: string; valider: (v: string) => string | null };
+    /** Case « J’habite en Suisse » obligatoire avant l'envoi (demande qui transmet une résidence). */
+    confirmerResidence?: boolean;
     /** Phrase ajoutée au message de succès. */
     merciPlus?: string;
     evenements: { vue: Evenement; envoyee: Evenement };
@@ -87,7 +100,7 @@ export const CaptureRappel = forwardRef<
     /** Affiche le bouton « Masquer ». */
     masquable?: boolean;
   }
->(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, merciPlus, evenements, complet, onFin, masquable }, ref) {
+>(function CaptureRappel({ locale, idBase, className, titre, intro, bouton, demande, confirmerResidence, npa: champNpa, merciPlus, evenements, complet, onFin, masquable }, ref) {
   const t = T[locale];
   const id = (s: string) => `${idBase}-${s}`;
   const [ouvert, setOuvert] = useState(false);
@@ -95,6 +108,14 @@ export const CaptureRappel = forwardRef<
   const [tel, setTel] = useState("");
   const [creneau, setCreneau] = useState<Creneau | null>(null);
   const [accord, setAccord] = useState(false);
+  const [habiteSuisse, setHabiteSuisse] = useState(false);
+  const [npa, setNpa] = useState(champNpa?.initial ?? "");
+  /* Le lieu du comparateur change : le NPA suit, sauf si le visiteur l'a modifié lui-même. */
+  const npaModifie = useRef(false);
+  const npaInitial = champNpa?.initial ?? "";
+  useEffect(() => {
+    if (!npaModifie.current) setNpa(npaInitial);
+  }, [npaInitial]);
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -141,6 +162,9 @@ export const CaptureRappel = forwardRef<
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
+    const errNpa = champNpa?.valider(npa);
+    if (errNpa) e.npa = errNpa;
+    if (confirmerResidence && !habiteSuisse) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
     if (!accord) e.consent = t.err.consent;
     return e;
   }
@@ -151,7 +175,7 @@ export const CaptureRappel = forwardRef<
     const e = valider();
     const restantes = Object.fromEntries(Object.entries(erreurs).filter(([k]) => k in e).map(([k]) => [k, e[k as keyof Erreurs]])) as Erreurs;
     if (Object.keys(restantes).length !== Object.keys(erreurs).length) setErreurs(restantes);
-  }, [nom, tel, accord]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nom, tel, npa, accord, habiteSuisse]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault();
@@ -161,7 +185,7 @@ export const CaptureRappel = forwardRef<
     setErreurs(e);
     setEchec(null);
     if (Object.keys(e).length) {
-      requestAnimationFrame(() => blocRef.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+      requestAnimationFrame(() => focaliserPremierInvalide(blocRef.current));
       return;
     }
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !jeton) {
@@ -171,7 +195,7 @@ export const CaptureRappel = forwardRef<
     const chemin = window.location.pathname;
     const { utm } = origine();
     const corps: Demande = {
-      ...demande(),
+      ...demande({ habiteSuisse, npa: champNpa ? npa : "" }),
       locale,
       source: "form",
       ...(/^\/[A-Za-z0-9\-_/.]*$/.test(chemin) && chemin.length <= 300 ? { sourcePage: chemin } : {}),
@@ -185,11 +209,30 @@ export const CaptureRappel = forwardRef<
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const e2: Erreurs = {};
+      if (refus.includes("contact.fullName")) e2.nom = t.err.nom;
+      if (refus.includes("contact.phone")) e2.tel = verifierTelephone(tel, locale).erreur ?? t.err.autre;
+      setErreurs(e2);
+      if (Object.keys(e2).length) requestAnimationFrame(() => focaliserPremierInvalide(blocRef.current));
+      else setEchec(t.err.contrat);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse });
+      if ("refus" in r) {
+        setErreurs({ residence: TEXTE_RESIDENCE[locale].confirmerErreur });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(evenements.envoyee, { porte: corps.porte });
         /* Conversion GA4 habituelle (generate_lead { porte, utm_* }) : ces pages ont GTM, elle part tout de suite. */
@@ -235,7 +278,7 @@ export const CaptureRappel = forwardRef<
   }
 
   const invalide = (k: keyof Erreurs) => (erreurs[k] ? { "aria-invalid": true as const, "aria-describedby": id(`err-${k}`) } : {});
-  const porte: Porte = demande().porte;
+  const porte: Porte = demande({ habiteSuisse, npa }).porte;
 
   return (
     <section className={classes} ref={blocRef} id={idBase} aria-labelledby={id("titre")} data-ouvert={ouvert || undefined}>
@@ -269,6 +312,17 @@ export const CaptureRappel = forwardRef<
           <ChampTelephone id={id("tel")} locale={locale} value={tel} onChange={setTel} erreur={erreurs.tel} />
         </div>
 
+        {/* Résidence et NPA hors de la partie dépliée : la condition se lit avant tout envoi. */}
+        {champNpa ? (
+          <div className="champ">
+            <label htmlFor={id("npa")}>{t.npa}</label>
+            <Input id={id("npa")} className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" required value={npa} onChange={(e) => { npaModifie.current = true; setNpa(e.target.value.replace(/\D/g, "").slice(0, 4)); }} {...invalide("npa")} />
+            <Erreur id={id("err-npa")} msg={erreurs.npa} />
+          </div>
+        ) : null}
+        {confirmerResidence ? (
+          <CaseResidence locale={locale} id={id("residence")} checked={habiteSuisse} onChange={setHabiteSuisse} requise ressources={false} erreur={erreurs.residence} />
+        ) : null}
         {ouvert ? (
           <>
             <fieldset className="capture-creneau">

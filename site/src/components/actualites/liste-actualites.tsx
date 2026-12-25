@@ -1,4 +1,5 @@
 import "@/app/styles/actualites.css";
+import { outils } from "@/lib/nav";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -95,6 +96,10 @@ export function ListeActualites({ l, articles, lien = cheminArticle, apercu }: {
           <Breadcrumbs items={miettes} locale={l} />
           <h1>{t.h1}</h1>
           <p className="chapo">{t.chapo}</p>
+          <nav className="actu-outils" aria-label={l === "fr" ? "Comparer les chiffres" : "Compare figures"}>
+            <a href={outils(l).comparateur}>{l === "fr" ? "Comparer mes primes LAMal" : "Compare my health premiums"}</a>
+            <a href={outils(l).taux3a}>{l === "fr" ? "Consulter les taux et frais 3a" : "Check pillar 3a rates and fees"}</a>
+          </nav>
           {articles.length ? (
             <ol className="liste-actualites">
               {articles.map((a) => (

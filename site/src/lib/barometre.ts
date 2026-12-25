@@ -3,6 +3,8 @@
    phrases de chaque canton à partir des comparaisons ; aucun chiffre n'est écrit à la main ici.
    Pour l'année suivante : relancer le script, le build suit (voir docs/decisions.md, baromètre). */
 import B from "@/data/barometre.json";
+import { changementDelais } from "@/lib/delais-textes";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
 import { ORG_ID } from "@/lib/jsonld";
 import { chf as chfBase, pct as pctBase, ESPACE_FINE as T, INSECABLE as NB } from "@/lib/nombres";
 
@@ -36,6 +38,10 @@ export const ANNEE_BAROMETRE = DONNEES.annee;
 export const ANNEE_PREC = DONNEES.annee_precedente;
 /* Date de la page : la plus récente entre le relevé des primes et la publication des moyennes OFSP. */
 export const DATE_BAROMETRE = DONNEES.date_donnees > DONNEES.source.moyennes.published ? DONNEES.date_donnees : DONNEES.source.moyennes.published;
+/* Date des pages du baromètre : leurs données, ou plus tard le jour où le texte du délai de résiliation qu'elles reprennent a
+   changé (« a expiré »). Le Dataset garde DATE_BAROMETRE. */
+const DELAIS_BAROMETRE = changementDelais(aujourdhuiZurich());
+export const DATE_PAGE_BAROMETRE = DELAIS_BAROMETRE > DATE_BAROMETRE ? DELAIS_BAROMETRE : DATE_BAROMETRE;
 export const DATE_OFSP = DONNEES.source.moyennes.published;
 export const VARIATION_PAR_REGION = Boolean(DONNEES.source.precedente);
 

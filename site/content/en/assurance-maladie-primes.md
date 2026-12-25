@@ -37,8 +37,8 @@ faq:
     a: "According to the FOPH tables as read by Guide Assurance, Geneva has the highest average adult premium in French-speaking Switzerland in 2027, at CHF 610.60 a month. Valais has the lowest, at CHF 460.90."
   - q: "Where can you find each insurer’s exact premium?"
     a: "It is shown in the Guide Assurance Compare 2027 premiums tool (/en/health-insurance/compare/), based on FOPH premiums, and on priminfo.admin.ch, the official FOPH (Federal Office of Public Health) calculator. Both give the full list of insurers for your region, your age, your deductible and your model."
-  - q: "What is the deadline to switch insurer and get a different premium in 2027?"
-    a: "Your cancellation must be received by Monday 30 November 2026 at the latest for a change on 1 January 2027 (art. 7 para. 2 LAMal, the law on compulsory basic health insurance)."
+  - q: "What is the deadline to switch insurer and get a different premium?"
+    a: "{{LAMAL_ESSENTIEL}}"
 ---
 
 In 2027, the average adult premium in French-speaking Switzerland ranges from CHF 460.90 a month in Valais to CHF 610.60 in Geneva (FOPH premium tables). Across Switzerland, for all insured persons, the average premium is CHF 412.00 a month, up 5.0% (FOPH, Federal Office of Public Health, published 29.09.2026).
@@ -88,11 +88,11 @@ According to Guide Assurance calculations on the FOPH tables, the standard adult
 1. A cantonal average mixes all deductibles and all models, so it is not comparable with an offer.
 2. A single canton can have several premium regions, and yours depends on where you live.
 3. A high deductible lowers the premium but increases what you pay if you fall ill, so the premium alone says little about an offer.
-4. The insurer must receive your cancellation by 30 November 2026 at the latest, and a letter posted at the end of November may arrive too late.
+4. The insurer must receive your cancellation by 30 November at the latest, and a letter posted at the end of November may arrive too late.
 
-## What is the deadline to change insurer for 2027?
+## What is the deadline to change insurer?
 
-To change insurer on 1 January 2027, your cancellation must be received by **Monday 30 November 2026** at the latest (art. 7 para. 2 LAMal). The [Cancellation letter](/en/cancellation-letter/) tool calculates the deadline and prepares the letter in your browser.
+{{LAMAL_JANVIER_MAJ}} (art. 7 para. 2 LAMal). The [Cancellation letter](/en/cancellation-letter/) tool calculates the deadline and prepares the letter in your browser.
 
 For people who live in France and work in Switzerland, LAMal premiums for EU residents are different. The [cross-border calculator](/en/cross-border-calculator/) compares them for your whole household.
 

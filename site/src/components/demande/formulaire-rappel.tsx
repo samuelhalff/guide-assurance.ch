@@ -6,7 +6,10 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import { cantonFromNpa } from "@shared/demande/npa";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, lirePreremplissage } from "@/lib/demande";
+import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { residenceDemande } from "@/lib/eligibilite-rappel";
+import { CaseResidence } from "@/components/demande/case-residence";
+import { dureeOuverture, envoyerDemande, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Turnstile } from "@/components/demande/turnstile";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Consentements, Erreur, Puce, origine, typo } from "@/components/demande/formulaire-demande";
@@ -22,7 +25,7 @@ const NB = " ";
 const T = {
   fr: {
     h1: "On vous rappelle",
-    chapo: "Laissez votre nom et votre numéro. Un conseiller d’un courtier partenaire vous appellera pour faire le point sur votre situation.",
+    chapo: "Laissez votre nom et votre numéro pour faire le point sur votre situation.",
     nom: "Prénom et nom",
     sujetQ: `C’est à quel sujet${NB}?`,
     creneauQ: `Quand préférez-vous être appelé${NB}?`,
@@ -41,11 +44,12 @@ const T = {
       robot: "La vérification anti-robot n’est pas terminée. Réessayez dans un instant.",
       trop: "Trop de demandes en peu de temps. Réessayez dans une minute.",
       autre: "L’envoi n’a pas abouti. Vos réponses sont conservées, il suffit de réessayer.",
+      contrat: "Cette demande ne peut pas être envoyée telle quelle. Vérifiez les champs, ou remplissez la demande complète.",
     },
   },
   en: {
     h1: "We’ll call you back",
-    chapo: "Leave your name and number. An adviser from a partner broker will call you to go through your situation with you.",
+    chapo: "Leave your name and number to discuss your situation.",
     nom: "First and last name",
     sujetQ: "What is it about?",
     creneauQ: "When would you prefer us to call?",
@@ -64,11 +68,12 @@ const T = {
       robot: "The anti-robot check has not finished yet. Try again in a moment.",
       trop: "Too many requests in a short time. Try again in a minute.",
       autre: "Your request could not be sent. Your answers are still here, so please try again.",
+      contrat: "This request cannot be sent as it is. Check the fields, or fill in the full request.",
     },
   },
 } as const;
 
-type Erreurs = Partial<Record<"nom" | "tel" | "npa" | "consent", string>>;
+type Erreurs = Partial<Record<"nom" | "tel" | "residence" | "npa" | "consent", string>>;
 
 export function FormulaireRappel({ locale }: { locale: Locale }) {
   const t = T[locale];
@@ -79,6 +84,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
   const [sujet, setSujet] = useState<string>(RAPPEL_SUJET_DEFAUT);
   const [creneau, setCreneau] = useState<Creneau | null>(null);
   const [npa, setNpa] = useState("");
+  const [habiteSuisse, setHabiteSuisse] = useState(false);
   const [accord, setAccord] = useState(false);
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
@@ -99,13 +105,17 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
   }, []);
 
   const canton = /^\d{4}$/.test(npa) ? cantonFromNpa(npa) : null;
+  /* Sujet dont le public habite surtout en France (lib/eligibilite-rappel.ts) : « J’habite en Suisse » est obligatoire. */
+  const sousCondition = rappelSousCondition(sujet);
+  const residence = () => residenceDemande({ exiger: sousCondition, habiteSuisse, npa });
 
   function valider(): Erreurs {
     const e: Erreurs = {};
     if (nom.trim().length < 2 || /[<>\p{Cc}]/u.test(nom)) e.nom = t.err.nom;
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
-    if (npa && !/^\d{4}$/.test(npa)) e.npa = t.err.npa;
+    if ("refus" in residence()) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
+    if (habiteSuisse && npa && !npaValide(npa)) e.npa = t.err.npa;
     if (!accord) e.consent = t.err.consent;
     return e;
   }
@@ -116,7 +126,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     const e = valider();
     const restantes = Object.fromEntries(Object.entries(erreurs).filter(([k]) => k in e).map(([k]) => [k, e[k as keyof Erreurs]])) as Erreurs;
     if (Object.keys(restantes).length !== Object.keys(erreurs).length) setErreurs(restantes);
-  }, [nom, tel, npa, accord]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [nom, tel, npa, accord, habiteSuisse, sujet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault();
@@ -125,20 +135,22 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     setErreurs(e);
     setEchec(null);
     if (Object.keys(e).length) {
-      requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+      requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
       return;
     }
     if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !jeton) {
       setEchec(t.err.robot);
       return;
     }
+    const res = residence();
+    if ("refus" in res) return;
     const corps: Demande = {
       porte: PORTE_RAPPEL,
       locale,
       source: "form",
       ...origine(),
       besoin: [sujet],
-      ...(npa ? { residence: { livesInSwitzerland: true as const, npa } } : {}),
+      ...res,
       contact: {
         fullName: nom.trim(),
         phone: verifierTelephone(tel, locale).e164!,
@@ -148,14 +160,35 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
       consentVersion: CURRENT_CONSENT_VERSION.contact,
       ...(jeton ? { turnstileToken: jeton } : {}),
       website,
-      elapsedMs: Math.min(Date.now() - ouvertA.current, 86_400_000),
+      elapsedMs: dureeOuverture(ouvertA.current),
     };
+    /* Même validateur que le serveur (shared/demande/schema.ts) : une demande qu'il refuserait ne part pas. */
+    const refus = erreursContrat(corps);
+    if (refus.length) {
+      const e2: Erreurs = {};
+      if (refus.includes("contact.fullName")) e2.nom = t.err.nom;
+      if (refus.some((c) => c.startsWith("residence"))) e2.npa = t.err.npa;
+      setErreurs(e2);
+      if (Object.keys(e2).length) requestAnimationFrame(() => focaliserPremierInvalide(document.querySelector(".demande-form")));
+      else setEchec(t.err.contrat);
+      return;
+    }
     setEnvoi(true);
+    /* Délai minimal du contrat : un envoi plus rapide serait ignoré sans enregistrement ; on attend la fin du délai. */
+    await patienterAvantEnvoi(ouvertA.current);
+    corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse });
+      if ("refus" in r) {
+        setErreurs({ residence: TEXTE_RESIDENCE[locale].confirmerErreur });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(FUNNEL_EVENTS.envoyee, { porte: PORTE_RAPPEL }, true);
         marquerLead(PORTE_RAPPEL);
+        /* Préremplissage consommé : une demande suivante, dans le même onglet, repart de zéro. */
+        effacerPreremplissage();
         window.location.assign(`${DEMANDE_ENVOYEE[locale]}?p=${PORTE_RAPPEL}`);
         return;
       }
@@ -183,7 +216,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="titre-ecran">
           <h1 id="titre-ecran">{t.h1}</h1>
-          <p className="chapo-rappel">{t.chapo}</p>
+          <p className="chapo-rappel">{t.chapo} {TEXTE_CTA[locale].rassurance}</p>
 
           <div className="champ">
             <label htmlFor="nom">{t.nom}</label>
@@ -219,14 +252,19 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
             </div>
           </fieldset>
 
-          <div className="champ">
-            <label htmlFor="npa">
-              {t.npa} <span className="facultatif">({t.facultatif})</span>
-            </label>
-            <Input id="npa" className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
-            {canton ? <p className="aide">{t.canton(canton)}</p> : npa.length === 4 ? <p className="aide">{t.npaInconnu}</p> : null}
-            <Erreur id="err-npa" msg={erreurs.npa} />
-          </div>
+          {/* « J’habite en Suisse » : la seule source de la résidence transmise ; obligatoire pour un sujet sous condition
+              (frontaliers), sinon facultative. Le NPA n'est demandé (et transmis) qu'avec la case cochée. */}
+          <CaseResidence locale={locale} id="residence" checked={habiteSuisse} onChange={setHabiteSuisse} requise={sousCondition} erreur={erreurs.residence} />
+          {habiteSuisse ? (
+            <div className="champ">
+              <label htmlFor="npa">
+                {t.npa} <span className="facultatif">({t.facultatif})</span>
+              </label>
+              <Input id="npa" className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
+              {canton ? <p className="aide">{t.canton(canton)}</p> : npa.length === 4 ? <p className="aide">{t.npaInconnu}</p> : null}
+              <Erreur id="err-npa" msg={erreurs.npa} />
+            </div>
+          ) : null}
 
           <Consentements locale={locale} porte={PORTE_RAPPEL} avecSante={false} accord={accord} setAccord={setAccord} accordSante={false} setAccordSante={() => {}} erreurs={erreurs} />
 
@@ -244,7 +282,6 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
               {envoi ? t.envoi : t.envoyer}
             </Button>
           </div>
-          <p className="rassurance">{TEXTE_CTA[locale].rassurance}</p>
           <p className="vers-complet">
             {t.complet} <a href={DEMANDE[locale]}>{t.completLien}</a>
           </p>

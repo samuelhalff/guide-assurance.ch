@@ -8,7 +8,7 @@ import { faqOutilLd } from "@/components/site/faq-sections";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
-import { ANNEE_BAROMETRE as A, DATE_BAROMETRE, DONNEES, chf, datasetBarometreLd, donneesCanton, infoCanton, pct } from "@/lib/barometre";
+import { ANNEE_BAROMETRE as A, DATE_PAGE_BAROMETRE, DONNEES, chf, datasetBarometreLd, donneesCanton, infoCanton, pct } from "@/lib/barometre";
 import { ROUTES_IDEES, cheminBarometre } from "@/lib/pages-idees";
 import type { Locale } from "@/lib/i18n";
 import { ESPACE_FINE as T } from "@/lib/nombres";
@@ -73,7 +73,7 @@ export function PageBarometre({ l, code }: { l: Locale; code?: string }) {
       isPartOf: { "@id": WEBSITE_ID },
       publisher: { "@id": ORG_ID },
       datePublished: "2026-11-23",
-      dateModified: DATE_BAROMETRE,
+      dateModified: DATE_PAGE_BAROMETRE,
       breadcrumb: { "@id": `${URL_}#breadcrumb` },
       mainEntity: { "@id": `${URL_}#donnees` },
       ...(code ? { abstract: leadCanton(code, l) } : {}),

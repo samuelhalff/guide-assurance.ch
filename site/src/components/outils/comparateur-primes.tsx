@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as P from "@/lib/engines/primes";
+import { CONDITION_JUILLET, majuscule } from "@/lib/engines/delais";
 import type { Locale } from "@/lib/i18n";
 import { suivre, versGA } from "@/lib/analytics";
 import { outils } from "@/lib/nav";
@@ -48,10 +49,11 @@ const ANNEE_MAX = (() => { let a = P.ANNEE; while (P.anneeValide(a + 1)) a++; re
 const TXT = {
   fr: {
     lieu: "NPA ou localité",
-    lieuAide: "Votre domicile. La prime dépend de la région de prime de votre commune.",
+    lieuAide: "Votre commune détermine votre région de primes.",
     lieuPh: "ex. 1201 ou Lausanne",
     inconnu: "Ce lieu ne fait pas partie des régions couvertes (Genève, Vaud, Valais, Fribourg, Neuchâtel, Jura et Jura bernois). Pour le reste de la Suisse, les primes figurent sur priminfo.admin.ch.",
     plusieurs: `Ce NPA couvre plusieurs régions de prime. Votre commune${T}:`,
+    choisirCommune: "Choisissez votre commune : la prime dépend de sa région.",
     region: (ct: P.Canton, r: number) => (MULTI.includes(ct) ? `${CANTON_FR[ct]}, région ${r}` : CANTON_FR[ct]),
     naissance: "Année de naissance",
     classe: { enfant: "Tarif enfant (18 ans ou moins en 2027).", jeune: "Tarif jeune adulte (19 à 25 ans en 2027).", adulte: "Tarif adulte (26 ans et plus en 2027)." } as Record<P.Classe, string>,
@@ -63,7 +65,7 @@ const TXT = {
     ajouter: "Ajouter une personne",
     retirer: "Retirer",
     accidentCase: "Assurance accidents",
-    accidentInfo: `Cochée d'office pour les enfants et dès 65${NB}ans. Inutile si vous travaillez au moins 8${NB}heures par semaine chez le même employeur, car son assurance accidents (LAA) vous couvre déjà.`,
+    accidentInfo: `Présélectionnée pour les enfants et dès 65${NB}ans. Dès 8${NB}h par semaine chez le même employeur, son assurance accidents (LAA) vous couvre déjà.`,
     voir: "Voir les primes",
     voirN: (n: number) => (n > 1 ? `Voir les ${n} offres` : "Voir l’offre"),
     enDirect: "Les primes se mettent à jour à chaque changement.",
@@ -81,7 +83,7 @@ const TXT = {
     pers: (k: number, cl: string, f: number) => `Personne ${k}, ${cl}, franchise ${nfFr(f)}`,
     franchise: "Franchise, en CHF par an",
     franchiseCourt: "Franchise (CHF)",
-    franchiseAide: "Ce que vous payez vous-même chaque année avant que l’assurance rembourse.",
+    franchiseAide: "À votre charge avant remboursement.",
     accident: "Couverture accident",
     avec: "Avec accident",
     sans: "Sans accident",
@@ -168,7 +170,7 @@ const TXT = {
     thFranchise: "Franchise",
     thPremiere: "1re offre, prime par an",
     thMax: "Au plus à votre charge",
-    delai: "Pour changer de caisse au 1er janvier 2027, votre résiliation doit lui parvenir au plus tard le 30 novembre 2026.",
+    delai: `Pour changer de caisse au 1er janvier, votre caisse actuelle doit recevoir la résiliation au plus tard le 30 novembre de l’année précédente. ${majuscule(CONDITION_JUILLET.fr.avec)}, un changement au 1er juillet est aussi possible, avec une lettre reçue au plus tard le 31 mars.`,
     lettre: "Préparer ma lettre de résiliation",
     accompagne: "Être rappelé pour changer d’assureur",
     accompagneSuite: ", par un conseiller d’un courtier partenaire. Votre nom et votre numéro suffisent.",
@@ -177,10 +179,11 @@ const TXT = {
   },
   en: {
     lieu: "Postcode or town",
-    lieuAide: "Your home. The premium depends on the premium region of your municipality.",
+    lieuAide: "Your home municipality determines your premium region.",
     lieuPh: "e.g. 1201 or Lausanne",
     inconnu: "Place not found in the regions covered: Geneva, Vaud, Valais, Fribourg, Neuchâtel, Jura and the Bernese Jura. Elsewhere, see priminfo.admin.ch.",
     plusieurs: "This postcode covers several premium regions. Your municipality:",
+    choisirCommune: "Choose your municipality: the premium depends on its region.",
     region: (ct: P.Canton, r: number) => (MULTI.includes(ct) ? `${CANTON_EN[ct]}, region ${r}` : CANTON_EN[ct]),
     naissance: "Year of birth",
     classe: { enfant: "Child rate (18 or under in 2027).", jeune: "Young adult rate (19 to 25 in 2027).", adulte: "Adult rate (26 and over in 2027)." } as Record<P.Classe, string>,
@@ -192,7 +195,7 @@ const TXT = {
     ajouter: "Add a person",
     retirer: "Remove",
     accidentCase: "Accident insurance",
-    accidentInfo: "Ticked by default for children and from age 65. Not needed if you work at least 8 hours a week for the same employer, because their accident insurance (LAA) already covers you.",
+    accidentInfo: "Ticked by default for children and from age 65. If you work at least 8 hours a week for one employer, their accident insurance (LAA) already covers you.",
     voir: "See the premiums",
     voirN: (n: number) => (n > 1 ? `See the ${n} offers` : "See the offer"),
     enDirect: "Premiums update as soon as you change an answer.",
@@ -210,7 +213,7 @@ const TXT = {
     pers: (k: number, cl: string, f: number) => `Person ${k}, ${cl}, deductible ${nfEn(f)}`,
     franchise: "Deductible (franchise), CHF per year",
     franchiseCourt: "Deductible (CHF)",
-    franchiseAide: "What you pay yourself each year before the insurer starts to reimburse.",
+    franchiseAide: "You pay this before reimbursement.",
     accident: "Accident cover",
     avec: "With accident",
     sans: "No accident",
@@ -297,7 +300,7 @@ const TXT = {
     thFranchise: "Deductible",
     thPremiere: "1st offer, premium per year",
     thMax: "At most out of pocket",
-    delai: "To change insurer on 1 January 2027, your cancellation must reach your current insurer by 30 November 2026 at the latest.",
+    delai: `To change insurer on 1 January, your current insurer must receive your cancellation by 30 November of the previous year at the latest. ${majuscule(CONDITION_JUILLET.en.avec)}, a change on 1 July is also possible, with a letter received by 31 March at the latest.`,
     lettre: "Prepare my cancellation letter",
     accompagne: "Get a call back to switch insurer",
     accompagneSuite: ", from an adviser of a partner broker. Your name and number are enough.",
@@ -320,10 +323,10 @@ function charger<X>(fichier: string): Promise<X> {
   return cache.get(fichier) as Promise<X>;
 }
 
-type Lieu = { npa: string; canton: P.Canton; region: number; communes: string };
+type Lieu = P.Lieu;
 /* accident : null tant que le visiteur n'a pas choisi, la valeur suit alors l'âge (P.accidentParDefaut). */
 type PersonneUI = { id: number; naissance: string; franchise: number | null; accident: boolean | null };
-const MAX_PERSONNES = 6;
+const MAX_PERSONNES = P.MAX_PERSONNES;
 
 /* donneesDu : date du relevé des primes (ISO), lue au build dans les données (lib/date-primes.ts). */
 /* Le bloc « Recevoir des offres » (formulaire de rappel : téléphone, consentements, Turnstile) n'existe qu'une fois
@@ -347,7 +350,8 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
   const [actA, setActA] = useState("");
   const [actP, setActP] = useState("");
   const [index, setIndex] = useState<P.IndexNpa | null>(null);
-  const [choixLieu, setChoixLieu] = useState(0);
+  /* Région de prime désignée (clé « VD.2 ») quand le lieu en couvre plusieurs : aucune par défaut. */
+  const [choixLieu, setChoixLieu] = useState<string | null>(null);
   const [donnees, setDonnees] = useState<Record<string, P.DonneesCanton>>({});
   const [etat, setEtat] = useState<"pret" | "erreur">("pret");
   const [nb, setNb] = useState(PAR_PAGE);
@@ -360,23 +364,16 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
   const [defiler, setDefiler] = useState(false);
 
   /* Profil partagé par lien : après le #, jamais envoyé au serveur. Lu une fois, puis retiré de l'adresse
-     pour que la mesure d'audience ne le voie pas. Format : #npa=1201&p=1985.300.1,2015.0.1 */
+     pour que la mesure d'audience ne le voie pas. Format : P.ecrireHashProfil (#npa=1053&lieu=VD.2&p=1985.300.1,2015.0.1). */
   useEffect(() => chargerApresAffichage(() => void importerOffre(), { interaction: true }), []);
   useEffect(() => {
-    const h = new URLSearchParams(window.location.hash.slice(1));
-    const n = h.get("npa");
-    const ps = (h.get("p") ?? "").split(",").filter(Boolean).slice(0, MAX_PERSONNES);
-    if (!n && !ps.length) return;
-    if (n && /^\d{4}$/.test(n)) setSaisieLieu(n);
-    const lues2 = ps
-      .map((x, k) => {
-        const [a, f, acc] = x.split(".");
-        const p: PersonneUI = { id: k + 1, naissance: a, franchise: Number.isFinite(+f) ? +f : null, accident: acc === "1" ? true : acc === "0" ? false : null };
-        return /^\d{4}$/.test(a ?? "") ? p : null;
-      })
-      .filter((x): x is PersonneUI => Boolean(x));
+    const h = P.lireHashProfil(window.location.hash);
+    if (!h.npa && !h.q && !h.personnes.length) return;
+    if (h.npa || h.q) setSaisieLieu(h.npa ?? h.q ?? "");
+    if (h.cle) setChoixLieu(h.cle);
+    const lues2: PersonneUI[] = h.personnes.map((x, k) => ({ id: k + 1, ...x }));
     if (lues2.length) setPersonnes(lues2);
-    if (n && /^\d{4}$/.test(n) && lues2.length && lues2.every((x) => P.anneeValide(+x.naissance))) setDefiler(true);
+    if ((h.npa || h.q) && lues2.length && lues2.every((x) => P.anneeValide(+x.naissance))) setDefiler(true);
     history.replaceState(null, "", window.location.pathname + window.location.search);
   }, []);
   const [tri, setTri] = useState<Tri>("prix");
@@ -393,22 +390,24 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
   const titreRef = useRef<HTMLHeadingElement>(null);
   const offreRef = useRef<OffreComparateurHandle>(null);
   const [offreEnvoyee, setOffreEnvoyee] = useState(false);
+  /* Le bloc d'offres a-t-il monté son formulaire ? (false avant son chargement, ou profil sans personne transmissible) */
+  const [offreDispo, setOffreDispo] = useState(false);
 
-  /* Lieu : NPA en tête de saisie ; si la saisie reprend une suggestion exacte, sa région est retenue. */
-  const npa = saisieLieu.trim().match(/^(\d{4})\b/)?.[1] ?? "";
+  /* Lieu : un seul résolveur (P.resoudreLieu) pour la saisie, le lien de profil et les formulaires d'entrée. Un NPA à
+     cheval sur plusieurs régions de prime n'a pas de lieu tant que la commune n'est pas choisie. */
   const sugg = useMemo(() => (index ? P.suggestions(index, saisieLieu) : []), [index, saisieLieu]);
-  const lieux: Lieu[] = useMemo(() => {
-    if (!index) return [];
-    if (npa) return P.regionsNpa(index, npa).map((l) => ({ ...l, npa }));
-    const s = P.suggestions(index, saisieLieu, 2);
-    return s.length === 1 ? [s[0]] : [];
-  }, [index, npa, saisieLieu]);
-  const exacte = lieux.findIndex((l) => P.libelleLieu(l.npa, l.communes, l.canton) === saisieLieu.trim());
-  const lieu: Lieu | undefined = exacte >= 0 ? lieux[exacte] : lieux[Math.min(choixLieu, lieux.length - 1)];
-  const ambigu = lieux.length > 1 && exacte < 0;
-  const inconnu = Boolean(index) && saisieLieu.trim().length >= 4 && !sugg.length;
+  const resolution = useMemo(() => (index ? P.resoudreLieu(index, saisieLieu, choixLieu) : null), [index, saisieLieu, choixLieu]);
+  /* Régions proposées : celles de la saisie seule, pour que la liste reste affichée une fois la commune choisie. */
+  const choixRegions: Lieu[] = useMemo(() => {
+    const r0 = index ? P.resoudreLieu(index, saisieLieu) : null;
+    return r0?.etat === "choisir" ? r0.choix : [];
+  }, [index, saisieLieu]);
+  const lieu: Lieu | undefined = resolution?.etat === "trouve" ? resolution.lieu : undefined;
+  const ambigu = choixRegions.length > 1;
+  const inconnu = resolution?.etat === "inconnu" && (saisieLieu.trim().length >= 4 || Boolean(soumis || touche.lieu));
   const erreurLieu: string | null =
-    lieu || inconnu || !(soumis || touche.lieu) ? null : !saisieLieu.trim() ? t.lieuVide : index ? t.lieuIntrouvable : null;
+    lieu || ambigu || inconnu || !(soumis || touche.lieu) ? null : !saisieLieu.trim() ? t.lieuVide : index ? t.lieuIntrouvable : null;
+  const erreurChoix = ambigu && !lieu && soumis ? t.choisirCommune : null;
 
   /* Personnes : classe d'âge selon l'année, franchise parmi celles de la classe (enfant 0 à 600, dès 19 ans 300 à 2500). */
   const lues = personnes.map((p) => {
@@ -429,7 +428,6 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
     if (!saisieLieu || index) return;
     charger<P.IndexNpa>("npa.json").then(setIndex, () => setEtat("erreur"));
   }, [saisieLieu, index]);
-  useEffect(() => setChoixLieu(0), [npa]);
   useEffect(() => {
     if (!lieu || donnees[lieu.canton]) return;
     charger<P.DonneesCanton>(`${lieu.canton}.json`).then(
@@ -448,13 +446,13 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
   useEffect(() => {
     if (!defiler) return;
     /* Lien de profil dont le lieu est hors des régions couvertes : rien à montrer, on abandonne. */
-    if (etat === "erreur" || inconnu) { setDefiler(false); return; }
+    if (etat === "erreur" || inconnu || (ambigu && !lieu)) { setDefiler(false); return; }
     if (!listePrete) return;
     setDefiler(false);
     const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     titreRef.current?.focus({ preventScroll: true });
     resultatRef.current?.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" });
-  }, [defiler, listePrete, etat, inconnu]);
+  }, [defiler, listePrete, etat, inconnu, ambigu, lieu]);
   const lignesFr = pret && seul ? P.parFranchise(d!, { region: lieu!.region, classe: seul.classe, accident: seul.accident, filtre }) : [];
 
   /* Caisse actuelle : prime du foyer chez elle, même profil, tous modèles confondus. */
@@ -525,20 +523,20 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
     ecrirePreremplissage({
       porte: "sante",
       besoin: ["lamal"],
-      ...(lieu ? { npa: lieu.npa } : {}),
+      ...(P.npaDuVisiteur(lieu) ? { npa: P.npaDuVisiteur(lieu) } : {}),
       ...(p1?.ok ? { birthYear: p1.annee } : {}),
       householdSize: Math.min(4, personnes.length),
     });
   }
   function versRappel() {
     const p1 = lues[0];
-    ecrirePreremplissage({ besoin: ["sante"], ...(lieu ? { npa: lieu.npa } : {}), ...(p1?.ok ? { birthYear: p1.annee } : {}), householdSize: Math.min(4, personnes.length) });
+    ecrirePreremplissage({ besoin: ["sante"], ...(P.npaDuVisiteur(lieu) ? { npa: P.npaDuVisiteur(lieu) } : {}), ...(p1?.ok ? { birthYear: p1.annee } : {}), householdSize: Math.min(4, personnes.length) });
     suivre("rappel_ouvert", { emplacement: "comparateur" }, true);
   }
 
   function copierLien() {
-    const p = lues.map((x) => `${x.naissance}.${x.fr}.${x.accident ? 1 : 0}`).join(",");
-    const url = `${window.location.origin}${window.location.pathname}#npa=${lieu?.npa ?? ""}&p=${p}`;
+    const h = P.ecrireHashProfil({ lieu, q: saisieLieu.trim(), personnes: lues.map((x) => ({ naissance: x.naissance, franchise: x.fr, accident: x.accident })) });
+    const url = `${window.location.origin}${window.location.pathname}#${h}`;
     navigator.clipboard?.writeText(url).then(() => setCopie(true), () => setCopie(false));
   }
   const prix = (mensuel: number) => (parAn ? mensuel * 12 : mensuel);
@@ -680,6 +678,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
           ev.preventDefault();
           setSoumis(true);
           if (lieu && tousValides) setDefiler(true);
+          else if (!lieu && ambigu) document.querySelector<HTMLElement>("#cp-lieu-aide [role=radio]")?.focus();
           else document.getElementById(!lieu ? "cp-lieu" : `cp-n-${lues.find((p) => !p.ok)?.id}`)?.focus();
         }}
       >
@@ -695,12 +694,12 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
               enterKeyHint="next"
               placeholder={t.lieuPh}
               value={saisieLieu}
-              onChange={(e) => { setSaisieLieu(e.target.value); setDefiler(false); }}
+              onChange={(e) => { setSaisieLieu(e.target.value); setChoixLieu(null); setDefiler(false); }}
               onBlur={quitter("lieu")}
               aria-invalid={erreurLieu || inconnu ? true : undefined}
               aria-describedby="cp-lieu-aide"
             />
-            <Coche ok={Boolean(lieu) && !ambigu} />
+            <Coche ok={Boolean(lieu)} />
           </div>
           <datalist id="cp-lieux">
             {sugg.map((s) => (
@@ -710,18 +709,21 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
         </div>
         {ambigu ? (
           <div id="cp-lieu-aide" className="choix-lieu">
-            <p className="sous-q">{t.plusieurs}</p>
+            <p className="sous-q" id="cp-lieu-choix-titre">{t.plusieurs}</p>
             <ChoixBoutons
               name="cp-lieu-choix"
               variante="option"
               className="choix-liste"
-              value={choixLieu}
+              labelledBy="cp-lieu-choix-titre"
+              invalid={Boolean(erreurChoix)}
+              value={lieu ? P.cleRegion(lieu) : null}
               onChange={setChoixLieu}
-              options={lieux.map((l, i) => ({ value: i, key: `${l.canton}${l.region}`, label: l.communes, detail: t.region(l.canton, l.region) }))}
+              options={choixRegions.map((l) => ({ value: P.cleRegion(l), key: P.cleRegion(l), label: l.communes, detail: t.region(l.canton, l.region) }))}
             />
+            {erreurChoix ? <Alert variant="attention" className="provisoire" role="alert">{erreurChoix}</Alert> : null}
           </div>
         ) : lieu ? (
-          <p className="lieu-trouve" id="cp-lieu-aide" role="status">{lieu.npa} {lieu.communes}{lieu.communes === t.region(lieu.canton, lieu.region) ? "" : ` · ${t.region(lieu.canton, lieu.region)}`}</p>
+          <p className="lieu-trouve" id="cp-lieu-aide" role="status">{P.npaDuVisiteur(lieu) ? `${lieu.npa} ` : ""}{lieu.communes}{lieu.communes === t.region(lieu.canton, lieu.region) ? "" : ` · ${t.region(lieu.canton, lieu.region)}`}</p>
         ) : inconnu ? (
           <Alert variant="attention" className="provisoire" id="cp-lieu-aide" role="status">{t.inconnu}</Alert>
         ) : erreurLieu ? (
@@ -765,11 +767,13 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                 {k === 0 ? <small className="aide-champ">{t.franchiseAide}</small> : null}
               </div>
             </div>
-            {p.erreur ? (
-              <Alert variant="attention" className="provisoire" id={`cp-cl-${p.id}`} role="status">{p.erreur}</Alert>
-            ) : (
-              <p className="note-outil classe" id={`cp-cl-${p.id}`} role="status">{p.cl ? t.classe[p.cl] : NB}</p>
-            )}
+            <div id={`cp-cl-${p.id}`} role="status">
+              {p.erreur ? (
+                <Alert variant="attention" className="provisoire">{p.erreur}</Alert>
+              ) : p.cl ? (
+                <p className="note-outil classe">{t.classe[p.cl]}</p>
+              ) : null}
+            </div>
             <Case checked={p.accident} onChange={(c) => maj(p.id, { accident: c })}>
               {t.accidentCase}<small>{t.accidentInfo}</small>
             </Case>
@@ -792,7 +796,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
       </form>
 
       <section className="apercu" ref={resultatRef}>
-        <h2 ref={titreRef} tabIndex={-1} className={lieu && tousValides && r ? "titre-resultat" : "visually-hidden"}>{lieu && tousValides && r ? t.titre(`${lieu.npa} ${lieu.communes}`) : t.resultat}</h2>
+        <h2 ref={titreRef} tabIndex={-1} className={lieu && tousValides && r ? "titre-resultat" : "visually-hidden"}>{lieu && tousValides && r ? t.titre(P.npaDuVisiteur(lieu) ? `${lieu.npa} ${lieu.communes}` : lieu.communes) : t.resultat}</h2>
         {/* Seule ligne annoncée aux lecteurs d'écran : attente, erreur, chargement, puis le résumé de la liste (même nœud, toujours présent). */}
         <div aria-live="polite">
           {!lieu || !tousValides ? (
@@ -879,9 +883,11 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                 <OffreComparateur
                   ref={offreRef}
                   locale={locale}
-                  profil={{ npa: lieu.npa, personnes: lues.map((p) => ({ annee: p.annee, franchise: p.fr, accident: p.accident })) }}
+                  profil={{ npa: P.npaDuVisiteur(lieu) ?? "", personnes: lues.map((p) => ({ annee: p.annee, franchise: p.fr, accident: p.accident })) }}
                   ecartAn={r.total > 1 ? chf(r.offres[r.offres.length - 1].annuel - r.offres[0].annuel) : null}
                   onEnvoyee={() => setOffreEnvoyee(true)}
+                  onDisponible={setOffreDispo}
+                  npaDansRegion={(v) => Boolean(index) && P.regionsNpa(index!, v).some((x) => P.cleRegion(x) === P.cleRegion(lieu))}
                 />
                 </div>
                 {visibles.length > OFFRES_AVANT_BLOC ? (
@@ -955,10 +961,10 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
             </div>
 
             {aListe && barre ? (
-              <div className={offreEnvoyee || offreVue ? "barre-collante" : "barre-collante avec-offre"}>
+              <div className={offreEnvoyee || offreVue || !offreDispo ? "barre-collante" : "barre-collante avec-offre"}>
                 <Button type="button" variant="commande" size="commande" className="border-filet font-narrow" onClick={() => formRef.current?.scrollIntoView({ behavior: "smooth" })}>{offreEnvoyee ? t.modifier : t.profilCourt}</Button>
                 <Button type="button" variant="commande" size="commande" className="border-filet font-narrow" onClick={() => reglagesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })}>{offreEnvoyee ? t.trierFiltrer : t.trierCourt}</Button>
-                {offreEnvoyee || offreVue ? null : (
+                {offreEnvoyee || offreVue || !offreDispo ? null : (
                   <Button type="button" size="commande" className="border-sentier font-narrow font-bold" onClick={() => offreRef.current?.ouvrir()}>{t.offresCourt}</Button>
                 )}
               </div>

@@ -5,7 +5,7 @@ title: "Pillar 3a limits 2027: CHF 7,373 or CHF 36,864"
 description: "In 2027 you can pay CHF 7,373 into a pillar 3a with a pension fund, or 20% of income up to CHF 36,864 without. Also covers buy-back, 3b and death cover."
 h1: "Pillar 3: 2027 limits, 3a, 3b and death cover"
 rubrique: particuliers
-outils: [taux-3a, historique-3a, economie-impot-3a, communes-3a, taux-libre-passage, chiffres-cles]
+outils: [taux-3a, historique-3a, economie-impot-3a, communes-3a, assurance-3a, taux-libre-passage, chiffres-cles]
 updated: 2026-11-23
 sources:
   - { label: "Art. 7 OPP 3 (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/1985/1778_1778_1778/fr#art_7" }
@@ -21,7 +21,7 @@ faq:
   - q: "Does each spouse have their own 3a limit?"
     a: "Yes. The limit applies per person and per year, so each spouse in gainful employment has their own limit (art. 7 para. 2 OPP 3)."
   - q: "Can you make up for years without a 3a payment?"
-    a: "Yes, for the previous 10 years, provided you have paid the full contribution for the year of the buy-back. The annual buy-back is capped at 8% of the upper LPP limit amount (art. 7a OPP 3)."
+    a: "Yes, for the previous 10 years, provided you have paid the full contribution for the year of the buy-back. The annual buy-back is capped at 8% of the upper LPP limit amount (art. 7a OPP 3). The rule has applied since 1 January 2025 (RO 2024 622), so only gaps that arose from 2025 onwards can be bought back."
   - q: "Up to what age can you pay into a 3a?"
     a: "Payments remain possible up to 5 years at most after the reference age (art. 7 para. 3 OPP 3)."
 ---
@@ -61,7 +61,7 @@ Yes. A life insurance policy can cover pure risk (a capital paid out on death or
 
 ## How do 3a products differ?
 
-The first choice is between a bank 3a and an insurance 3a, which may buy pure risk, savings or both. Products then differ in fees, returns and the share of the return the provider commits to pay under the contract. For an insurance policy, the premium waiver in case of disability, the death capital, the commitment period and the surrender value also matter.
+The first choice is between a bank 3a and an insurance 3a, which may buy pure risk, savings or both. Products then differ in fees, returns and the share of the return the provider commits to pay under the contract. For an insurance policy, the premium waiver in case of disability, the death capital, the commitment period and the surrender value also matter. The [Pillar 3a and 3b with an insurer](/en/pillar-3a/insurance-3a-3b/) page sets out life insurers’ policies from their public documents, in alphabetical order and with no ranking.
 
 ## What are the common pitfalls?
 

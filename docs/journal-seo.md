@@ -27,3 +27,21 @@ L’inspection complète des 136 URLs signale aussi un type invalide pour `inclu
 | Changement | Commit | Motif |
 |---|---|---|
 | Page LAA entreprise (FR/EN), section « Ce que cette page ne couvre pas » : un paragraphe sur la solvabilité des employeurs, avec le chiffre OFS des faillites d’entreprises 2025 (communiqué du 21.05.2026, ajouté aux sources) et un lien contextuel vers l’étude de Justeo sur le secteur fiduciaire suisse, présenté sans mention de l’éditeur (décision Sam du 22.12.2026). `updated` inchangé : le fond LAA n’a pas changé. | (cette PR) | Lien éditorial unique par langue, ancre descriptive ; à mesurer sur 4 à 6 semaines. |
+
+## 25.12.2026 — Revue visiteurs v2, modifications locales FR et EN
+
+Objectif principal du parcours LAMal : permettre la comparaison libre, puis faciliter une demande de rappel éclairée pour les personnes qui habitent en Suisse. Les trois revues initiales donnent 7,9/10. Aucun nouveau score mesuré.
+
+| Page source | Action ou ancre | Cible | Position |
+|---|---|---|---|
+| Accueil | Profil des offres visible, source des contrats de protection juridique, dates de résiliation avant l’exemple LCA | Comparatif de garanties et lettre | Non relevée |
+| Accueil | Estimer mon subside et ma prime nette | Subsides, puis rappel facultatif sous les primes cantonales | Non relevée |
+| Comparateur | Estimer mon subside et ma prime nette, demander un rappel | Subsides et formulaire court, distinct du rappel avec profil | Non relevée |
+| Subsides | Accès aux six cantons, rappel après estimation uniquement | Barèmes ou information pour le Valais | Non relevée |
+| Guide frontalier | Source à côté des 13 assureurs, description raccourcie | Rapport OFSP lu le 24.11.2026 | Non relevée |
+| Simulateur frontalier | Réserve française avant les champs, confidentialité dépliable et sources communes au HTML et au JSON-LD | Rapport OFSP, données ouvertes et bases légales | Non relevée |
+| Taux 3a | Navigation par produit, description et renvoi de la FAQ aux frais | Comptes et titres | Non relevée |
+| Actualités | Comparer les primes et consulter les taux 3a | Comparateur et taux 3a | Non relevée |
+| Demande | Conditions dès le premier écran, exploration des formulaires publics pour lecture de noindex | Formulaires FR et EN | Non relevée |
+
+Les guides et les comparatifs concernés gardent leurs appels dans le contenu pour éviter les superpositions. Le menu et l’assistant chargent leur panneau à la demande. Les exemples restent près du calcul ou des résultats pour laisser les premiers champs accessibles. Questions et consentements partagés inchangés. Aucune publication. Après mise en ligne, suivre les demandes sur quatre à six semaines.

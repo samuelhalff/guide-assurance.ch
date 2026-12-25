@@ -36,8 +36,8 @@ faq:
     a: "Selon les tableaux de l’OFSP relevés par Guide Assurance, Genève a la prime moyenne adulte la plus élevée de Suisse romande en 2027, avec 610,60 CHF par mois. Le Valais a la plus basse, avec 460,90 CHF."
   - q: "Où trouver la prime exacte de chaque assureur ?"
     a: "Elle figure dans l’outil Comparer les primes 2027 de Guide Assurance (/assurance-maladie/comparateur/), qui reprend les primes de l’OFSP, et sur priminfo.admin.ch, le calculateur officiel de l’OFSP. Les deux donnent la liste complète des assureurs pour votre région, votre âge, votre franchise et votre modèle."
-  - q: "Jusqu’à quand changer d’assureur pour profiter d’une autre prime en 2027 ?"
-    a: "Votre résiliation doit être reçue au plus tard le lundi 30 novembre 2026 pour un changement au 1er janvier 2027 (art. 7, al. 2, LAMal)."
+  - q: "Jusqu’à quand changer d’assureur pour profiter d’une autre prime ?"
+    a: "{{LAMAL_ESSENTIEL}}"
 ---
 
 En 2027, la prime moyenne d’un adulte en Suisse romande va de 460,90 CHF par mois en Valais à 610,60 CHF à Genève (tableaux de primes de l’OFSP). Pour toute la Suisse, tous assurés confondus, la prime moyenne est de 412,00 CHF par mois, en hausse de 5,0 % (OFSP, publié le 29.09.2026).
@@ -89,11 +89,11 @@ Dans un même canton, la prime standard d’un adulte varie de 24 à 32 % entre 
 1. La moyenne cantonale mélange toutes les franchises et tous les modèles ; elle ne se compare pas à une offre.
 2. Un même canton peut compter plusieurs régions de primes, et la vôtre dépend de votre commune.
 3. Une franchise haute baisse la prime, mais augmente ce que vous payez en cas de maladie. La prime seule ne suffit donc pas à juger une offre.
-4. L’assureur doit avoir reçu la résiliation le 30 novembre 2026 au plus tard ; une lettre postée à la fin novembre risque d’arriver trop tard.
+4. L’assureur doit avoir reçu la résiliation le 30 novembre au plus tard ; une lettre postée à la fin novembre risque d’arriver trop tard.
 
-## Jusqu’à quand changer d’assureur pour 2027 ?
+## Jusqu’à quand changer d’assureur ?
 
-Pour changer d’assureur au 1er janvier 2027, votre résiliation doit être reçue au plus tard le **lundi 30 novembre 2026** (art. 7, al. 2, LAMal). L’outil [Lettre de résiliation](/lettre-resiliation/) calcule la date limite et prépare la lettre dans votre navigateur.
+{{LAMAL_JANVIER_MAJ}} (art. 7, al. 2, LAMal). L’outil [Lettre de résiliation](/lettre-resiliation/) calcule la date limite et prépare la lettre dans votre navigateur.
 
 Pour les personnes qui vivent en France et travaillent en Suisse, les primes LAMal des résidents de l’UE sont différentes. Le [simulateur frontalier](/simulateur-frontalier/) les compare pour l’ensemble du foyer.
 

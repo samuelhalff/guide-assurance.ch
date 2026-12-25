@@ -8,7 +8,7 @@ import * as I from "@/lib/engines/impot3a";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
-import { DATE_IMPOTS, DATE_PAGE } from "@/lib/donnees";
+import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
@@ -104,7 +104,7 @@ const IMPOT = {
         a: "Le calculateur reprend les barèmes 2026 de l’Administration fédérale des contributions pour l’impôt fédéral direct, et pour chaque canton les lois, barèmes et listes de coefficients communaux publiés par son administration fiscale. Les résultats ont été vérifiés sur les calculettes officielles de Genève, de Vaud, du Valais, de Fribourg et de Neuchâtel le 22.11.2026, et du Jura le 23.11.2026, à quelques centimes près. Pour le Jura bernois, ils ont été vérifiés sur le calculateur de l’AFC, vers lequel le canton de Berne renvoie.",
       },
     ] as Faq[],
-    maj: `Mis à jour le ${dateLongue(DATE_IMPOTS, "fr")}, avec les barèmes 2026 de l’AFC et des administrations fiscales de Genève, Vaud, du Valais, de Fribourg, de Neuchâtel, du Jura et de Berne, et les plafonds 3a de l’OFAS.`,
+    maj: `Mis à jour le ${dateLongue(DATE_PAGE.impot3a, "fr")}, avec les barèmes 2026 de l’AFC et des administrations fiscales de Genève, Vaud, du Valais, de Fribourg, de Neuchâtel, du Jura et de Berne, et les plafonds 3a de l’OFAS.`,
     footer: "Cette estimation est donnée à titre d’information. Seule la taxation de l’administration fiscale fait foi.",
   },
   en: {
@@ -167,7 +167,7 @@ const IMPOT = {
         a: "The calculator uses the Federal Tax Administration’s 2026 scales for direct federal tax and, for each canton, the laws, scales and lists of municipal multipliers published by its tax administration. The results were checked against the official calculators of Geneva, Vaud, Valais, Fribourg and Neuchâtel on 22.11.2026, and of Jura on 23.11.2026, to within a few centimes. For the Bernese Jura, they were checked against the Federal Tax Administration’s calculator, which the canton of Bern links to.",
       },
     ] as Faq[],
-    maj: `Updated on ${dateLongue(DATE_IMPOTS, "en")}, with 2026 tax scales from the Federal Tax Administration and the tax administrations of Geneva, Vaud, Valais, Fribourg, Neuchâtel, Jura and Bern, and 3a caps from the FSIO.`,
+    maj: `Updated on ${dateLongue(DATE_PAGE.impot3a, "en")}, with 2026 tax scales from the Federal Tax Administration and the tax administrations of Geneva, Vaud, Valais, Fribourg, Neuchâtel, Jura and Bern, and 3a caps from the FSIO.`,
     footer: "This estimate is for information only. The tax administration’s assessment alone is authoritative.",
   },
 };

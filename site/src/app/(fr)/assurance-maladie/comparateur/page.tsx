@@ -1,8 +1,10 @@
+import { PHRASE_PRIVEE_COMPARATEUR } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
+import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { ComparateurPrimes } from "@/components/outils/comparateur-primes";
@@ -13,6 +15,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE, DATE_PRIMES } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
+import { textesDelais } from "@/lib/delais-textes";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
 const PATH = OUTILS.comparateur;
@@ -21,6 +25,8 @@ const TITRE = "Comparer les primes LAMal 2027 en Suisse romande";
 const DESCRIPTION =
   "Primes LAMal 2027 des offres de votre région selon votre NPA, âge, franchise et modèle, triées de la plus basse à la plus haute. Données OFSP.";
 
+/* Délais du jour du build (Zurich) : jamais une date passée présentée comme à venir. */
+const DELAIS = textesDelais(aujourdhuiZurich(), "fr");
 const FAQ = [
   {
     q: `Les prestations varient-elles d’un assureur à l’autre${N}?`,
@@ -35,11 +41,13 @@ const FAQ = [
     a: "Ce sont les catégories de modèles que l’OFSP utilise dès 2027. Avec PRAXIS, le premier contact est un cabinet désigné (médecin de famille ou centre HMO). Avec TEL_DIG, vous passez d’abord par un appel ou une application, et avec PHARM, par une pharmacie partenaire. FLEX laisse le choix entre plusieurs premiers contacts. Le modèle standard garde le libre choix du médecin.",
   },
   {
-    q: `Jusqu’à quand changer d’assureur pour 2027${N}?`,
-    a: "Votre lettre de résiliation doit être reçue par l’assureur au plus tard le lundi 30 novembre 2026 pour un changement au 1er janvier 2027 (art. 7, al. 2, LAMal). Le nouvel assureur doit vous accepter, quel que soit votre état de santé.",
+    q: DELAIS.faq.q,
+    /* Réponse complète du moteur des délais (délai passé, changement au 1er juillet sous CONDITION_JUILLET, 1er janvier). */
+    a: `${DELAIS.faq.a} Le nouvel assureur doit vous accepter, quel que soit votre état de santé.`,
   },
   {
     q: `D’où viennent les primes affichées${N}?`,
+    src: <>Source : <a href="https://www.priminfo.admin.ch/fr/praemien" rel="noopener">priminfo.admin.ch</a> (OFSP), primes relevées le {dateLongue(DATE_PRIMES, "fr")} ; <a href="https://www.priminfo.admin.ch/downloads/praemienregionen-2027.xlsx" rel="noopener">régions de primes 2027</a>.</>,
     a: `Elles proviennent des primes 2027 approuvées par l’Office fédéral de la santé publique (OFSP), publiées sur priminfo.admin.ch et relevées le ${dateLongue(DATE_PRIMES, "fr")}, ainsi que du fichier des régions de primes 2027 de l’OFSP. Les montants sont mensuels, en francs, avant la redistribution des taxes environnementales.`,
   },
 ];
@@ -99,19 +107,20 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} />
           <h1>Comparer les primes de l’assurance maladie 2027</h1>
-          <p className="intro">
-            À partir de votre NPA, de votre année de naissance et de votre franchise, l’outil affiche les primes 2027 des offres de votre région, triées de la plus basse à la plus haute. Les prestations de base étant identiques d’un assureur à l’autre, c’est à vous d’apprécier ce que vaut l’écart de prime.
-          </p>
+          <p className="intro">Indiquez votre NPA, votre année de naissance et votre franchise. Les primes de votre région s’affichent par ordre croissant.</p>
+          <ComparateurPrimes donneesDu={DATE_PRIMES} />
+          {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
+          <SuitePrimes locale="fr" emplacement="comparateur" />
+          <p className="note-outil">Les prestations de base sont identiques d’une caisse à l’autre. À vous de juger si les conditions du modèle justifient l’écart de prime.</p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
             </svg>
-            Le calcul se fait dans votre navigateur. Nous ne recevons ni votre NPA ni votre âge.
+            {PHRASE_PRIVEE_COMPARATEUR.fr}
           </p>
           <BandeConfiance signaux={["ofsp", "offres", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Comparer les primes LAMal 2027" text="Les primes LAMal 2027 pour votre NPA, votre âge et votre franchise, triées de la plus basse à la plus haute." />
-          <ComparateurPrimes donneesDu={DATE_PRIMES} />
           <TableauReperes locale="fr" replie />
         </div>
 
@@ -120,6 +129,7 @@ export default function Page() {
             <section key={f.q}>
               <h2>{f.q}</h2>
               <p>{f.a}</p>
+              {"src" in f && f.src ? <p className="src">{f.src}</p> : null}
             </section>
           ))}
           <p className="maj">Mis à jour le {dateLongue(DATE_PAGE.comparateur, "fr")}. Données : OFSP, primes 2027 et régions de primes 2027.</p>

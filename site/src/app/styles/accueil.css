@@ -146,7 +146,9 @@
   @media (prefers-reduced-motion: reduce) { .situations-liste svg { transition: none; } }
 
   /* Résiliation */
-  .passage .grille { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s8); align-items: start; }
+  .passage .titre { max-width: 32ch; }
+  .passage .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s7); align-items: start; margin-top: var(--s6); }
+  .passage .grille .texte:first-child { margin-top: 0; }
   .echeances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s6); }
   .echeance .date { font-weight: 800; font-size: 30px; letter-spacing: -.02em; color: var(--sentier-texte); }
   .echeance .date .an { font-size: 18px; }
@@ -188,6 +190,7 @@
     display: block; font: 600 16px var(--narrow); letter-spacing: 0; color: var(--bande-texte-3);
     margin-top: 6px; white-space: normal; max-width: 30ch;
   }
+  @media (max-width: 899px) { .outil-texte { grid-row: 1; } }
   .outil-texte { font-size: 16px; color: var(--bande-texte-2); line-height: 1.5; }
   .outil-texte b { display: block; color: var(--bande-titre); font-size: 19px; margin-bottom: 4px; line-height: 1.25; }
   .outil-cta { display: inline-flex; align-items: center; gap: 8px; font: 700 16px var(--sans); color: var(--bande-lien); align-self: end; }
@@ -341,7 +344,7 @@
   }
 }
 
-/* Accueil : « Pas envie de tout lire ? Un conseiller vous rappelle » sous le bouton des situations. */
+/* Accueil : rappel sous le formulaire de comparaison. */
 @layer components {
   .rappel-accueil {
     display: flex; align-items: flex-start; gap: 10px; margin: var(--s3) 0 0;

@@ -76,7 +76,7 @@ L’outil [Lettre de résiliation](/lettre-resiliation/) calcule la date limite 
 
 ## Peut-on avoir la base et la complémentaire chez deux assureurs ?
 
-Oui. Rien n’empêche de garder sa complémentaire chez un assureur et de prendre l’assurance de base chez un autre. Les délais ne sont pas les mêmes : pour la base, la lettre doit être reçue le 30 novembre 2026 au plus tard pour un changement au 1er janvier 2027 (art. 7, al. 2, LAMal). Voir la page [Assurance maladie](/assurance-maladie/).
+Oui. Rien n’empêche de garder sa complémentaire chez un assureur et de prendre l’assurance de base chez un autre. Les délais ne sont pas les mêmes : pour la base, {{LAMAL_JANVIER}} (art. 7, al. 2, LAMal). Voir la page [Assurance maladie](/assurance-maladie/).
 
 ## Ce que cette page ne couvre pas
 

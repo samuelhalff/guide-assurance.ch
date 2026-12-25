@@ -17,6 +17,7 @@
   "postfinance": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Retrait pour le logement : 200 CHF.",
    "note_en": "Withdrawal for home ownership: CHF 200.",
    "url": "https://www.postfinance.ch/fr/particuliers/prevoyance/compte-prevoyance-3a.html",
@@ -29,6 +30,7 @@
   "raiffeisen": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Préavis de 31 jours pour un retrait, sinon 2 % sur la part qui dépasse la limite.",
    "note_en": "31 days’ notice for a withdrawal, otherwise 2% on the amount above the limit.",
    "url": "https://www.raiffeisen.ch/content/dam/www/rch/pdf/privatkunden/vorsorgen-und-absichern/konditionenuebersicht/vorsorge-konditionenuebersicht-fr.pdf",
@@ -41,6 +43,8 @@
   "bcge": {
    "tenue_chf": 0,
    "transfert_chf": 120,
+   "sortie": "cloture",
+   "gratuit_retraite": true,
    "note_fr": "Frais de clôture de 120 CHF sauf à l’âge de la retraite ; le tarif ne nomme pas le transfert à part. Retrait pour le logement : 50 CHF.",
    "note_en": "Closure fee of CHF 120 except at retirement age; the price list does not name transfers separately. Withdrawal for home ownership: CHF 50.",
    "url": "https://bcge.ch/bcge-brochure-tarif-conditions-paiement-fr",
@@ -89,6 +93,7 @@
   "bcn": {
    "tenue_chf": 0,
    "transfert_chf": 50,
+   "sortie": "transfert",
    "note_fr": "50 CHF pour un transfert vers un autre établissement.",
    "note_en": "CHF 50 for a transfer to another provider.",
    "url": "https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/3e-pilier",
@@ -101,8 +106,8 @@
   "bcj": {
    "tenue_chf": 0,
    "transfert_chf": null,
-   "note_fr": "Frais de transfert non trouvés : le tarif 2026 n’a pas pu être lu.",
-   "note_en": "Transfer fee not found: the 2026 price list could not be read.",
+   "note_fr": "Frais de transfert non vérifiés : seule la page du produit a été lue, le tarif 2026 n’a pas pu l’être.",
+   "note_en": "Transfer fee not checked: only the product page was read; the 2026 price list could not be.",
    "url": "https://www.bcj.ch/fr/Particuliers/Prevoyance/Epargne-3a/Epargne-3a.html",
    "extrait": "Frais de gestion | Gratuit | Frais d'écriture | Gratuit | Relevé de compte | Annuel, gratuit",
    "lu_le": "2026-11-23",
@@ -113,6 +118,7 @@
   "migros": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite.",
    "note_en": "Free closure.",
    "url": "https://www.migrosbank.ch/fr/personnes-privees/prevoyance/pilier-3a/compte-3a.html",
@@ -125,6 +131,7 @@
   "cler": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite. Retrait pour le logement financé ailleurs : 200 CHF.",
    "note_en": "Free closure. Withdrawal for a home financed elsewhere: CHF 200.",
    "url": "https://www.cler.ch/fr/vorsorgen-und-nachlass/vorsorgemoeglichkeiten/compte-de-prevoyance-3",
@@ -137,6 +144,7 @@
   "valiant": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite. Préavis de 31 jours, sinon 2 % du montant versé.",
    "note_en": "Free closure. 31 days’ notice, otherwise 2% of the amount paid out.",
    "url": "https://www.valiant.ch/en/privatkunden/vorsorgen-transfer3a",
@@ -149,6 +157,7 @@
   "bas": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite.",
    "note_en": "Free closure.",
    "url": "https://www.abs.ch/gebuehrentarif",
@@ -161,6 +170,7 @@
   "wir": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Solde de compte gratuit. Retrait pour le logement financé ailleurs : 300 CHF.",
    "note_en": "Free account closure. Withdrawal for a home financed elsewhere: CHF 300.",
    "url": "https://www.wir.ch/fileadmin/user_upload/Dokumente/Informationen/zinsen-konditionen-bank-wir-fr.pdf",
@@ -337,8 +347,8 @@
    "actions_max_pct": null,
    "minimum_chf": 300,
    "taux_liquidites_pct": null,
-   "autres_fr": "Minimum de 300 CHF.",
-   "autres_en": "Minimum of CHF 300.",
+   "autres_fr": "",
+   "autres_en": "",
    "url": "https://www.alpian.com/pricing",
    "extrait": "Pillar 3a Management fee 0.60%* per year Launch offer for the first 1'000 clients 0% until 31.12.2026 *Only minimal underlying fund costs (ranging between 0.25% and 0.35% TER) and applicable VAT",
    "lu_le": "2026-11-23",
@@ -383,8 +393,8 @@
    "actions_max_pct": 97,
    "minimum_chf": 500,
    "taux_liquidites_pct": null,
-   "autres_fr": "Minimum de 500 CHF.",
-   "autres_en": "Minimum of CHF 500.",
+   "autres_fr": "",
+   "autres_en": "",
    "url": "https://www.selma.com/",
    "extrait": "you pay 0.68% to 0.42% a year depending on the amount invested, with no trading or bank fees. Your investment account and your pillar 3a count together for this. The ETFs' product costs come on top.",
    "lu_le": "2026-11-23",

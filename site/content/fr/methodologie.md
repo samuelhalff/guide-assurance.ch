@@ -4,7 +4,7 @@ title: "Méthodologie : sources, dates et limites des outils"
 description: "Nos chiffres viennent de l’OFSP, de Fedlex et de la formule publique de l’Urssaf. Cette page explique comment nous les datons et les vérifions."
 h1: "Méthodologie : d’où viennent nos chiffres"
 rubrique: legal
-updated: 2026-11-22
+updated: 2026-12-25
 sources:
   - { label: "Priminfo, primes LAMal (OFSP)", url: "https://www.priminfo.admin.ch" }
   - { label: "OFSP, primes 2027 (communiqué du 29.09.2026)", url: "https://www.bag.admin.ch/fr/newnsb/BfuGvedj0OOX" }
@@ -63,7 +63,7 @@ Quand un outil affiche des assureurs, la liste est complète pour la situation s
 
 ### Tous les outils
 
-Le calcul se fait dans votre navigateur et nous ne recevons pas vos données (voir [Confidentialité](/confidentialite/)).
+{{PRIVE_OUTILS}} Voir [Confidentialité](/confidentialite/).
 
 ## Comment signaler une erreur ?
 
