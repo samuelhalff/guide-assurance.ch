@@ -767,11 +767,13 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                 {k === 0 ? <small className="aide-champ">{t.franchiseAide}</small> : null}
               </div>
             </div>
-            {p.erreur ? (
-              <Alert variant="attention" className="provisoire" id={`cp-cl-${p.id}`} role="status">{p.erreur}</Alert>
-            ) : (
-              <p className="note-outil classe" hidden={!p.cl} id={`cp-cl-${p.id}`} role="status">{p.cl ? t.classe[p.cl] : null}</p>
-            )}
+            <div id={`cp-cl-${p.id}`} role="status">
+              {p.erreur ? (
+                <Alert variant="attention" className="provisoire">{p.erreur}</Alert>
+              ) : p.cl ? (
+                <p className="note-outil classe">{t.classe[p.cl]}</p>
+              ) : null}
+            </div>
             <Case checked={p.accident} onChange={(c) => maj(p.id, { accident: c })}>
               {t.accidentCase}<small>{t.accidentInfo}</small>
             </Case>

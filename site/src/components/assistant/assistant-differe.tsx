@@ -61,7 +61,7 @@ export function AssistantDiffere({ locale = "fr" }: { locale?: "fr" | "en" }) {
         className="assistant-bouton"
         data-visible={(visible && !(ouvert && Panneau)) || undefined}
         hidden={!visible}
-        aria-label={libelle + (locale === "fr" ? " Ouvrir l’assistant" : " Open the assistant")}
+        aria-label={libelle.replace(/\s+/g, " ") + (locale === "fr" ? " Ouvrir l’assistant" : " Open the assistant")}
         aria-haspopup="dialog"
         aria-expanded={ouvert && !!Panneau}
         aria-busy={ouvert && !Panneau}
