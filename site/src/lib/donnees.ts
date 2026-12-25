@@ -2,6 +2,8 @@
    réécrit un fichier déplace la date des pages qui en dépendent (dateModified, « Mis à jour le… », sitemap,
    llms.txt) sans retouche à la main. Les guides Markdown gardent leur date `updated`. */
 import { DATE_PRIMES } from "@/lib/date-primes";
+import { changementDelais } from "@/lib/delais-textes";
+import { aujourdhuiZurich } from "@/lib/engines/delais";
 import IMPOTS from "@/data/impots-2026.json";
 import { RELEVE_LE } from "@/lib/taux3a";
 import { RELEVE_LE as RELEVE_LE_LP } from "@/lib/tauxlp";
@@ -46,8 +48,10 @@ export const DATE_TEXTE = {
 } as const;
 
 /* Date de modification d'une page outil : la plus récente entre son texte et ses données. */
+/* Textes des délais LAMal (calculés) : dernier jour où ils ont changé (accueil et comparateur les reprennent). */
+export const DATE_DELAIS = changementDelais(aujourdhuiZurich());
 export const DATE_PAGE = {
-  comparateur: maxIso(DATE_TEXTE.comparateur, DATE_PRIMES),
+  comparateur: maxIso(DATE_TEXTE.comparateur, DATE_PRIMES, DATE_DELAIS),
   taux3a: maxIso(DATE_TEXTE.taux3a, DATE_TAUX_3A, DATE_FRAIS_3A),
   tauxLibrePassage: maxIso(DATE_TEXTE.tauxLibrePassage, RELEVE_LE_LP, DATE_SNB),
   assurance3a: maxIso(DATE_TEXTE.assurance3a, DATE_ASSUREURS_3A),
@@ -55,12 +59,12 @@ export const DATE_PAGE = {
   primesUe: DATE_TEXTE.primesUe,
   subsides: DATE_TEXTE.subsides,
   simulateur: DATE_TEXTE.simulateur,
-  lettre: DATE_TEXTE.lettre,
+  lettre: maxIso(DATE_TEXTE.lettre, DATE_DELAIS),
   sommeMenage: DATE_TEXTE.sommeMenage,
   garantiesPj: DATE_TEXTE.garantiesPj,
   caissesChiffres: DATE_TEXTE.caissesChiffres,
   /* L'accueil affiche les primes moyennes et les taux 3a. */
-  accueil: maxIso(DATE_TEXTE.accueil, DATE_PRIMES, DATE_TAUX_3A),
+  accueil: maxIso(DATE_TEXTE.accueil, DATE_PRIMES, DATE_TAUX_3A, DATE_DELAIS),
 } as const;
 
 /* Pages de données (régions de primes, chiffres clés, historique 3a, économie d'impôt par commune). */
@@ -70,7 +74,7 @@ export const DATE_PAGE_DONNEES = {
   regions: maxIso("2026-11-23", DATE_PRIMES),
   historique3a: maxIso("2026-11-25", DERNIER_RELEVE_3A, DATE_SNB, ARCH3A.genere_le), // série mensuelle de la BNS ajoutée le 25.11.2026
   communes3a: maxIso("2026-11-23", DATE_IMPOTS),
-  chiffres: maxIso("2026-11-25", DATE_PRIMES, DATE_TAUX_3A, DATE_IMPOTS, DATE_SNB),
+  chiffres: maxIso("2026-12-25", DATE_PRIMES, DATE_TAUX_3A, DATE_IMPOTS, DATE_SNB, DATE_DELAIS), // droit d’option réservé aux ressortissants suisses et de l’UE ; délais calculés
 } as const;
 /* « Outils et chiffres » : reprend les chiffres des outils et des pages de données. */
 export const DATE_PAGE_OUTILS = maxIso(DATE_TEXTE.outils, DATE_PAGE.accueil, DATE_PAGE_DONNEES.chiffres, DATE_PAGE_DONNEES.historique3a);

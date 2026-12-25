@@ -40,8 +40,8 @@ const LIBELLES_FRONTALIER: Record<"fr" | "en", Record<(typeof CHAMPS_PROFIL_FRON
 export const listeChampsFrontalier = (locale: "fr" | "en") => joindre(CHAMPS_PROFIL_FRONTALIER.map((c) => LIBELLES_FRONTALIER[locale][c]), locale === "fr" ? "et" : "and");
 
 export const PHRASE_PRIVEE_FRONTALIER = {
-  fr: `Le calcul se fait dans votre navigateur : ce que vous saisissez ne nous parvient pas. Si vous demandez à être rappelé, la demande transmet, avec votre nom et votre numéro, ${listeChampsFrontalier("fr")}, jamais vos revenus.`,
-  en: `The calculation runs in your browser: what you enter does not reach us. If you ask for a call back, the request sends, with your name and number, ${listeChampsFrontalier("en")}, never your income.`,
+  fr: `Le calcul se fait dans votre navigateur : ce que vous saisissez ne nous parvient pas. Si vous habitez en Suisse et demandez à être rappelé (nos conseillers ne rappellent que les personnes qui habitent en Suisse), la demande transmet, avec votre nom et votre numéro, ${listeChampsFrontalier("fr")}, jamais vos revenus.`,
+  en: `The calculation runs in your browser: what you enter does not reach us. If you live in Switzerland and ask for a call back (our advisers only call back people who live in Switzerland), the request sends, with your name and number, ${listeChampsFrontalier("en")}, never your income.`,
 } as const;
 
 /* Phrase commune à tous les outils (accueil, page des outils, guides, llms.txt) : vraie pour chacun, y compris ceux dont une

@@ -5,7 +5,7 @@ title: "No paid placement and no contract recommended"
 description: "Guide Assurance sells no place in its lists, sorts offers by a criterion shown on screen and recommends no contract. The callback service is set out here."
 h1: "Our ties with insurers and brokers"
 rubrique: legal
-updated: 2026-11-22
+updated: 2026-12-25
 sources:
   - { label: "Art. 182a OS (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/2005/735/fr#art_182_a" }
 faq:
@@ -37,7 +37,7 @@ The publisher of the site and its contact details are given in the [legal notice
 
 ## Being called back by an adviser
 
-If you ask for it, an adviser from a partner insurance broker in French-speaking Switzerland calls you back. It is the only broker that receives requests from the site. The form says what kind of recipient receives the request before you send it, and the [privacy policy](/en/privacy/#requests) describes what is stored.
+If you live in Switzerland and ask for it, an adviser from a partner insurance broker in French-speaking Switzerland calls you back. It is the only broker that receives requests from the site. The form says what kind of recipient receives the request before you send it, and the [privacy policy](/en/privacy/#requests) describes what is stored.
 
 ## What this page does not cover
 

@@ -23,3 +23,11 @@ export function fraisComptesLus(l: "fr" | "en"): string {
 }
 /* Solutions 3a en titres : date de lecture la plus récente de leurs grilles tarifaires. */
 export const TITRES_LUS_LE: string = TITRES_3A.map((t) => t.lu_le).sort().pop() ?? D.verifie_le;
+/* « le 23.11.2026 » ou, après une relecture partielle, « entre le 23.11.2026 et le 28.12.2026 » : jamais la date la plus
+   récente seule pour des grilles lues à des dates différentes. */
+export function titresLus(l: "fr" | "en"): string {
+  const d = TITRES_3A.map((t) => t.lu_le).sort();
+  const [a, b] = [d[0] ?? D.verifie_le, d[d.length - 1] ?? D.verifie_le];
+  if (a === b) return `${l === "fr" ? "le" : "on"} ${dch(a)}`;
+  return l === "fr" ? `entre le ${dch(a)} et le ${dch(b)}` : `between ${dch(a)} and ${dch(b)}`;
+}

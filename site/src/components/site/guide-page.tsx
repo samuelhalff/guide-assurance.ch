@@ -1,3 +1,4 @@
+import { TEXTE_RESIDENCE } from "@/lib/eligibilite-rappel";
 import { Depliable } from "@/components/controle-depliable";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -94,7 +95,8 @@ export function GuidePage({
           "@id": `${url}#service`,
           name: locale === "fr" ? `${landing.service} : information et rappel par un conseiller` : `${landing.service}: information and adviser call-back`,
           serviceType: landing.service,
-          description: landing.reponse,
+          /* Le rappel est réservé aux personnes qui habitent en Suisse (contrat de demande) : dit dans la description même. */
+          description: `${landing.reponse} ${TEXTE_RESIDENCE[locale].condition}`,
           url,
           provider: { "@id": ORG_ID },
           areaServed: ZONE_DESSERVIE,

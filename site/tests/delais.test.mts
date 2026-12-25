@@ -135,4 +135,22 @@ eq('saison 27.11.2025 : réception le 28', S.calculerSaison(p('27.11.2025')), { 
   parcourir(join(racine, 'src'));
   eq('dates des calculateurs : jour de Zurich, jamais la date locale ou UTC', fautes, []);
 }
+/* Date de changement des textes de délais (dateModified des pages qui les reprennent) : le jour même où le texte change. */
+{
+  const { changementDelais, remplacementsDelais } = await import('../src/lib/delais-textes.ts');
+  const txt = (d: Date) => JSON.stringify(remplacementsDelais('fr', d));
+  eq('changement des délais au 25.12.2026 : lendemain du 30.11.2026', changementDelais(new Date(2026, 11, 25)), '2026-12-01');
+  for (const d of [new Date(2026, 11, 25), new Date(2027, 3, 10), new Date(2027, 6, 2)]) {
+    const c = changementDelais(d);
+    const [y, m, j] = c.split('-').map(Number);
+    eq(`changement ${c} : texte identique jusqu'au ${d.toISOString().slice(0, 10)}`, txt(new Date(y, m - 1, j)), txt(d));
+    eq(`changement ${c} : texte différent la veille`, txt(new Date(y, m - 1, j - 1)) !== txt(d), true);
+  }
+}
+/* Par fragment : une page qui ne reprend que {{LAMAL_JANVIER}} ne change pas de date au 1er avril (autre fragment). */
+{
+  const { changementDelais } = await import('../src/lib/delais-textes.ts');
+  eq('fragment janvier au 15.04.2027 : daté du 01.01.2027', changementDelais(new Date(2027, 3, 15), 'fr', ['{{LAMAL_JANVIER}}']), '2027-01-01');
+  eq('tous les fragments au 15.04.2027 : 01.04.2027', changementDelais(new Date(2027, 3, 15)), '2027-04-01');
+}
 console.log(`${n - ko}/${n} tests réussis`); process.exit(ko ? 1 : 0);

@@ -267,8 +267,8 @@ export function groupes(l: Locale): Groupe[] {
         {
           id: "frontaliers-droit-option",
           texte: fr
-            ? `Une personne qui vit en France et commence à travailler en Suisse a 3 mois dès le début de son activité pour choisir entre la LAMal et l’assurance maladie française (droit d’option).`
-            : "A person living in France who starts working in Switzerland has three months from the start of work to choose between LAMal and French health insurance (right of option).",
+            ? `Une personne de nationalité suisse ou d’un État de l’UE qui vit en France et commence à travailler en Suisse a 3 mois dès le début de son activité pour choisir entre la LAMal et l’assurance maladie française (droit d’option).`
+            : "A Swiss or EU national living in France who starts working in Switzerland has three months from the start of work to choose between LAMal and French health insurance (right of option).",
           validite: fr ? "Règle permanente." : "Permanent rule.",
           sources: [S.cleiss(l), S.lamal3()],
           methode: fr ? "Délai fixé par l’accord sur la libre circulation, décrit par le CLEISS ; en principe irrévocable." : "Deadline set under the free movement agreement, as described by CLEISS; in principle irrevocable.",

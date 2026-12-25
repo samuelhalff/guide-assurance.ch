@@ -6,7 +6,7 @@
    Jamais de valeur saisie, jamais de contenu de l'assistant, jamais d'enregistrement sur le formulaire de demande. */
 import { apresChargement, chargerApresAffichage } from "@/lib/charge-differee";
 export { apresChargement };
-import { ACCORDE, CLE_FILE, CLE_INTERNE, REFUSE, attributionDepuis, fileAGarder, fileLue, attributionLue, persistantParDefaut, proprietesConversion, replayAutorise, scriptAmorce, type Choix } from "@/lib/mesure-regles";
+import { ACCORDE, CLE_FILE, CLE_INTERNE, attributionDepuis, couperGoogle, gtmEnCours, fileAGarder, fileLue, attributionLue, persistantParDefaut, proprietesConversion, replayAutorise, scriptAmorce, type Choix } from "@/lib/mesure-regles";
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 export const POSTHOG_TOKEN = process.env.NEXT_PUBLIC_POSTHOG_TOKEN ?? "";
 export const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com";
@@ -167,7 +167,7 @@ export function suivre(e: Evenement, p0?: Props, avantDepart = false) {
 /* GA4 seulement (dataLayer + commande gtag), jamais sur le formulaire de demande. PostHog mesure de son côté
    défilement, clics, liens sortants et Web Vitals (autocapture, capture_performance). */
 export function versGA(e: Evenement, p?: Props) {
-  if (!GTM_ID || !versDataLayer || typeof window === "undefined") return;
+  if (!GTM_ID || !versDataLayer || typeof window === "undefined" || lireChoix() === "non") return;
   const w = window as unknown as W;
   w.dataLayer?.push({ event: e, ...(p ?? {}) });
   /* Commande gtag : la balise Google chargée par GTM la transmet à GA4 sans balise d'événement à configurer dans GTM. */
@@ -275,6 +275,8 @@ export function mesurerLead(portesValides: readonly string[]) {
   } catch {
     return;
   }
+  /* Marqueur consommé même après un refus : jamais compté plus tard, après une acceptation. */
+  if (lireChoix() === "non") return;
   if (!porte || !portesValides.includes(porte)) return;
   const p = { ...lireUtm(), ...lireAttribution(), porte };
   const w = window as unknown as W;
@@ -310,8 +312,19 @@ export function ecrireChoix(c: "oui" | "non") {
   } catch {
     /* navigation privée : le choix vaut pour la page */
   }
-  (window as unknown as W).gtag?.("consent", "update", c === "oui" ? ACCORDE : REFUSE);
+  const w = window as unknown as Record<string, unknown>;
+  if (c === "oui") {
+    /* Acceptation après un refus sur la même page : Google y a été coupé ; la page est rechargée pour repartir proprement. */
+    if (w.__refusGoogle) { w.__refusGoogle = false; window.location.reload(); return; }
+    (window as unknown as W).gtag?.("consent", "update", ACCORDE);
+  }
   if (c === "non") {
+    /* Aucune requête Google après un refus (défaut prudent) : ni chargement de GTM, ni ping sans cookie. Google est coupé
+       avant tout (pas de commande « consent update » envoyée), et le refus vaut pour la page même si le stockage échoue. */
+    w.__refusGoogle = true;
+    versDataLayer = false;
+    if (gtmEnCours(document, w)) { window.location.reload(); return; }
+    couperGoogle(w);
     oublierAttribution();
     /* Événements en attente (page en cours ou laissés par une page précédente) : ils portent l'attribution d'avant le
        refus ; effacés, jamais envoyés, même après une acceptation ultérieure. */

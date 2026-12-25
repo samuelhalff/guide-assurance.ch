@@ -35,7 +35,7 @@ export function reperesListeLd(locale: Locale, id: string) {
   const en = locale === "en";
   return itemListLd({
     id,
-    name: en ? "Lowest 2027 premium in each canton, adult, CHF 300 deductible, with accident cover" : "Prime 2027 la plus basse de chaque canton, adulte, franchise 300 CHF, avec accident",
+    name: en ? "Lowest 2027 premium in one benchmark premium region per canton, adult, CHF 300 deductible, with accident cover" : "Prime 2027 la plus basse dans une région de primes repère par canton, adulte, franchise 300 CHF, avec accident",
     order: "Unordered",
     items: R.cantons.map((c) => {
       const m = formaterNombre(c.offres[0].mensuel / 100, 2, locale);

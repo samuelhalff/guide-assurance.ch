@@ -35,7 +35,7 @@ sources:
 outils: [simulateur-frontalier, primes-ue]
 faq:
   - q: "Combien de temps avez-vous pour choisir entre LAMal et assurance française ?"
-    a: "Vous avez 3 mois dès le début de l’activité en Suisse (CLEISS). À Genève, la personne qui n’a pas renvoyé le formulaire dans ce délai est affiliée d’office à la LAMal."
+    a: "Ressortissant suisse ou de l’UE, vous avez 3 mois dès le début de l’activité en Suisse (CLEISS). À Genève, le frontalier titulaire du droit d’option qui n’a pas renvoyé le formulaire dans ce délai est affilié d’office à la LAMal. Pour les autres nationalités, dont l’AELE et le Royaume-Uni, des règles particulières s’appliquent (OFSP)."
   - q: "Pouvez-vous changer d’avis après avoir exercé le droit d’option ?"
     a: "En principe non, le choix est irrévocable. Il ne peut être refait que si vous prenez ou reprenez une activité en Suisse (par exemple après du chômage), si vous vous installez en France ou si vous partez à la retraite (formulaire officiel, CLEISS)."
   - q: "Avec la LAMal, toute la famille doit-elle être chez le même assureur ?"
@@ -46,13 +46,13 @@ faq:
     a: "Sur priminfo.admin.ch, le calculateur de l’OFSP, en choisissant le pays de résidence. Le simulateur de Guide Assurance reprend ces primes 2027 pour les 13 assureurs proposés aux résidents en France."
 ---
 
-Si vous vivez en France et commencez à travailler en Suisse, vous avez 3 mois dès le début de votre activité pour choisir entre la LAMal suisse et l’assurance maladie française (CLEISS). Ce droit d’option est en principe irrévocable et vaut aussi pour les membres de votre famille à charge. Un conjoint qui travaille en France ou qui est lui-même frontalier relève de sa propre situation (voir plus bas). Si vous restez dans le système français, vous payez une cotisation à l’Urssaf.
+Si vous vivez en France, êtes ressortissant suisse ou de l’UE et commencez à travailler en Suisse, vous avez 3 mois dès le début de votre activité pour choisir entre la LAMal suisse et l’assurance maladie française (CLEISS). Ce droit d’option est en principe irrévocable et vaut aussi pour les membres de votre famille à charge. Un conjoint qui travaille en France ou qui est lui-même frontalier relève de sa propre situation (voir plus bas). Si vous restez dans le système français, vous payez une cotisation à l’Urssaf.
 
 ## Quel délai pour choisir ?
 
 Le délai est de 3 mois dès le début de votre activité en Suisse (CLEISS). La base légale suisse est l’art. 3, al. 3, LAMal, qui étend l’obligation de s’assurer à certaines personnes domiciliées hors de Suisse.
 
-À Genève, le Service de l’assurance-maladie demande au nouveau frontalier de renvoyer un formulaire dans les 3 mois. Sans réponse dans ce délai, vous êtes affilié d’office à la LAMal. Côté français, le choix se déclare avec le formulaire « Choix du système d’assurance-maladie ».
+À Genève, le Service de l’assurance-maladie demande au nouveau frontalier de renvoyer un formulaire dans les 3 mois. Sans réponse dans ce délai, le frontalier titulaire du droit d’option est affilié d’office à la LAMal. Côté français, le choix se déclare avec le formulaire « Choix du système d’assurance-maladie ».
 
 ## Pouvez-vous revenir sur votre choix ?
 
@@ -91,7 +91,7 @@ Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, l
 
 ## Pièges fréquents
 
-1. À Genève, si vous laissez passer les 3 mois, vous êtes affilié d’office à la LAMal.
+1. À Genève, si vous êtes titulaire du droit d’option et laissez passer les 3 mois, vous êtes affilié d’office à la LAMal.
 2. Une comparaison par personne fausse le résultat, car avec la LAMal c’est le total du foyer qui compte.
 3. Si vous travaillez 8 heures ou plus par semaine, la couverture accidents dans la LAMal fait double emploi avec la LAA.
 4. Quand le conjoint travaille en France, les enfants relèvent d’abord du régime français, ce qui change le calcul du foyer.

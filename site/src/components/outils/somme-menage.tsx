@@ -290,7 +290,7 @@ export function SommeMenage({ locale }: { locale: Locale }) {
           <CardContent>
           <div className="champ champ-court">
             <label htmlFor="m-police">{t.sommePolice}</label>
-            <Input id="m-police" inputMode="numeric" placeholder="60000" value={police} onChange={(ev) => setPolice(ev.target.value)} />
+            <Input id="m-police" inputMode="numeric" placeholder={locale === "en" ? "e.g. 60000" : "ex. 60 000"} value={police} onChange={(ev) => setPolice(ev.target.value)} />
           </div>
           {sommePolice > 0 && !e ? <p className="note-outil reponse">{t.attentePolice}</p> : null}
           {sommePolice > 0 && e ? (

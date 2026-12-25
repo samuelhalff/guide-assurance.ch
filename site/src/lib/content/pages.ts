@@ -7,7 +7,7 @@ import { PAGES_EN_FR, PAGES_FR_EN, type Locale } from "@/lib/i18n";
 import { lireLanding, type Landing } from "@/lib/landing";
 import { DATE_TEXTE, maxIso } from "@/lib/donnees";
 import { empilerTableaux } from "@/lib/content/tableaux";
-import { remplacementsDelais } from "@/lib/delais-textes";
+import { changementDelais, remplacementsDelais } from "@/lib/delais-textes";
 import { remplacementsPrive } from "@/lib/champs-transmis";
 import { remplacementsFrontaliers } from "@/lib/frontalier-reserve";
 import { aujourdhuiZurich } from "@/lib/engines/delais";
@@ -59,9 +59,13 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
       let brut = fs.readFileSync(path.join(DIR(locale), f), "utf8");
+      /* Délais calculés dans le texte : la page change de fond le jour où ces textes changent. */
+      const jetons = [...new Set(brut.match(/\{\{LAMAL_[A-Z_]+\}\}/g) ?? [])];
+      const delais = jetons.length ? changementDelais(aujourdhuiZurich(), locale, jetons) : "";
       for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()), ...remplacementsPrive(locale), ...remplacementsFrontaliers(locale) })) brut = brut.split(k).join(v);
       const { data, content } = matter(brut);
-      const updated = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
+      const ecrit = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
+      const updated = delais > ecrit ? delais : ecrit;
       return {
         slug: String(data.slug),
         fr: data.fr ? String(data.fr) : undefined,

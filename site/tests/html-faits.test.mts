@@ -32,7 +32,14 @@
 //  L. Nombres : aucune page française n'écrit un montant avec une virgule de milliers (« 7,373 CHF »).
 //  M. Droit d'option : toute réponse autonome sur le délai de 3 mois pour choisir LAMal ou assurance française dit à qui il
 //     s'applique (ressortissants suisses et de l'UE, sans y ranger l'AELE ni le Royaume-Uni), et aucune phrase ne range
-//     l'AELE ou le Royaume-Uni avec l'assurance « sur demande » des États tiers.
+//     l'AELE ou le Royaume-Uni avec l'assurance « sur demande » des États tiers (exclusion hors UE/AELE/Royaume-Uni nommée) ;
+//     les réponses JSON-LD réservent le délai et l'affiliation d'office genevoise aux titulaires du droit d'option.
+//  N. Dates : dateModified (JSON-LD), lastmod (sitemap) et « Mis à jour le » concordent ; une page qui dit un délai expiré
+//     n'est pas datée d'avant le lendemain de ce délai.
+//  O. Formulations exactes : seuil LPP « au-delà de » (art. 2 LPP : salaire supérieur), fourchette de primes dite comme une
+//     fourchette, subside « tant que la prime reste supérieure », liste de primes repères nommée par région, compte 3a dont
+//     le tarif n'a pas été lu jamais présenté comme « grille tarifaire, lue », rappel réservé aux personnes qui habitent en
+//     Suisse dans le Service JSON-LD et llms.txt, exemples de saisie précédés de « ex. / e.g. ».
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -51,8 +58,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur', RK = 'K. sources des chiffres', RL = 'L. nombres en français', RM = 'M. droit d’option';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ, RK, RL, RM];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur', RK = 'K. sources des chiffres', RL = 'L. nombres en français', RM = 'M. droit d’option', RN = 'N. dates de modification', RO = 'O. formulations exactes';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ, RK, RL, RM, RN, RO];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -195,7 +202,7 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   const dernier: string = tri[tri.length - 1].date, premier: string = tri[0].date;
   /* Comptes repris : taux non relu au dernier relevé (lu_le antérieur), à signaler partout où la date du relevé est donnée. */
   const repris = (tri[tri.length - 1].comptes as { id: string; banque: string; lu_le?: string | null }[]).filter((c) => c.lu_le && c.lu_le < dernier);
-  const fraisMax: string = [FR3.verifie_le, ...Object.values(FR3.comptes).map((f) => (f as { lu_le: string }).lu_le)].sort().pop()!;
+  const fraisMax: string = [FR3.verifie_le, ...Object.values(FR3.comptes).map((f) => (f as { lu_le: string }).lu_le), ...(FR3.titres as { lu_le: string }[]).map((t) => t.lu_le)].sort().pop()!;
   const dch = (iso: string) => iso.split('-').reverse().join('.');
   for (const url of ['/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/']) {
     const p = pages.get(url); if (!p) { ko(RE, url, 'page absente de out/'); continue; }
@@ -278,6 +285,15 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
     const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));
     if (prov) for (const a of ATT[l]) if (!avant.includes(a)) ko(RH, url, `réserve provisoire avant le premier champ : « ${a} » attendu (moteur)`);
+  }
+  /* « Chiffres officiels » : jamais pour le simulateur, dont une partie des chiffres français est provisoire ; la description
+     (meta, JSON-LD) dit ce statut. */
+  for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
+    const p = pages.get(url); if (!p) continue;
+    const tout = [p.texte, p.description, ...chaines(p.ld)].join(' \n ');
+    const m = /chiffres officiels|official (?:\w+ )?figures|official (?:Urssaf|2027)/i.exec(tout);
+    if (m) ko(RH, url, `« ${m[0]} » alors que des chiffres français sont provisoires`);
+    if (prov && !(l === 'fr' ? /provisoires/ : /provisional/).test(p.description)) ko(RH, url, 'description sans le statut provisoire des chiffres français');
   }
   const llms = existsSync(join(OUT, 'llms.txt')) ? readFileSync(join(OUT, 'llms.txt'), 'utf8') : '';
   const ligne = llms.split('\n').find((x) => x.includes('/simulateur-frontalier/)')) ?? '';
@@ -404,11 +420,96 @@ for (const url of ['/', '/en/']) {
     }
   }
   if (vus < 2) ko(RM, '-', `${vus} réponse(s) sur le droit d’option lues : contrôle vide ?`);
+  /* L'assurance « sur demande » ne vaut que pour les ressortissants d'un pays hors UE/AELE/Royaume-Uni (OFSP) : toute phrase
+     qui la mentionne nomme cette exclusion, sinon elle range implicitement l'AELE et le Royaume-Uni avec les États tiers. */
+  const HORS = /hors (?:de l’)?UE[^.]{0,20}AELE[^.]{0,20}Royaume-Uni|outside the EU[^.]{0,20}EFTA[^.]{0,20}(?:UK|United Kingdom)/i;
+  /* Affiliation d'office : réservée au frontalier titulaire du droit d'option (CLEISS, OFSP). */
+  const OFFICE = /affiliée? d’office|enrolled in LAMal (?:\([^)]*\) )?automatically|automatically enrolled/i;
+  const FRONT = /frontali|cross-border|droit d’option|right of option|option right|Genève|Geneva|choix|choice|form/i;
+  const TITULAIRE = /titulaire du droit d’option|entitled to the option|(?:suisse|Swiss)[^.]{0,30}(?:UE|\bEU\b)/;
   for (const p of pages.values()) {
     if (p.noindex) continue;
-    for (const ph of [p.texte, p.description, ...reponses(p).map((x) => x.a)].join(' \n ').split(/(?<=[.!?])\s+/))
-      if (/droit d’option|right of option|nationalit|ressortissant|national/i.test(ph) && AMALGAME.test(ph) && TROP.test(ph)) ko(RM, p.url, `AELE ou Royaume-Uni rangés avec l’assurance sur demande : « ${ph.slice(0, 160)} »`);
+    const r = reponses(p);
+    for (const ph of [p.texte, p.description, ...r.map((x) => x.a)].join(' \n ').split(/(?<=[.!?])\s+/)) {
+      if (/droit d’option|right of option|nationalit|ressortissant|national|frontalier|cross-border/i.test(ph) && AMALGAME.test(ph) && !HORS.test(ph)) ko(RM, p.url, `assurance sur demande sans l’exclusion hors UE/AELE/Royaume-Uni : « ${ph.slice(0, 160)} »`);
+    }
+    /* Réponses autonomes (JSON-LD) : délai de 3 mois du choix et affiliation d'office qualifiés dans la réponse même. */
+    for (const { q, a } of r) {
+      const choix = /LAMal/.test(q + ' ' + a) && /fran[çc]ais|French/.test(q + ' ' + a) && /choisir|choose|choix|choice|option/i.test(q + ' ' + a);
+      if (choix && DELAI.test(a) && !QUI.test(a)) ko(RM, p.url, `réponse « ${q.slice(0, 60)} » : délai de 3 mois sans dire à qui il s’applique`);
+      for (const ph of a.split(/(?<=[.!?])\s+/)) if (OFFICE.test(ph) && !TITULAIRE.test(ph)) ko(RM, p.url, `affiliation d’office sans la réserver au titulaire du droit d’option : « ${ph.slice(0, 160)} »`);
+    }
+    /* Texte visible : même règle pour toute phrase sur l'affiliation d'office du frontalier (contexte frontalier ou option). */
+    const phs = [p.texte, p.description].join(' \n ').split(/(?<=[.!?])\s+/);
+    for (const [i, ph] of phs.entries()) if (OFFICE.test(ph) && FRONT.test((phs[i - 1] ?? '') + ' ' + ph) && !TITULAIRE.test(ph)) ko(RM, p.url, `affiliation d’office sans la réserver au titulaire du droit d’option : « ${ph.slice(0, 160)} »`);
   }
+  /* Kit RH en PDF (scripts/kit-rh.mjs, PDF régénérés depuis ce texte) : le délai et l'affiliation d'office réservés aux
+     ressortissants suisses et de l'UE, les autres nationalités nommées. */
+  {
+    const kit = readFileSync(join(import.meta.dirname, '..', 'scripts', 'kit-rh.mjs'), 'utf8');
+    for (const [w, msg] of [[/Ressortissant suisse ou de l’UE, il a <b>3 mois/, 'FR : délai sans « Ressortissant suisse ou de l’UE »'], [/Swiss and EU nationals have <b>3 months/, 'EN : délai sans « Swiss and EU nationals »'], [/Autres nationalités, dont AELE et Royaume-Uni/, 'FR : autres nationalités absentes'], [/Other nationalities, including EFTA and the UK/, 'EN : autres nationalités absentes']] as const) if (!w.test(kit)) ko(RM, 'scripts/kit-rh.mjs', msg);
+  }
+  for (const nom of ['llms.txt', 'llms-full.txt']) {
+    const f = join(OUT, nom); if (!existsSync(f)) continue;
+    for (const ph of readFileSync(f, 'utf8').split(/(?<=[.!?])\s+|\n/)) if (OFFICE.test(ph) && FRONT.test(ph) && !TITULAIRE.test(ph)) ko(RM, '/' + nom, `affiliation d’office sans la réserver au titulaire du droit d’option : « ${ph.slice(0, 160)} »`);
+  }
+}
+
+/* ---------- N. Dates de modification ---------- */
+/* Une seule date de modification par page : celle du JSON-LD (WebPage, Article…), du sitemap (lastmod) et du « Mis à jour
+   le » visible concordent ; une page qui dit un délai expiré n'est pas datée d'avant cette expiration. */
+{
+  const sm = existsSync(join(OUT, 'sitemap.xml')) ? readFileSync(join(OUT, 'sitemap.xml'), 'utf8') : '';
+  const LASTMOD = new Map<string, string>();
+  for (const m of sm.matchAll(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<lastmod>([^<]+)<\/lastmod>/g)) LASTMOD.set(new URL(m[1]).pathname, m[2].slice(0, 10));
+  if (LASTMOD.size < 50) ko(RN, '/sitemap.xml', `${LASTMOD.size} lastmod lus : contrôle vide ?`);
+  const TYPES = new Set(['WebPage', 'Article', 'CollectionPage', 'AboutPage', 'ContactPage', 'FAQPage', 'WebApplication', 'NewsArticle']);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let vus = 0;
+  for (const p of pages.values()) {
+    if (p.noindex) continue;
+    const dates: string[] = [];
+    parcourir(p.ld, (n) => { const t = [n['@type']].flat().map(String); if (t.some((x) => TYPES.has(x)) && typeof n.dateModified === 'string') dates.push(n.dateModified.slice(0, 10)); });
+    if (!dates.length) continue;
+    vus++;
+    if (new Set(dates).size > 1) ko(RN, p.url, `dateModified divergentes dans le JSON-LD : ${[...new Set(dates)].join(', ')}`);
+    const dm = dates.sort().pop()!;
+    const lm = LASTMOD.get(p.url);
+    if (lm && lm !== dm) ko(RN, p.url, `lastmod ${lm} ≠ dateModified ${dm}`);
+    const vis = /(?:Mis à jour le|Updated on) (1er|\d{1,2}) ([A-Za-zéû]+) (20\d\d)/.exec(p.texte);
+    if (vis && MOIS[vis[2].toLowerCase()] !== undefined) {
+      const d = iso(new Date(Number(vis[3]), MOIS[vis[2].toLowerCase()], vis[1] === '1er' ? 1 : Number(vis[1])));
+      if (d !== dm) ko(RN, p.url, `« ${vis[0]} » ≠ dateModified ${dm}`);
+    }
+    for (const m of p.texte.matchAll(/(?:a expiré le|passed on) (?:\w+ )?(1er|\d{1,2}) ([a-zéû]+) (20\d\d)/gi)) {
+      const k = MOIS[m[2].toLowerCase()]; if (k === undefined) continue;
+      const lend = iso(new Date(Number(m[3]), k, (m[1] === '1er' ? 1 : Number(m[1])) + 1));
+      if (dm < lend) ko(RN, p.url, `dit « ${m[0]} » mais datée du ${dm}`);
+    }
+  }
+  if (vus < 50) ko(RN, '-', `${vus} pages datées lues : contrôle vide ?`);
+}
+
+/* ---------- O. Formulations exactes ---------- */
+{
+  let services = 0, subsides = 0, champs = 0;
+  for (const p of pages.values()) {
+    const tout = [p.texte, p.description, ...chaines(p.ld)].join(' \n ');
+    if (/(?:LPP|pension)[^.]{0,40}\b(?:dès|from)\s+(?:an annual salary of\s+)?(?:CHF[\s ]?)?23[\s  ,']?040/i.test(tout)) ko(RO, p.url, 'seuil LPP « dès / from 23 040 » (le salaire doit dépasser le seuil)');
+    if (/l’un ou l’autre de ces montants|one amount or the other/i.test(tout)) ko(RO, p.url, 'fourchette de primes dite « l’un ou l’autre »');
+    for (const ph of tout.split(/(?<=[.!?])\s+/)) if (/subside[^.]*réduit d’autant|subsidy[^.]*by the same amount/i.test(ph)) { subsides++; if (!/tant que la prime reste supérieure|as long as the premium stays above/i.test(ph)) ko(RO, p.url, `« ${ph.slice(0, 90)} » sans la limite du subside`); }
+    if (/la plus basse de chaque canton|lowest [^"]{0,20}premium in each canton/i.test(tout)) ko(RO, p.url, 'liste nommée « de chaque canton » alors qu’elle donne une région de primes');
+    for (const tr of p.body.match(/<(tr|li)\b[\s\S]*?<\/\1>/g) ?? []) if (/n’a pas pu|could not be/.test(tr) && /grille tarifaire, lue|price list, read/.test(tr)) ko(RO, p.url, 'tarif non lu présenté comme « grille tarifaire, lue »');
+    parcourir(p.ld, (n) => { if ([n['@type']].flat().includes('Service') && /rappel|call-back/i.test(String(n.name ?? ''))) { services++; if (!/habitent en Suisse|live in Switzerland/.test(String(n.description ?? ''))) ko(RO, p.url, 'Service de rappel sans la condition de résidence en Suisse'); } });
+    for (const m of p.body.matchAll(/<input\b[^>]*placeholder="([^"]*)"[^>]*>/g)) { if (/postal-code/.test(m[0])) continue; const v = decode(m[1]); if (/\d{4}/.test(v.replace(/[\s  ,']/g, ''))) { champs++; if (!/^(ex\.|e\.g\.) /.test(v) && !/[a-zé]/i.test(v) && !/^\d{2}\.\d{2}\.\d{4}$/.test(v) && !/^0\d{2} /.test(v)) ko(RO, p.url, `exemple de saisie « ${v} » sans « ex. / e.g. »`); if (/^e\.g\. [\d,]*,\d/.test(v)) ko(RO, p.url, `exemple « ${v} » : la virgule de milliers est lue comme décimale par les champs`); } }
+  }
+  for (const nom of ['llms.txt', 'llms-full.txt']) {
+    const f = join(OUT, nom); if (!existsSync(f)) { ko(RO, '/' + nom, 'absent'); continue; }
+    for (const ph of readFileSync(f, 'utf8').split(/(?<=[.!?;])\s+|\n/)) if (!ph.startsWith('#') && /être rappelé|called back|vous rappelle|calls you back/.test(ph) && !/Suisse|Switzerland/.test(ph)) ko(RO, '/' + nom, `« ${ph.slice(0, 100)} » sans la condition de résidence`);
+  }
+  if (!services) ko(RO, '-', 'aucun Service de rappel lu : contrôle vide ?');
+  if (!subsides) ko(RO, '-', 'aucune phrase du subside lue : contrôle vide ?');
+  if (champs < 3) ko(RO, '-', `${champs} exemples de saisie lus : contrôle vide ?`);
 }
 
 /* ---------- Bilan ---------- */

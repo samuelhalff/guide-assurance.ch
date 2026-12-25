@@ -6,7 +6,7 @@ import { textesDelais } from "@/lib/delais-textes";
 import {
   ANNEE_BAROMETRE as A,
   ANNEE_PREC as P,
-  DATE_BAROMETRE,
+  DATE_PAGE_BAROMETRE,
   DATE_OFSP,
   DONNEES,
   LIBELLE_PROFIL,
@@ -300,7 +300,7 @@ export function BarometreCanton({ code, l }: { code: string; l: Locale }) {
           {sources}
         </section>
         <p className="maj">
-          {fr ? `Mis à jour le ${dateLongue(DATE_BAROMETRE, l)}. Données : OFSP.` : `Updated on ${dateLongue(DATE_BAROMETRE, l)}. Data: FOPH.`}
+          {fr ? `Mis à jour le ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Données : OFSP.` : `Updated on ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Data: FOPH.`}
         </p>
       </div>
     </>
@@ -410,7 +410,7 @@ export function BarometreHub({ l }: { l: Locale }) {
       <div className="faq faq-barometre">
         <FaqSections faq={faqHub(l)} />
         <p className="maj">
-          {fr ? `Mis à jour le ${dateLongue(DATE_BAROMETRE, l)}. Données : OFSP (primes moyennes cantonales, primes approuvées ${A}).` : `Updated on ${dateLongue(DATE_BAROMETRE, l)}. Data: FOPH (cantonal average premiums, approved ${A} premiums).`}
+          {fr ? `Mis à jour le ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Données : OFSP (primes moyennes cantonales, primes approuvées ${A}).` : `Updated on ${dateLongue(DATE_PAGE_BAROMETRE, l)}. Data: FOPH (cantonal average premiums, approved ${A} premiums).`}
         </p>
       </div>
     </>

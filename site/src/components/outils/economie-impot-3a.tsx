@@ -274,13 +274,13 @@ export function EconomieImpot3a({ locale = "fr" }: { locale?: Locale }) {
 
         <div className="champ">
           <label htmlFor="i3-revenu">{t.revenu}</label>
-          <Input id="i3-revenu" inputMode="numeric" placeholder="85000" value={revenu} onChange={(e) => setRevenu(e.target.value)} />
+          <Input id="i3-revenu" inputMode="numeric" placeholder={locale === "en" ? "e.g. 85000" : "ex. 85 000"} value={revenu} onChange={(e) => setRevenu(e.target.value)} />
           <span className="aide">{t.revenuAide}</span>
         </div>
         <Depliable className="aide-revenus" titre={t.ifd}>
           <div className="champ">
             <label htmlFor="i3-ifd" className="visually-hidden">{t.ifd}</label>
-            <Input id="i3-ifd" inputMode="numeric" placeholder="87000" value={revenuIfd} onChange={(e) => setRevenuIfd(e.target.value)} />
+            <Input id="i3-ifd" inputMode="numeric" placeholder={locale === "en" ? "e.g. 87000" : "ex. 87 000"} value={revenuIfd} onChange={(e) => setRevenuIfd(e.target.value)} />
             <span className="aide">{t.ifdAide}</span>
           </div>
         </Depliable>
@@ -305,7 +305,7 @@ export function EconomieImpot3a({ locale = "fr" }: { locale?: Locale }) {
 
         <div className="champ dernier">
           <label htmlFor="i3-versement">{t.versement}</label>
-          <Input id="i3-versement" inputMode="numeric" placeholder={String(plafond)} value={versement} onChange={(e) => setVersement(e.target.value)} />
+          <Input id="i3-versement" inputMode="numeric" placeholder={locale === "en" ? `e.g. ${plafond}` : `ex. ${nf.format(plafond)}`} value={versement} onChange={(e) => setVersement(e.target.value)} />
           <span className="aide">{lpp ? t.versementAide(nf.format(P26.avecLPP), couple) : t.sansLppAide(nf.format(P26.sansLPP))}</span>
         </div>
         </CardContent></Card>
@@ -375,7 +375,7 @@ export function EconomieImpot3a({ locale = "fr" }: { locale?: Locale }) {
           <p className="note-outil">{t.retraitTexte}</p>
           <div className="champ champ-court">
             <label htmlFor="i3-capital">{t.capital}</label>
-            <Input id="i3-capital" inputMode="numeric" placeholder="100000" value={capital} onChange={(e) => setCapital(e.target.value)} />
+            <Input id="i3-capital" inputMode="numeric" placeholder={locale === "en" ? "e.g. 100000" : "ex. 100 000"} value={capital} onChange={(e) => setCapital(e.target.value)} />
           </div>
           {retrait ? <p className="retrait-res"><b>{t.retraitRes(nf.format(retrait.total), pct(retrait.taux))}</b></p> : null}
           <p className="note-outil">{t.retraitNote}</p>

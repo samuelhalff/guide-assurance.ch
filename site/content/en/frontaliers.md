@@ -36,7 +36,7 @@ sources:
 outils: [simulateur-frontalier, primes-ue]
 faq:
   - q: "How long do you have to choose between LAMal and French insurance?"
-    a: "You have 3 months from the start of work in Switzerland (CLEISS, the French centre for European and international social security liaison). In Geneva, if no form is returned within this period, the person is enrolled in LAMal (compulsory basic health insurance) automatically."
+    a: "Swiss and EU nationals have 3 months from the start of work in Switzerland (CLEISS, the French centre for European and international social security liaison). In Geneva, a cross-border worker entitled to the option who has not returned the form within this period is enrolled in LAMal (compulsory basic health insurance) automatically. Other nationalities, including EFTA and the UK, follow specific rules (FOPH)."
   - q: "Can you change your mind after exercising the option right?"
     a: "In principle no, the choice is irrevocable. It can be made again only if you take up or resume work in Switzerland (for example after unemployment), if you settle in France or if you retire (official form, CLEISS)."
   - q: "With LAMal, must the whole family be with the same insurer?"
@@ -47,13 +47,13 @@ faq:
     a: "On priminfo.admin.ch, the FOPH (OFSP, Federal Office of Public Health) calculator, by choosing the country of residence. The Guide Assurance calculator uses these 2027 premiums for the 13 insurers offered to residents of France."
 ---
 
-If you live in France and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and also covers your dependent family members. A spouse who works in France or is also a cross-border worker has their own situation (see below). If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
+If you live in France, are a Swiss or EU national and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and also covers your dependent family members. A spouse who works in France or is also a cross-border worker has their own situation (see below). If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
 
 ## What is the deadline to choose?
 
 The deadline is **3 months from the start of your work in Switzerland** (CLEISS, the French centre for European and international social security liaison). The Swiss legal basis is art. 3 para. 3 LAMal, which extends the obligation to be insured to certain people living outside Switzerland.
 
-In Geneva, the Health Insurance Service asks new cross-border workers to return a form within 3 months. If you do not reply within this period, you are enrolled in LAMal automatically. On the French side, you declare the choice with the “Choice of health insurance system” form.
+In Geneva, the Health Insurance Service asks new cross-border workers to return a form within 3 months. If you are entitled to the option and do not reply within this period, you are enrolled in LAMal automatically. On the French side, you declare the choice with the “Choice of health insurance system” form.
 
 ## Can you change the choice later?
 
@@ -92,7 +92,7 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 
 ## What are the common pitfalls?
 
-1. In Geneva, letting the 3 months pass means automatic enrolment in LAMal.
+1. In Geneva, if you are entitled to the option, letting the 3 months pass means you are automatically enrolled in LAMal.
 2. With LAMal, the household total is what counts, so comparing per person gives the wrong figure.
 3. If you work 8 hours or more a week, accident cover in LAMal is superfluous, because the LAA already covers you.
 4. When the spouse works in France, the children come first under the French system, which changes the household calculation.

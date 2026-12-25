@@ -29,7 +29,7 @@ Contact for any question about your data: {{CONTACT_EMAIL}}
 
 ## The tools calculate in your browser
 
-The cancellation letter and the cross-border calculator do their calculations in your browser, on your device. The information you enter (name, address, income, household composition) stays on your device: our servers do not receive it and we do not keep it. If you then ask for a call back from the calculator, the request includes your situation, your year of birth and the household size, never your income (see [call-back requests](#requests)). It disappears when you close the page, unless you print or save the letter yourself.
+The cancellation letter and the cross-border calculator do their calculations in your browser, on your device. The information you enter (name, address, income, household composition) stays on your device: our servers do not receive it and we do not keep it. If you live in Switzerland and then ask for a call back from the calculator, the request includes your situation, your year of birth and the household size, never your income (see [call-back requests](#requests)). It disappears when you close the page, unless you print or save the letter yourself.
 
 {{MESURE_SECTION}}
 

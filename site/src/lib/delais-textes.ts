@@ -102,3 +102,23 @@ export function remplacementsDelais(l: Locale, today: Date): Record<string, stri
     "{{LAMAL_PARAGRAPHES}}": t.paragraphes,
   };
 }
+
+/* Dernier jour (au plus tard `today`) où les textes des délais ont changé : un délai passé (« a expiré ») ou un nouveau
+   changement possible change le fond d'une page qui les reprend. Sa date de modification ne peut pas être antérieure
+   (guides à jetons {{LAMAL_…}}, accueil, comparateur ; tests/delais.test.mts). Recherche sur 400 jours au plus. */
+/* jetons : seulement les fragments qu'une page reprend (un guide qui ne cite que {{LAMAL_JANVIER}} ne change pas de date quand
+   un autre fragment change). Sans liste : tous les fragments. */
+export function changementDelais(today: Date, l: Locale = "fr", jetons?: readonly string[]): string {
+  const garder = (r: Record<string, string>) => (jetons ? jetons.map((k) => r[k] ?? "") : r);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  let d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let t = JSON.stringify(garder(remplacementsDelais(l, d)));
+  for (let i = 0; i < 400; i++) {
+    const veille = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    const tv = JSON.stringify(garder(remplacementsDelais(l, veille)));
+    if (tv !== t) return iso(d);
+    d = veille;
+    t = tv;
+  }
+  return iso(d);
+}

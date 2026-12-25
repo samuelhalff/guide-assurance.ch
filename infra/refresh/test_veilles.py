@@ -8,6 +8,7 @@ dossier d'état sont remplacés.
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 import tempfile
 import unittest
@@ -94,6 +95,81 @@ class Annonces(unittest.TestCase):
         self.assertEqual([r["id"] for r in actuels], ["b", "c"])
         self.assertEqual([r["id"] for r in annonces], ["a"])
         self.assertEqual([r["id"] for r in L.separer_annonces(ok, dt.date(2026, 12, 25))[1]], [], "appliqué à sa date d'effet")
+
+
+class FraisConfirmes(unittest.TestCase):
+    """frais3a.confirmer : une relecture identique avec tous les témoins avance les dates de lecture, jamais les frais."""
+
+    def donnees(self):
+        return {"verifie_le": "2026-11-23", "comptes": {"a": {"lu_le": "2026-11-23", "transfert_chf": 0}, "b": {"lu_le": "2026-12-02", "transfert_chf": 50}},
+                "titres": [{"id": "t", "lu_le": "2026-11-23"}]}
+
+    def test_compte_confirme(self):
+        import frais3a as F
+        d = self.donnees()
+        self.assertTrue(F.confirmer(d, ["compte:a", "titres:t"], "2026-12-28"))
+        self.assertEqual((d["comptes"]["a"]["lu_le"], d["titres"][0]["lu_le"]), ("2026-12-28", "2026-12-28"))
+        self.assertEqual(d["comptes"]["b"]["lu_le"], "2026-12-02", "source non confirmée : date inchangée")
+        self.assertEqual(d["verifie_le"], "2026-11-23", "tous les comptes ne sont pas confirmés")
+        self.assertEqual(d["comptes"]["b"]["transfert_chf"], 50)
+
+    def test_tous_confirmes(self):
+        import frais3a as F
+        d = self.donnees()
+        self.assertTrue(F.confirmer(d, ["compte:a", "compte:b"], "2026-12-28"))
+        self.assertEqual(d["verifie_le"], "2026-12-28")
+
+    def test_empreinte_garde_les_montants(self):
+        import frais3a as F
+        self.assertNotEqual(F.empreinte("Transfert CHF 70.00"), F.empreinte("Transfert CHF 70.50"))
+        self.assertEqual(F.empreinte("Etat au 12.03.2026 14:05, transfert 70.00"), F.empreinte("Etat au 01.04.2026 09:30, transfert 70.00"))
+
+    def test_jamais_en_arriere(self):
+        import frais3a as F
+        d = self.donnees()
+        self.assertFalse(F.confirmer(d, ["compte:b"], "2026-11-30"))
+        self.assertEqual(d["comptes"]["b"]["lu_le"], "2026-12-02")
+
+    def test_run_confirme_si_identique(self):
+        """Deux passages : le premier mémorise l'empreinte, le second (page identique, témoins présents) date la lecture."""
+        import frais3a as F
+        tmp = tempfile.TemporaryDirectory()
+        orig = (C.STATE, C.record_run, C.alert, C.publish, F.DATA, F.load_module, F.lire, C.now_zh)
+        data = Path(tmp.name) / "frais.json"
+        data.write_text(json.dumps({"verifie_le": "2026-11-23", "comptes": {"a": {"url": "https://x.ch/a", "temoins": ["Gratuite"], "lu_le": "2026-11-23"}}, "titres": []}))
+        publies = []
+        try:
+            C.STATE, F.DATA = Path(tmp.name), data
+            C.record_run = lambda *a, **k: None
+            C.alert = lambda *a, **k: "envoye"
+            C.publish = lambda log, w, b, c: publies.append(w) or (True, "abc123")
+            F.load_module = lambda: None
+            F.lire = lambda T, url, t=(): "Tenue de compte Gratuite " + "x" * 2000
+            C.now_zh = lambda: dt.datetime(2026, 12, 28, 6, 0)
+            a = SimpleNamespace(dry_run=False, simulate_change=False, simulate_parser_failure=False)
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2026-11-23", "premier passage : rien à comparer")
+            F.run(Log(), a)
+            d = json.loads(data.read_text())
+            self.assertEqual((d["comptes"]["a"]["lu_le"], d["verifie_le"]), ("2026-12-28", "2026-12-28"))
+            self.assertEqual(len(publies), 1)
+            F.lire = lambda T, url, t=(): "Tenue de compte Gratuite, transfert 5 CHF " + "x" * 2000
+            C.now_zh = lambda: dt.datetime(2027, 1, 28, 6, 0)
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2026-12-28", "page modifiée : date inchangée")
+            C.now_zh = lambda: dt.datetime(2027, 2, 28, 6, 0)
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2026-12-28", "page modifiée puis stable : jamais confirmée sans relevé manuel")
+            d = json.loads(data.read_text()); d["comptes"]["a"].update(lu_le="2027-03-01", temoins=["5 CHF"]); data.write_text(json.dumps(d))
+            C.now_zh = lambda: dt.datetime(2027, 3, 28, 6, 0)
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2027-03-28", "après relevé manuel : de nouveau confirmée")
+            C.publish = lambda log, w, b, c: (False, "build en échec")
+            C.now_zh = lambda: dt.datetime(2027, 4, 28, 6, 0)
+            self.assertEqual(F.run(Log(), a), 1, "publication en échec : passage en échec")
+        finally:
+            C.STATE, C.record_run, C.alert, C.publish, F.DATA, F.load_module, F.lire, C.now_zh = orig
+            tmp.cleanup()
 
 
 class FraisLecture(unittest.TestCase):

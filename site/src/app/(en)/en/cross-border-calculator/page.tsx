@@ -24,7 +24,7 @@ const PATH = OUTILS_EN.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
 const DESCRIPTION =
-  "The Urssaf contribution and the 2027 LAMal premiums for your household, calculated from official Urssaf and FOPH figures, in your browser.";
+  "The Urssaf contribution (Urssaf rule, 2027 rate and allowance still provisional) and your household’s 2027 LAMal premiums (FOPH), calculated in your browser.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH, locale: "en", frPath: OUTILS.simulateur });
 
@@ -38,12 +38,12 @@ const MIETTES: Miette[] = [
 const FAQ: FaqOutil[] = [
   {
     q: "How long do I have to choose between LAMal and French insurance?",
-    a: ["You have three months from the start of your work in Switzerland (or from your move to France). Once your CPAM (French local health insurance fund) has stamped the “Choix du système” (choice of system) form, you send it yourself to the Geneva health insurance service or to the OVAM (Vaud), because the CPAM does not forward it."],
+    a: ["Swiss and EU nationals have three months from the start of their work in Switzerland (or from their move to France). Other nationalities, including EFTA and the UK, follow specific rules (FOPH). Once your CPAM (French local health insurance fund) has stamped the “Choix du système” (choice of system) form, you send it yourself to the Geneva health insurance service or to the OVAM (Vaud), because the CPAM does not forward it."],
     src: <>Sources: FOPH, health insurance for cross-border workers; CLEISS, right of option; State of Geneva.</>,
   },
   {
     q: "What happens if I do not choose?",
-    a: ["You are automatically enrolled in LAMal. A tacit choice is not valid. If you are late without a valid excuse, a premium surcharge can apply."],
+    a: ["If you are entitled to the option (Swiss or EU national), you are automatically enrolled in LAMal. A tacit choice is not valid. If you are late without a valid excuse, a premium surcharge can apply."],
     src: <>Source: FOPH.</>,
   },
   {
@@ -104,7 +104,7 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
           <p className="intro">
-            If you live in France and work in Geneva or in the canton of Vaud, describe your household person by person: the calculator shows side by side what it would pay in 2027 under LAMal and under French health insurance, using the official figures from Urssaf and the FOPH (OFSP, Federal Office of Public Health). In principle, the choice is final.
+            If you live in France and work in Geneva or in the canton of Vaud, describe your household person by person: the calculator shows side by side what it would pay in 2027 under LAMal and under French health insurance, using the calculation rule published by Urssaf and the 2027 premiums published by the FOPH (OFSP, Federal Office of Public Health). In principle, the choice is final.
           </p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -118,7 +118,7 @@ export default function Page() {
             locale="en"
             path={PATH}
             title="Cross-border worker: LAMal or French insurance?"
-            text="Compare Swiss LAMal and French health insurance for a cross-border household, with the official 2027 figures."
+            text="Compare Swiss LAMal and French health insurance for a cross-border household, with the FOPH’s 2027 LAMal premiums."
           />
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier locale="en" />

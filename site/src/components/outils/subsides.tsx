@@ -83,7 +83,7 @@ const TXT = {
     } as Record<string, string>,
     infoVS: "Le Valais n’a pas encore publié son barème 2027 (au 24 novembre 2026) : aucun montant n’est calculé. Voir la fiche du canton plus bas.",
     comparer: "Comparer les primes 2027 selon votre NPA",
-    comparerTexte: "Le subside se déduit de la prime : une prime plus basse réduit d’autant ce que vous payez.",
+    comparerTexte: "Le subside se déduit de la prime : tant que la prime reste supérieure au subside, une prime plus basse réduit d’autant ce que vous payez.",
     liens: "Pour aller plus loin",
     lettre: "Lettre de résiliation de l’assurance maladie",
     chiffres: "Chiffres clés 2027",
@@ -154,7 +154,7 @@ const TXT = {
     } as Record<string, string>,
     infoVS: "Valais had not published its 2027 scale on 24 November 2026: no amount is calculated. See the canton’s card below.",
     comparer: "Compare 2027 premiums for your postcode",
-    comparerTexte: "The subsidy comes off the premium: a lower premium lowers what you pay by the same amount.",
+    comparerTexte: "The subsidy comes off the premium: as long as the premium stays above the subsidy, a lower premium lowers what you pay by the same amount.",
     liens: "Going further",
     lettre: "Health insurance cancellation letter",
     chiffres: "Key figures 2027",
@@ -532,8 +532,8 @@ export function Subsides({ locale }: { locale: Locale }) {
                   ) : null}
                   {vdTaxation ? (
                     <fieldset className="dernier s-taxation">
-                      <Nombre id="s-v-net" label={tv.net} aide={tv.netAide} placeholder="60 000" value={vNet} locale={locale} negatif onChange={(x) => { setVNet(x); toucher(); }} />
-                      <Nombre id="s-v-primes" label={tv.primes} aide={tv.primesAide} placeholder="3 000" value={vPrimes} locale={locale} onChange={(x) => { setVPrimes(x); toucher(); }} />
+                      <Nombre id="s-v-net" label={tv.net} aide={tv.netAide} placeholder={locale === "en" ? "e.g. 60000" : "ex. 60 000"} value={vNet} locale={locale} negatif onChange={(x) => { setVNet(x); toucher(); }} />
+                      <Nombre id="s-v-primes" label={tv.primes} aide={tv.primesAide} placeholder={locale === "en" ? "e.g. 3000" : "ex. 3 000"} value={vPrimes} locale={locale} onChange={(x) => { setVPrimes(x); toucher(); }} />
                       <Nombre id="s-v-mob" label={tv.mob} aide={tv.mobAide(couple === "couple")} placeholder="0" value={vMob} locale={locale} onChange={(x) => { setVMob(x); toucher(); }} />
                       {detailSeuil ? <Nombre id="s-v-mob-seuil" label={tv.mobSeuil} aide={tv.mobSeuilAide(f(S.seuilFortuneVD(menage)))} placeholder={f(mobN)} value={vMobSeuil} locale={locale} onChange={(x) => { setVMobSeuil(x); toucher(); }} /> : null}
                       <Depliable className="affiner" titre={tv.rare}>
@@ -552,7 +552,7 @@ export function Subsides({ locale }: { locale: Locale }) {
                   ) : (
                   <fieldset className="dernier">
                     <legend><label htmlFor="s-revenu">{REVENU[canton].nom[locale]}</label></legend>
-                    <Input id="s-revenu" inputMode="numeric" autoComplete="off" placeholder="45 000" value={revenu} onChange={(ev) => { setRevenu(ev.target.value); toucher(); }} aria-describedby="s-revenu-aide" />
+                    <Input id="s-revenu" inputMode="numeric" autoComplete="off" placeholder={locale === "en" ? "e.g. 45000" : "ex. 45 000"} value={revenu} onChange={(ev) => { setRevenu(ev.target.value); toucher(); }} aria-describedby="s-revenu-aide" />
                     <p className="note-outil" id="s-revenu-aide">{t.revenuNote} {REVENU[canton].aide[locale]}</p>
                     {ligne}
                   </fieldset>

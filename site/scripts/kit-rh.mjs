@@ -15,7 +15,7 @@ const qrcode = require("./vendor/qrcode-generator-1.4.4.cjs");
 const { chromium } = require(process.env.PLAYWRIGHT ?? "/home/sam/dev/episto/node_modules/playwright");
 
 const BASE = "https://guide-assurance.ch";
-const ETAT = { fr: "novembre 2026", en: "November 2026" };
+const ETAT = { fr: "décembre 2026", en: "December 2026" };
 const N = " ";
 
 /* Code QR en SVG (chemin unique, modules carrés), correction d'erreur M. */
@@ -45,10 +45,10 @@ const T = {
     a: {
       titre: "Il vit en France et travaille en Suisse",
       lignes: [
-        `Il a <b>3 mois dès le début de son activité en Suisse</b> pour choisir entre la LAMal et l’assurance maladie française. C’est le droit d’option (art. 3, al. 3, LAMal ; CLEISS).`,
-        "Ce choix est en principe irrévocable et engage aussi les membres de sa famille sans activité lucrative.",
-        "À Genève, s’il ne renvoie pas le formulaire du Service de l’assurance-maladie dans ce délai, il est affilié d’office à la LAMal.",
+        `Ressortissant suisse ou de l’UE, il a <b>3 mois dès le début de son activité en Suisse</b> pour choisir entre la LAMal et l’assurance française (droit d’option, art. 3, al. 3, LAMal ; CLEISS), en principe irrévocable, famille sans activité comprise.`,
+        "À Genève, s’il ne renvoie pas le formulaire cantonal dans ce délai, il est affilié d’office à la LAMal.",
         "Côté français, le choix se déclare avec le formulaire « Choix du système d’assurance-maladie ».",
+        `Autres nationalités, dont AELE et Royaume-Uni : règles particulières (OFSP).`,
       ],
       qr: `${BASE}/simulateur-frontalier/?utm_source=kit-rh&utm_medium=qr&utm_campaign=kit-rh-fr`,
       qrTexte: "Comparer la LAMal et l’assurance française pour tout le foyer",
@@ -79,10 +79,10 @@ const T = {
     a: {
       titre: "Lives in France, works in Switzerland",
       lignes: [
-        `They have <b>3 months from the start of their work in Switzerland</b> to choose between Swiss LAMal and French health insurance. This is the right of option (art. 3 para. 3 LAMal; CLEISS).`,
-        "The choice is in principle irrevocable and also applies to family members without gainful employment.",
-        "In Geneva, anyone who does not return the cantonal health insurance office’s form within this period is enrolled in LAMal automatically.",
+        `Swiss and EU nationals have <b>3 months from the start of their work in Switzerland</b> to choose between Swiss LAMal and French health insurance (right of option, art. 3 para. 3 LAMal; CLEISS), in principle irrevocably, family without gainful work included.`,
+        "In Geneva, if they do not return the cantonal form within this period, they are enrolled in LAMal automatically.",
         "On the French side, the choice is declared with the form “Choix du système d’assurance-maladie”.",
+        `Other nationalities, including EFTA and the UK: specific rules (FOPH).`,
       ],
       qr: `${BASE}/en/cross-border-calculator/?utm_source=kit-rh&utm_medium=qr&utm_campaign=kit-rh-en`,
       qrTexte: "Compare LAMal and French health insurance for the whole household",

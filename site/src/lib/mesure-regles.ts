@@ -199,15 +199,39 @@ export function extensionTelechargement(href: string): string | null {
 export const CLE_INTERNE = "mesure-interne";
 export const AMORCE_INTERNE = `try{var q=new URLSearchParams(location.search).get('interne');if(q==='1')localStorage.setItem('${CLE_INTERNE}','1');else if(q==='0')localStorage.removeItem('${CLE_INTERNE}');if(localStorage.getItem('${CLE_INTERNE}')==='1')window.__mesureInterne=true;}catch(e){}`;
 
+/* Refus (« Refuser », défaut prudent du 25.12.2026, en l'absence de Sam) : aucune requête Google, pas même les pings sans
+   cookie du Consent Mode. Le script du <head> ne charge pas GTM quand le refus est enregistré, ni quand il l'est entre
+   l'affichage et le chargement différé ; un refus donné après le chargement coupe Google sur la page (couperGoogle). */
 export function scriptAmorce(gtmId: string, cle: string): string {
   if (!gtmId) return "";
   const defauts = consentementsParDefaut().map((c) => `gtag('consent','default',${JSON.stringify(c)});`).join("\n");
   return `${AMORCE_INTERNE}
+var refuseGoogle=function(ls){if(window.__refusGoogle)return true;try{return ls.getItem(${JSON.stringify(cle)})==='non';}catch(e){return false;}};
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 ${defauts}
 gtag('set','ads_data_redaction',true);
 try{var c=localStorage.getItem(${JSON.stringify(cle)});if(c==='oui')gtag('consent','update',${JSON.stringify(ACCORDE)});else if(c==='non')gtag('consent','update',${JSON.stringify(REFUSE)});}catch(e){}
 try{if(!sessionStorage.getItem('ga-ia-vu')){sessionStorage.setItem('ga-ia-vu','1');var a=(${sourceIA.toString()})(document.referrer,new URLSearchParams(location.search).get('utm_source'));if(a){gtag('set','user_properties',{ai_source:a});gtag('set',{ai_source:a});dataLayer.push({ai_source:a});}}}catch(e){}
 gtag('js',new Date());
-if(!window.__mesureInterne)(function(w,d,l,i){var go=function(){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);};var later=function(){(w.requestIdleCallback||function(f){setTimeout(f,1)})(go,{timeout:3000});};if(d.readyState==='complete')later();else w.addEventListener('load',later,{once:true});})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
+if(!window.__mesureInterne&&!refuseGoogle(localStorage))(function(w,d,l,i){var go=function(){if(refuseGoogle(w.localStorage))return;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);};var later=function(){(w.requestIdleCallback||function(f){setTimeout(f,1)})(go,{timeout:3000});};if(d.readyState==='complete')later();else w.addEventListener('load',later,{once:true});})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
+}
+
+/* Refus donné alors que GTM est déjà chargé : la balise Google ne peut pas être déchargée. On la désactive pour chaque
+   identifiant GA4 chargé (window['ga-disable-G-…'], respecté par gtag.js pour tout envoi), et plus rien n'entre dans le
+   dataLayer ni dans gtag (fonctions vidées). Testé par tests/mesure.test.mts. */
+/* GTM demandé mais pas encore exécuté (script en cours de téléchargement) : il ne peut plus être arrêté ; le refus recharge
+   alors la page, où le script du <head> ne le charge pas. */
+export function gtmEnCours(d: { querySelector: (s: string) => unknown }, w: Record<string, unknown>): boolean {
+  return !w.google_tag_manager && !!d.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+}
+
+export function couperGoogle(w: Record<string, unknown>): string[] {
+  const gtm = (w.google_tag_manager ?? {}) as Record<string, unknown>;
+  const ids = Object.keys(gtm).filter((k) => /^G-[A-Z0-9]+$/.test(k));
+  for (const id of ids) w[`ga-disable-${id}`] = true;
+  const rien = () => 0;
+  const dl = w.dataLayer as { push?: unknown } | undefined;
+  if (dl && typeof dl === "object") dl.push = rien;
+  w.gtag = rien;
+  return ids;
 }

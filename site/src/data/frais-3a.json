@@ -106,8 +106,8 @@
   "bcj": {
    "tenue_chf": 0,
    "transfert_chf": null,
-   "note_fr": "Frais de transfert non trouvés : le tarif 2026 n’a pas pu être lu.",
-   "note_en": "Transfer fee not found: the 2026 price list could not be read.",
+   "note_fr": "Frais de transfert non vérifiés : seule la page du produit a été lue, le tarif 2026 n’a pas pu l’être.",
+   "note_en": "Transfer fee not checked: only the product page was read; the 2026 price list could not be.",
    "url": "https://www.bcj.ch/fr/Particuliers/Prevoyance/Epargne-3a/Epargne-3a.html",
    "extrait": "Frais de gestion | Gratuit | Frais d'écriture | Gratuit | Relevé de compte | Annuel, gratuit",
    "lu_le": "2026-11-23",

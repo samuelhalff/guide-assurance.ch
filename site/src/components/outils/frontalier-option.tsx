@@ -17,10 +17,10 @@ const TXT = {
   fr: {
     titre: `Pourquoi le choix est-il en principe définitif${T}?`,
     chapo:
-      "Le droit d’option vient de l’accord sur la libre circulation des personnes entre la Suisse et l’Union européenne (annexe II). Vous l’exercez une fois, pour vous et pour vos proches sans activité, et il ne se refait pas quand votre situation change.",
+      "Le droit d’option vient de l’accord sur la libre circulation des personnes entre la Suisse et l’Union européenne (annexe II) : il appartient aux ressortissants suisses et de l’UE ; les autres nationalités, dont l’AELE et le Royaume-Uni, relèvent de règles particulières (OFSP). Vous l’exercez une fois, pour vous et pour vos proches sans activité, et il ne se refait pas quand votre situation change.",
     points: [
       ["Trois mois pour choisir", "Le délai court dès le début de votre travail en Suisse, ou dès votre installation en France si vous y travaillez déjà. Le formulaire « Choix du système » tamponné par votre CPAM s’envoie au service de l’assurance maladie du canton de travail (à Genève, le service de l’assurance maladie ; dans le canton de Vaud, l’OVAM)."],
-      ["Sans choix, la LAMal", "Un choix tacite n’est pas valable. Sans formulaire reçu à temps, vous êtes affilié d’office à la LAMal, et un retard sans excuse valable peut entraîner un supplément de prime."],
+      ["Sans choix, la LAMal", "Un choix tacite n’est pas valable. Sans formulaire reçu à temps, le titulaire du droit d’option est affilié d’office à la LAMal, et un retard sans excuse valable peut entraîner un supplément de prime."],
       ["Ce qui rouvre le choix", "Une nouvelle première activité en Suisse après une interruption, une reprise de travail après un régime étranger (par exemple le chômage en France), une installation en France ou le passage à la retraite."],
       ["Ce qui ne le rouvre pas", "Un nouveau contrat sans interruption, un changement d’employeur ou de canton, un mariage, un divorce ou une naissance."],
     ] as [string, string][],
@@ -43,10 +43,10 @@ const TXT = {
   en: {
     titre: "Why is the choice final in principle?",
     chapo:
-      "The right of option comes from the agreement on the free movement of persons between Switzerland and the European Union (Annex II). You use it once, for yourself and your relatives who are not in paid work, and it is not reopened when your situation changes.",
+      "The right of option comes from the agreement on the free movement of persons between Switzerland and the European Union (Annex II): it belongs to Swiss and EU nationals; other nationalities, including EFTA and the UK, follow specific rules (FOPH). You use it once, for yourself and your relatives who are not in paid work, and it is not reopened when your situation changes.",
     points: [
       ["Three months to choose", "The period starts when you begin working in Switzerland, or when you move to France if you already work in Switzerland. The “Choix du système” form, stamped by your CPAM, goes to the health insurance office of the canton where you work (in Geneva, the health insurance service; in Vaud, the OVAM)."],
-      ["No choice means LAMal", "A tacit choice is not valid. If no form arrives in time, you are automatically enrolled in LAMal, and a late choice without a valid excuse can lead to a premium surcharge."],
+      ["No choice means LAMal", "A tacit choice is not valid. If no form arrives in time, a worker entitled to the option is automatically enrolled in LAMal, and a late choice without a valid excuse can lead to a premium surcharge."],
       ["What reopens the choice", "A new first job in Switzerland after a break, a return to work after a foreign scheme (for example unemployment in France), a move to France, or retirement."],
       ["What does not reopen it", "A new contract with no break, a change of employer or canton, a marriage, a divorce or a birth."],
     ] as [string, string][],

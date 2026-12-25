@@ -23,7 +23,7 @@ const PATH = OUTILS.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
 const DESCRIPTION =
-  "La cotisation Urssaf et les primes LAMal 2027 de votre foyer, calculées avec les chiffres officiels de l’Urssaf et de l’OFSP, dans votre navigateur.";
+  "La cotisation Urssaf (règle de l’Urssaf, taux et abattement 2027 encore provisoires) et les primes LAMal 2027 de votre foyer (OFSP), calculées dans votre navigateur.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH });
 
@@ -37,12 +37,12 @@ const MIETTES: Miette[] = [
 const FAQ: FaqOutil[] = [
   {
     q: "Combien de temps ai-je pour choisir entre LAMal et assurance française ?",
-    a: ["Vous disposez de trois mois à compter du début de votre travail en Suisse (ou de votre installation en France). Le formulaire « Choix du système », une fois tamponné par votre CPAM, est à envoyer vous-même au service de l’assurance maladie de Genève ou à l’OVAM (Vaud), car la CPAM ne le transmet pas."],
+    a: ["Ressortissant suisse ou de l’UE, vous disposez de trois mois à compter du début de votre travail en Suisse (ou de votre installation en France). Pour les autres nationalités, dont l’AELE et le Royaume-Uni, des règles particulières s’appliquent (OFSP). Le formulaire « Choix du système », une fois tamponné par votre CPAM, est à envoyer vous-même au service de l’assurance maladie de Genève ou à l’OVAM (Vaud), car la CPAM ne le transmet pas."],
     src: <>Sources : OFSP, assurance maladie des frontaliers ; CLEISS, droit d’option ; État de Genève.</>,
   },
   {
     q: "Que se passe-t-il si je ne choisis pas ?",
-    a: ["Vous êtes affilié d’office à la LAMal. Un choix tacite n’est pas valable. En cas de retard sans excuse valable, un supplément de prime peut s’appliquer."],
+    a: ["Si vous êtes titulaire du droit d’option (ressortissant suisse ou de l’UE), vous êtes affilié d’office à la LAMal. Un choix tacite n’est pas valable. En cas de retard sans excuse valable, un supplément de prime peut s’appliquer."],
     src: <>Source : OFSP.</>,
   },
   {
@@ -103,7 +103,7 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
           <p className="intro">
-            Si vous vivez en France et travaillez à Genève ou dans le canton de Vaud, décrivez votre foyer personne par personne : le simulateur affiche côte à côte ce qu’il paierait en 2027 avec la LAMal et avec l’assurance maladie française, d’après les chiffres officiels de l’Urssaf et de l’OFSP. Le choix est en principe définitif.
+            Si vous vivez en France et travaillez à Genève ou dans le canton de Vaud, décrivez votre foyer personne par personne : le simulateur affiche côte à côte ce qu’il paierait en 2027 avec la LAMal et avec l’assurance maladie française, d’après la règle de calcul publiée par l’Urssaf et les primes 2027 publiées par l’OFSP. Le choix est en principe définitif.
           </p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -113,7 +113,7 @@ export default function Page() {
             {PHRASE_PRIVEE_FRONTALIER.fr}
           </p>
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
-          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text="Comparer la LAMal et l’assurance maladie française pour un foyer frontalier, avec les chiffres officiels 2027." />
+          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text="Comparer la LAMal et l’assurance maladie française pour un foyer frontalier, avec les primes LAMal 2027 de l’OFSP." />
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier />
           <FrontalierOption locale="fr" />

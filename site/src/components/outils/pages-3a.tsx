@@ -18,7 +18,8 @@ import type { Locale } from "@/lib/i18n";
 import { Alert } from "@/components/ui/alert";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
-import { FRAIS_COMPTES_LUS, TITRES_LE, Faqs, GRATUITS, NB, NT, RELEVE, mediane, nfEn, nfFr, type Faq } from "@/components/outils/pages-3a-commun";
+import { titresLus } from "@/lib/frais3a";
+import { FRAIS_COMPTES_LUS, Faqs, GRATUITS, NB, NT, RELEVE, mediane, nfEn, nfFr, type Faq } from "@/components/outils/pages-3a-commun";
 
 /* ---------- Taux des comptes 3a ---------- */
 
@@ -32,7 +33,7 @@ const TAUX = {
     intro: `Au ${RELEVE}, date de notre dernier relevé du lundi${reprises3a("fr")}, les comptes 3a des ${NB} banques relevées rapportent entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an, et ${GRATUITS} d’entre eux n’ont pas de frais de tenue. ${phraseChangements3a("fr")} Les solutions 3a en titres, qui ne versent pas d’intérêt, sont présentées à part avec leurs frais. Chaque chiffre a été lu sur la page du fournisseur, avec sa date.`,
     hComptes: "Comptes 3a : taux d’intérêt et frais",
     hTitres: `3a en titres${N}: frais et part en actions`,
-    titresIntro: `Avec une solution 3a en titres, l’argent est placé en fonds, souvent en grande partie en actions. Il n’y a donc ni taux ni garantie, et ce qui distingue les offres se mesure surtout aux frais. Les ${NT} solutions ci-dessous ont été relevées le ${TITRES_LE} sur la grille tarifaire de chaque fournisseur.`,
+    titresIntro: `Avec une solution 3a en titres, l’argent est placé en fonds, souvent en grande partie en actions. Il n’y a donc ni taux ni garantie, et ce qui distingue les offres se mesure surtout aux frais. Les ${NT} solutions ci-dessous ont été relevées ${titresLus("fr")} sur la grille tarifaire de chaque fournisseur.`,
     lienAssurance: "3a et 3b auprès d’un assureur",
     lienAssuranceTexte: "Les assureurs qui proposent une prévoyance liée ou libre, et ce qui la distingue d’un 3a bancaire.",
     prive: "Cette page n’a pas de formulaire et n’enregistre rien de ce que vous lisez.",
@@ -68,10 +69,10 @@ const TAUX = {
       },
       {
         q: `D’où viennent ces taux${N}?`,
-        a: `Les taux proviennent des pages officielles des banques et de leurs fiches de taux, relevées chaque lundi, la dernière fois le ${RELEVE}${reprises3a("fr")}. ${phraseChangements3a("fr")} Les frais viennent des grilles tarifaires des fournisseurs, lues ${FRAIS_COMPTES_LUS.fr} pour les comptes et le ${TITRES_LE} pour les solutions en titres, puis contrôlées chaque mois. Nous ne reprenons aucun chiffre d’un autre site. Aucun fournisseur ne paie pour figurer ici, et l’ordre suit le critère indiqué au-dessus de chaque liste.`,
+        a: `Les taux proviennent des pages officielles des banques et de leurs fiches de taux, relevées chaque lundi, la dernière fois le ${RELEVE}${reprises3a("fr")}. ${phraseChangements3a("fr")} Les frais viennent des grilles tarifaires des fournisseurs, lues ${FRAIS_COMPTES_LUS.fr} pour les comptes et ${titresLus("fr")} pour les solutions en titres, puis contrôlées chaque mois. Nous ne reprenons aucun chiffre d’un autre site. Aucun fournisseur ne paie pour figurer ici, et l’ordre suit le critère indiqué au-dessus de chaque liste.`,
       },
     ] as Faq[],
-    maj: `Taux relevés le ${RELEVE}${reprises3a("fr")} sur les pages des banques (date de chaque banque sur sa ligne), frais des comptes lus ${FRAIS_COMPTES_LUS.fr} et des solutions en titres le ${TITRES_LE} sur les grilles tarifaires des fournisseurs. Ces chiffres peuvent changer et seul le site du fournisseur fait foi.`,
+    maj: `Taux relevés le ${RELEVE}${reprises3a("fr")} sur les pages des banques (date de chaque banque sur sa ligne), frais des comptes lus ${FRAIS_COMPTES_LUS.fr} et des solutions en titres ${titresLus("fr")} sur les grilles tarifaires des fournisseurs. Ces chiffres peuvent changer et seul le site du fournisseur fait foi.`,
     footer: "Ces taux sont donnés à titre d’information. Les conditions de la banque font foi.",
   },
   en: {
@@ -83,7 +84,7 @@ const TAUX = {
     intro: `On ${RELEVE}, the date of our latest Monday survey${reprises3a("en")}, the pillar 3a accounts of the ${NB} banks surveyed pay between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year, and ${GRATUITS} of them have no account fee. ${phraseChangements3a("en")} Pillar 3a securities solutions, which pay no interest, are shown separately with their fees. Each figure was read on the provider’s own page, with its date.`,
     hComptes: "Pillar 3a accounts: interest rates and fees",
     hTitres: "Pillar 3a in securities: fees and equity share",
-    titresIntro: `With a 3a securities solution, the money is invested in funds, often largely in equities. There is no rate and no guarantee, so the offers differ mainly in their fees. The ${NT} solutions below were read on ${TITRES_LE} on each provider’s price list.`,
+    titresIntro: `With a 3a securities solution, the money is invested in funds, often largely in equities. There is no rate and no guarantee, so the offers differ mainly in their fees. The ${NT} solutions below were read ${titresLus("en")} on each provider’s price list.`,
     lienAssurance: "Pillar 3a and 3b with an insurer",
     lienAssuranceTexte: "The insurers that offer tied or free pension policies, and how they differ from a bank 3a.",
     prive: "This page has no form and records nothing of what you read.",
@@ -119,10 +120,10 @@ const TAUX = {
       },
       {
         q: "Where do these rates come from?",
-        a: `Rates come from the banks’ official pages and rate sheets, read every Monday, most recently on ${RELEVE}${reprises3a("en")}. ${phraseChangements3a("en")} Fees come from the providers’ price lists, read ${FRAIS_COMPTES_LUS.en} for the accounts and on ${TITRES_LE} for the securities solutions, then checked every month. We do not take any figure from another website. No provider pays to be listed here, and the order follows the criterion stated above each list.`,
+        a: `Rates come from the banks’ official pages and rate sheets, read every Monday, most recently on ${RELEVE}${reprises3a("en")}. ${phraseChangements3a("en")} Fees come from the providers’ price lists, read ${FRAIS_COMPTES_LUS.en} for the accounts and ${titresLus("en")} for the securities solutions, then checked every month. We do not take any figure from another website. No provider pays to be listed here, and the order follows the criterion stated above each list.`,
       },
     ] as Faq[],
-    maj: `Rates read on ${RELEVE}${reprises3a("en")} on the banks’ pages (each bank’s date on its row), account fees read ${FRAIS_COMPTES_LUS.en} and securities fees on ${TITRES_LE} on the providers’ price lists. These figures can change, and the provider’s website is authoritative.`,
+    maj: `Rates read on ${RELEVE}${reprises3a("en")} on the banks’ pages (each bank’s date on its row), account fees read ${FRAIS_COMPTES_LUS.en} and securities fees ${titresLus("en")} on the providers’ price lists. These figures can change, and the provider’s website is authoritative.`,
     footer: "These rates are for information only. The bank’s conditions are authoritative.",
   },
 };

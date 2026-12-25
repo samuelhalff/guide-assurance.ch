@@ -351,7 +351,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                       <Input
                         id={`sf-n-${p.id}`}
                         inputMode="numeric"
-                        placeholder={p.enfant ? "2016" : "1988"}
+                        placeholder={`${isEn ? "e.g." : "ex."} ${p.enfant ? "2016" : "1988"}`}
                         value={p.naissance}
                         aria-describedby={`sf-cl-${p.id}`}
                         aria-invalid={p.erreur || undefined}
@@ -363,7 +363,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                     {frontalier ? (
                       <div className="champ">
                         <label htmlFor={`sf-r-${p.id}`}>{t.revenu}</label>
-                        <ChampRevenu id={`sf-r-${p.id}`} aide={`sf-ra-${p.id}`} valeur={p.revenu} onValeur={(revenu) => maj(p.id, { revenu })} />
+                        <ChampRevenu id={`sf-r-${p.id}`} aide={`sf-ra-${p.id}`} valeur={p.revenu} locale={locale} onValeur={(revenu) => maj(p.id, { revenu })} />
                         <small className="aide-champ" id={`sf-ra-${p.id}`}>{t.enFrancs(txAffiche)}</small>
                       </div>
                     ) : null}
@@ -506,12 +506,12 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
 /* Champ du revenu : la saisie est gardée telle quelle, sans troncature ni filtre, et jugée entière par
    F.lireMontant ; un format non admis est signalé, jamais réinterprété. Composant sans état, testé
    (tests/composants.test.mts). */
-export function ChampRevenu({ id, aide, valeur, onValeur }: { id: string; aide: string; valeur: string; onValeur: (v: string) => void }) {
+export function ChampRevenu({ id, aide, valeur, onValeur, locale = "fr" }: { id: string; aide: string; valeur: string; onValeur: (v: string) => void; locale?: Locale }) {
   return (
     <Input
       id={id}
       inputMode="decimal"
-      placeholder="55000"
+      placeholder={locale === "en" ? "e.g. 55000" : "ex. 55 000"}
       value={valeur}
       aria-describedby={aide}
       aria-invalid={(valeur.trim() !== "" && F.lireMontant(valeur) === null) || undefined}

@@ -26,7 +26,7 @@ Contact pour toute question sur vos données : {{CONTACT_EMAIL}}
 
 ## Les outils calculent dans votre navigateur
 
-La lettre de résiliation et le simulateur frontalier font leurs calculs dans votre navigateur, sur votre appareil. Les informations que vous saisissez (nom, adresse, revenu, composition du foyer) restent sur votre appareil : nos serveurs ne les reçoivent pas et nous ne les gardons pas. Si vous demandez ensuite à être rappelé depuis le simulateur, la demande reprend votre situation, votre année de naissance et la taille du foyer, jamais votre revenu (voir [Demandes de rappel](#demandes)). Quand vous fermez la page, elles disparaissent, sauf si vous imprimez ou enregistrez vous-même la lettre.
+La lettre de résiliation et le simulateur frontalier font leurs calculs dans votre navigateur, sur votre appareil. Les informations que vous saisissez (nom, adresse, revenu, composition du foyer) restent sur votre appareil : nos serveurs ne les reçoivent pas et nous ne les gardons pas. Si vous habitez en Suisse et demandez ensuite à être rappelé depuis le simulateur, la demande reprend votre situation, votre année de naissance et la taille du foyer, jamais votre revenu (voir [Demandes de rappel](#demandes)). Quand vous fermez la page, elles disparaissent, sauf si vous imprimez ou enregistrez vous-même la lettre.
 
 {{MESURE_SECTION}}
 
