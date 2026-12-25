@@ -204,6 +204,14 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   const repris = (tri[tri.length - 1].comptes as { id: string; banque: string; lu_le?: string | null }[]).filter((c) => c.lu_le && c.lu_le < dernier);
   const fraisMax: string = [FR3.verifie_le, ...Object.values(FR3.comptes).map((f) => (f as { lu_le: string }).lu_le), ...(FR3.titres as { lu_le: string }[]).map((t) => t.lu_le)].sort().pop()!;
   const dch = (iso: string) => iso.split('-').reverse().join('.');
+  /* Solutions en titres : la légende donne leurs propres dates de lecture (jamais la date commune des comptes). */
+  {
+    const dt = (FR3.titres as { lu_le: string }[]).map((t) => t.lu_le).sort();
+    const [t1, t2] = [dt[0], dt[dt.length - 1]];
+    const attendus: [string, string][] = [['/3e-pilier/taux-3a/', t1 === t2 ? `relevés le ${dch(t1)} sur les pages des fournisseurs` : `relevés entre le ${dch(t1)} et le ${dch(t2)} sur les pages des fournisseurs`],
+      ['/en/pillar-3a/interest-rates/', t1 === t2 ? `read on the providers’ pages on ${dch(t1)}` : `read on the providers’ pages between ${dch(t1)} and ${dch(t2)}`]];
+    for (const [url, phrase] of attendus) { const p = pages.get(url); if (p && !p.texte.includes(phrase)) ko(RE, url, `légende des titres sans leurs dates de lecture (« ${phrase} »)`); }
+  }
   for (const url of ['/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/']) {
     const p = pages.get(url); if (!p) { ko(RE, url, 'page absente de out/'); continue; }
     if (!p.texte.includes(dch(dernier))) ko(RE, url, `date du dernier relevé (${dch(dernier)}) absente du texte`);
@@ -497,7 +505,14 @@ for (const url of ['/', '/en/']) {
     const tout = [p.texte, p.description, ...chaines(p.ld)].join(' \n ');
     if (/(?:LPP|pension)[^.]{0,40}\b(?:dès|from)\s+(?:an annual salary of\s+)?(?:CHF[\s ]?)?23[\s  ,']?040/i.test(tout)) ko(RO, p.url, 'seuil LPP « dès / from 23 040 » (le salaire doit dépasser le seuil)');
     if (/l’un ou l’autre de ces montants|one amount or the other/i.test(tout)) ko(RO, p.url, 'fourchette de primes dite « l’un ou l’autre »');
-    for (const ph of tout.split(/(?<=[.!?])\s+/)) if (/subside[^.]*réduit d’autant|subsidy[^.]*by the same amount/i.test(ph)) { subsides++; if (!/tant que la prime reste supérieure|as long as the premium stays above/i.test(ph)) ko(RO, p.url, `« ${ph.slice(0, 90)} » sans la limite du subside`); }
+    /* Économie « d'autant » sur une prime plus basse : vraie à Genève (barème indépendant de la prime, plafonné à la prime),
+       fausse à Vaud (le subside dépend de la prime) ; jamais promise hors du contexte genevois, et toujours avec sa limite. */
+    const phsO = tout.split(/(?<=[.!?])\s+/);
+    for (const [i, ph] of phsO.entries()) if (/(?:réduit|baisse) (?:donc )?d’autant ce que vous payez|lowers what you pay by the same amount/i.test(ph)) {
+      subsides++;
+      if (!/tant que la prime reste supérieure|as long as the premium stays above/i.test(ph)) ko(RO, p.url, `« ${ph.slice(0, 90)} » sans la limite du subside`);
+      if (!/Genève|Geneva/.test((phsO[i - 1] ?? '') + ' ' + ph)) ko(RO, p.url, `« ${ph.slice(0, 90)} » : économie « d’autant » promise hors de Genève (fausse à Vaud)`);
+    }
     if (/la plus basse de chaque canton|lowest [^"]{0,20}premium in each canton/i.test(tout)) ko(RO, p.url, 'liste nommée « de chaque canton » alors qu’elle donne une région de primes');
     for (const tr of p.body.match(/<(tr|li)\b[\s\S]*?<\/\1>/g) ?? []) if (/n’a pas pu|could not be/.test(tr) && /grille tarifaire, lue|price list, read/.test(tr)) ko(RO, p.url, 'tarif non lu présenté comme « grille tarifaire, lue »');
     parcourir(p.ld, (n) => { if ([n['@type']].flat().includes('Service') && /rappel|call-back/i.test(String(n.name ?? ''))) { services++; if (!/habitent en Suisse|live in Switzerland/.test(String(n.description ?? ''))) ko(RO, p.url, 'Service de rappel sans la condition de résidence en Suisse'); } });

@@ -1,5 +1,5 @@
 import { COMPTES_3A, RELEVE_LE, dateCh, reprises3a, tauxEn, tauxFr } from "@/lib/taux3a";
-import { FRAIS_COMPTES, FRAIS_VERIFIE_LE, TITRES_3A, fourchette, partActions, resumeFraisCompte } from "@/lib/frais3a";
+import { FRAIS_COMPTES, TITRES_3A, titresLus, fourchette, partActions, resumeFraisCompte } from "@/lib/frais3a";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import type { Locale } from "@/lib/i18n";
 import { Card, CardContent } from "@/components/ui/card";
@@ -156,7 +156,7 @@ export function Taux3a({ locale = "fr" }: { locale?: Locale }) {
 const TXT_TITRES = {
   fr: {
     ordre: "Trié du coût annuel publié le plus bas au plus haut (haut de la fourchette, frais du fournisseur et des fonds compris). Les offres dont une partie des coûts n’est pas publiée suivent, par ordre alphabétique.",
-    caption: (d: string) => `Solutions 3a en titres : coûts annuels publiés et part en actions, relevés le ${d} sur les pages des fournisseurs`,
+    caption: (d: string) => `Solutions 3a en titres : coûts annuels publiés et part en actions, relevés ${d} sur les pages des fournisseurs`,
     thOffre: "Fournisseur et produit",
     thCout: "Coût annuel publié",
     thCouvre: "Ce que couvre ce chiffre",
@@ -174,7 +174,7 @@ const TXT_TITRES = {
   },
   en: {
     ordre: "Sorted from the lowest published annual cost to the highest (top of the range, provider and fund costs included). Offers where part of the costs is not published follow, in alphabetical order.",
-    caption: (d: string) => `Pillar 3a securities solutions: published annual costs and equity share, read on the providers’ pages on ${d}`,
+    caption: (d: string) => `Pillar 3a securities solutions: published annual costs and equity share, read on the providers’ pages ${d}`,
     thOffre: "Provider and product",
     thCout: "Published annual cost",
     thCouvre: "What this figure covers",
@@ -201,7 +201,7 @@ export function Titres3a({ locale = "fr" }: { locale?: Locale }) {
       .join(" · ");
   const cout = (x: (typeof TITRES_3A)[number]) => fourchette(x, en) ?? t.nonChiffre;
   return (
-    <section className="taux-3a titres-3a" aria-label={t.caption(dateCh(FRAIS_VERIFIE_LE))}>
+    <section className="taux-3a titres-3a" aria-label={t.caption(titresLus(locale))}>
       <p className="note-outil ordre">{t.ordre}</p>
       <ol className="cartes-taux">
         {TITRES_3A.map((x, i) => (
@@ -224,7 +224,7 @@ export function Titres3a({ locale = "fr" }: { locale?: Locale }) {
         ))}
       </ol>
       <Table className="table-taux">
-        <TableCaption>{t.caption(dateCh(FRAIS_VERIFIE_LE))}</TableCaption>
+        <TableCaption>{t.caption(titresLus(locale))}</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col">{t.thOffre}</TableHead>

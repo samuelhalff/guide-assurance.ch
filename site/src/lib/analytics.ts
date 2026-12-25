@@ -6,7 +6,7 @@
    Jamais de valeur saisie, jamais de contenu de l'assistant, jamais d'enregistrement sur le formulaire de demande. */
 import { apresChargement, chargerApresAffichage } from "@/lib/charge-differee";
 export { apresChargement };
-import { ACCORDE, CLE_FILE, CLE_INTERNE, attributionDepuis, couperGoogle, gtmEnCours, fileAGarder, fileLue, attributionLue, persistantParDefaut, proprietesConversion, replayAutorise, scriptAmorce, type Choix } from "@/lib/mesure-regles";
+import { ACCORDE, CLE_FILE, CLE_INTERNE, attributionDepuis, actionRefus, couperGoogle, gtmPresent, surveillerGoogle, fileAGarder, fileLue, attributionLue, persistantParDefaut, proprietesConversion, replayAutorise, scriptAmorce, type Choix } from "@/lib/mesure-regles";
 export const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 export const POSTHOG_TOKEN = process.env.NEXT_PUBLIC_POSTHOG_TOKEN ?? "";
 export const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com";
@@ -307,8 +307,10 @@ export const persistantNavigateur = () => persistantParDefaut(lireChoix());
 
 /* Enregistre le choix et met à jour Google Consent Mode sans recharger la page. */
 export function ecrireChoix(c: "oui" | "non") {
+  let persiste = false;
   try {
     localStorage.setItem(CLE, c);
+    persiste = localStorage.getItem(CLE) === c;
   } catch {
     /* navigation privée : le choix vaut pour la page */
   }
@@ -323,8 +325,10 @@ export function ecrireChoix(c: "oui" | "non") {
        avant tout (pas de commande « consent update » envoyée), et le refus vaut pour la page même si le stockage échoue. */
     w.__refusGoogle = true;
     versDataLayer = false;
-    if (gtmEnCours(document, w)) { window.location.reload(); return; }
+    const action = actionRefus(gtmPresent(document, w), persiste);
+    if (action === "recharger") { window.location.reload(); return; }
     couperGoogle(w);
+    if (action === "couper") surveillerGoogle(w, (f, ms) => window.setInterval(f, ms));
     oublierAttribution();
     /* Événements en attente (page en cours ou laissés par une page précédente) : ils portent l'attribution d'avant le
        refus ; effacés, jamais envoyés, même après une acceptation ultérieure. */

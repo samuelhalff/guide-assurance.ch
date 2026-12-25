@@ -219,10 +219,24 @@ if(!window.__mesureInterne&&!refuseGoogle(localStorage))(function(w,d,l,i){var g
 /* Refus donné alors que GTM est déjà chargé : la balise Google ne peut pas être déchargée. On la désactive pour chaque
    identifiant GA4 chargé (window['ga-disable-G-…'], respecté par gtag.js pour tout envoi), et plus rien n'entre dans le
    dataLayer ni dans gtag (fonctions vidées). Testé par tests/mesure.test.mts. */
-/* GTM demandé mais pas encore exécuté (script en cours de téléchargement) : il ne peut plus être arrêté ; le refus recharge
-   alors la page, où le script du <head> ne le charge pas. */
-export function gtmEnCours(d: { querySelector: (s: string) => unknown }, w: Record<string, unknown>): boolean {
-  return !w.google_tag_manager && !!d.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+/* GTM présent sur la page (script demandé, en téléchargement ou exécuté). */
+export function gtmPresent(d: { querySelector: (s: string) => unknown }, w: Record<string, unknown>): boolean {
+  return !!w.google_tag_manager || !!d.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+}
+
+/* Refus alors que GTM est présent : une balise GA4 enregistrée après l'initialisation du conteneur échapperait à
+   ga-disable. Refus enregistré : la page est rechargée, et le script du <head> n'y charge plus GTM (zéro requête Google
+   garanti). Refus non enregistré (stockage refusé) : jamais de rechargement, qui perdrait le refus gardé en mémoire et
+   redemanderait GTM ; Google est coupé sur place (couperGoogle) et surveillé jusqu'à la fin de la page (surveillerGoogle).
+   Sans GTM : rien à couper au-delà du drapeau en mémoire. */
+export function actionRefus(present: boolean, persiste: boolean): "recharger" | "couper" | "rien" {
+  if (!present) return "rien";
+  return persiste ? "recharger" : "couper";
+}
+
+/* Repasse couperGoogle à intervalle court : tout identifiant GA4 enregistré plus tard reçoit son ga-disable. */
+export function surveillerGoogle(w: Record<string, unknown>, intervalle: (f: () => void, ms: number) => unknown): void {
+  intervalle(() => { couperGoogle(w); }, 200);
 }
 
 export function couperGoogle(w: Record<string, unknown>): string[] {

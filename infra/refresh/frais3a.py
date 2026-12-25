@@ -10,7 +10,9 @@ HTTP, PDF, navigateur sans tête en secours) et compare :
   2. la présence de chaque témoin dans le texte.
 Page modifiée, témoin disparu ou page illisible -> e-mail « données à vérifier ». Les frais ne sont jamais réécrits.
 Seule écriture : une source relue identique au passage précédent (même empreinte) avec tous ses témoins, et jamais signalée
-depuis son dernier relevé manuel, confirme les frais relevés ; sa date de lecture (lu_le) passe au jour du passage, et la date commune verifie_le aussi quand tous les comptes
+depuis sa dernière relecture manuelle, confirme les frais relevés ; une source signalée (page modifiée, témoin absent) ne
+l'est plus que lorsqu'une personne a relu la page et inscrit la date de cette relecture dans « revu_le » (marqueur manuel,
+jamais écrit par ce script) ; sa date de lecture (lu_le) passe au jour du passage, et la date commune verifie_le aussi quand tous les comptes
 sont confirmés (confirmer). Le fichier est alors publié comme les autres relevés (tests, build, commit, déploiement).
 
   python3 infra/refresh/frais3a.py [--dry-run] [--simulate-change] [--simulate-parser-failure]
@@ -89,10 +91,18 @@ def confirmer(data: dict, ids: list[str], jour: str) -> bool:
     return change
 
 
-def lu_le(data: dict, i: str) -> str:
+def revu_le(data: dict, i: str) -> str:
+    """Marqueur de relecture manuelle (« revu_le ») d'une source : seul à lever un signalement."""
     genre, cle = i.split(":", 1)
     item = data["comptes"].get(cle) if genre == "compte" else next((t for t in data["titres"] if t["id"] == cle), None)
-    return str((item or {}).get("lu_le", ""))
+    return str((item or {}).get("revu_le", ""))
+
+
+def controles(jour: str) -> list[dict]:
+    """Vérification en ligne après publication : la date de lecture écrite figure sur les pages des taux 3a (FR et EN)."""
+    d = re.escape(".".join(reversed(jour.split("-"))))
+    return [{"url": "/3e-pilier/taux-3a/", "out": "3e-pilier/taux-3a/index.html", "values": [d]},
+            {"url": "/en/pillar-3a/interest-rates/", "out": "en/pillar-3a/interest-rates/index.html", "values": [d]}]
 
 
 def dater(log: C.Log, a, data: dict, ids: list[str]) -> tuple[str, bool]:
@@ -108,7 +118,7 @@ def dater(log: C.Log, a, data: dict, ids: list[str]) -> tuple[str, bool]:
         return "", True
     backup = C.Backup([DATA])
     DATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    published, why = C.publish(log, [DATA], backup, [])
+    published, why = C.publish(log, [DATA], backup, controles(jour))
     log(f"dates de lecture des frais confirmés ({len(ids)} sources) : {why}")
     return f"Frais confirmés par relecture ({len(ids)} sources) : dates de lecture au {jour}, {'publiées' if published else 'non publiées'} ({why}).", published
 
@@ -126,8 +136,9 @@ def run(log: C.Log, a) -> int:
     etat = C.load_state(DS)
     avant = (etat.get("empreintes") or {})
     # Sources signalées (page modifiée ou témoin absent) : jamais confirmées automatiquement tant que le relevé manuel
-    # (lu_le du fichier) n'est pas postérieur au signalement.
-    a_verifier = {i: d for i, d in (etat.get("a_verifier") or {}).items() if lu_le(data, i) < d}
+    # (« revu_le » du fichier, écrit à la main) n'est pas postérieur au jour du signalement. lu_le, que ce script avance,
+    # ne lève jamais un signalement.
+    a_verifier = {i: d for i, d in (etat.get("a_verifier") or {}).items() if revu_le(data, i) <= d}
     apres: dict[str, str] = {}
     changees, temoins, illisibles, confirmes = [], [], [], []
     for s in sources(data):

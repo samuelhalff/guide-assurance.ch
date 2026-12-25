@@ -37,9 +37,31 @@ eq('accord : GTM chargé', executer({ choix: 'oui', charger: true }).scripts.fil
 eq('refus enregistré : GTM jamais chargé', executer({ choix: 'non', charger: true }).scripts, []);
 eq('refus avant le chargement différé : GTM jamais chargé', executer({ refusAvantChargement: true, charger: true }).scripts, []);
 eq('refus en mémoire, stockage refusé : GTM jamais chargé', executer({ stockageKo: true, refusMemoire: true, charger: true }).scripts, []);
-eq('GTM en téléchargement : refus = rechargement', M.gtmEnCours({ querySelector: () => ({}) }, {}), true);
-eq('GTM exécuté : coupé sur place', M.gtmEnCours({ querySelector: () => ({}) }, { google_tag_manager: {} }), false);
-eq('GTM jamais demandé : rien à recharger', M.gtmEnCours({ querySelector: () => null }, {}), false);
+eq('GTM en téléchargement : présent', M.gtmPresent({ querySelector: () => ({}) }, {}), true);
+eq('GTM exécuté : présent', M.gtmPresent({ querySelector: () => null }, { google_tag_manager: {} }), true);
+eq('GTM jamais demandé : absent', M.gtmPresent({ querySelector: () => null }, {}), false);
+/* Refus : rechargement seulement si le refus est enregistré ; sinon coupure sur place (un rechargement perdrait le refus
+   en mémoire et redemanderait GTM : démontré ci-dessous dans un navigateur simulé). */
+eq('refus enregistré, GTM présent : rechargement', M.actionRefus(true, true), 'recharger');
+eq('refus non enregistré, GTM présent : coupure, jamais de rechargement', M.actionRefus(true, false), 'couper');
+eq('refus sans GTM : rien', M.actionRefus(false, false), 'rien');
+eq('navigateur simulé, stockage refusé : la page rechargée redemanderait GTM', executer({ stockageKo: true, charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
+{
+  /* Balise GA4 enregistrée après l'initialisation du conteneur : la surveillance lui pose ga-disable. */
+  const w: Record<string, unknown> = { google_tag_manager: { 'GTM-TEST': {} }, dataLayer: [] as unknown[] };
+  let tic: (() => void) | null = null;
+  M.couperGoogle(w);
+  M.surveillerGoogle(w, (f) => { tic = f; });
+  (w.google_tag_manager as Record<string, unknown>)['G-TARD42'] = {};
+  eq('GA4 tardif : pas encore coupé avant le passage', w['ga-disable-G-TARD42'], undefined);
+  (tic as unknown as () => void)();
+  eq('GA4 tardif : coupé au passage suivant', w['ga-disable-G-TARD42'], true);
+}
+{
+  const src = readFileSync(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');
+  eq('ecrireChoix : enregistrement vérifié par relecture', /persiste = localStorage\.getItem\(CLE\) === c/.test(src), true);
+  eq('ecrireChoix : rechargement décidé par actionRefus seul', (src.match(/location\.reload\(\)/g) ?? []).length, 2);
+}
 {
   /* Le refus coupe Google avant tout : aucune commande « consent update » n'est envoyée à Google au moment du refus. */
   const src = readFileSync(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');

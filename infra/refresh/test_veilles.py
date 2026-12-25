@@ -137,12 +137,12 @@ class FraisConfirmes(unittest.TestCase):
         orig = (C.STATE, C.record_run, C.alert, C.publish, F.DATA, F.load_module, F.lire, C.now_zh)
         data = Path(tmp.name) / "frais.json"
         data.write_text(json.dumps({"verifie_le": "2026-11-23", "comptes": {"a": {"url": "https://x.ch/a", "temoins": ["Gratuite"], "lu_le": "2026-11-23"}}, "titres": []}))
-        publies = []
+        publies, controles = [], []
         try:
             C.STATE, F.DATA = Path(tmp.name), data
             C.record_run = lambda *a, **k: None
             C.alert = lambda *a, **k: "envoye"
-            C.publish = lambda log, w, b, c: publies.append(w) or (True, "abc123")
+            C.publish = lambda log, w, b, c: publies.append(w) or controles.append(c) or (True, "abc123")
             F.load_module = lambda: None
             F.lire = lambda T, url, t=(): "Tenue de compte Gratuite " + "x" * 2000
             C.now_zh = lambda: dt.datetime(2026, 12, 28, 6, 0)
@@ -153,6 +153,8 @@ class FraisConfirmes(unittest.TestCase):
             d = json.loads(data.read_text())
             self.assertEqual((d["comptes"]["a"]["lu_le"], d["verifie_le"]), ("2026-12-28", "2026-12-28"))
             self.assertEqual(len(publies), 1)
+            self.assertTrue(controles[0] and all(c["values"] for c in controles[0]), "vérification en ligne non vide")
+            self.assertIn("28\\.12\\.2026", controles[0][0]["values"][0])
             F.lire = lambda T, url, t=(): "Tenue de compte Gratuite, transfert 5 CHF " + "x" * 2000
             C.now_zh = lambda: dt.datetime(2027, 1, 28, 6, 0)
             F.run(Log(), a)
@@ -161,6 +163,13 @@ class FraisConfirmes(unittest.TestCase):
             F.run(Log(), a)
             self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2026-12-28", "page modifiée puis stable : jamais confirmée sans relevé manuel")
             d = json.loads(data.read_text()); d["comptes"]["a"].update(lu_le="2027-03-01", temoins=["5 CHF"]); data.write_text(json.dumps(d))
+            C.now_zh = lambda: dt.datetime(2027, 3, 14, 6, 0)
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2027-03-01", "lu_le avancé à la main sans revu_le : signalement maintenu")
+            d = json.loads(data.read_text()); d["comptes"]["a"]["revu_le"] = "2027-01-28"; data.write_text(json.dumps(d))
+            F.run(Log(), a)
+            self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2027-03-01", "revu_le du jour du signalement : maintenu (la page a pu changer après)")
+            d = json.loads(data.read_text()); d["comptes"]["a"]["revu_le"] = "2027-03-01"; data.write_text(json.dumps(d))
             C.now_zh = lambda: dt.datetime(2027, 3, 28, 6, 0)
             F.run(Log(), a)
             self.assertEqual(json.loads(data.read_text())["comptes"]["a"]["lu_le"], "2027-03-28", "après relevé manuel : de nouveau confirmée")
