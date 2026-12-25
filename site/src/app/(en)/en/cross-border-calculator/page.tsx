@@ -49,7 +49,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "How does Urssaf calculate the contribution?",
-    a: ["Urssaf charges 8% of your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027). For example, for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", "For 2027, the 8% rate and the allowance are still provisional: on 23 November 2026, when we last checked, the French social security financing act for 2027 had not been enacted and the order setting the 2027 annual social security ceiling (€48,900) had not yet been published."],
+    a: ["The calculator applies the 2026 Urssaf rate of 8% to your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027). For example, for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", ...(RESERVE ? [RESERVE] : [])],
     src: <>Source: Urssaf, “Travail en Suisse : déclarer vos revenus” (Working in Switzerland: declaring your income).</>,
   },
   {
@@ -98,13 +98,13 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
-          <p className="intro">Live in France and work in Geneva or Vaud? Compare your household’s 2027 costs using official figures from Urssaf and the FOPH. In principle, the choice is final.</p>
+          <p className="intro">Live in France and work in Geneva or Vaud? Compare your household’s 2027 costs using official figures from Urssaf and the FOPH. This choice is generally final and applies to Swiss and EU nationals. Special rules apply to other nationalities, including EFTA and UK nationals.</p>
           <details className="confidentialite-outil">
             <summary>Calculated in your browser · What data is shared?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.en}</p>
           </details>
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
-          <SimulateurFrontalier locale="en" />
+          <SimulateurFrontalier reserve={RESERVE} locale="en" />
           <BandeConfiance locale="en" signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil
             locale="en"
@@ -117,7 +117,7 @@ export default function Page() {
 
         <div className="wrap faq">
           <FaqSections faq={FAQ} />
-          <p className="maj">Updated on {dateLongue(DATE_PAGE.simulateur, "en")}. Data: FOPH 2027, Urssaf 2026 and 2027.</p>
+          <p className="maj">Updated on {dateLongue(DATE_PAGE.simulateur, "en")}. Data: FOPH 2027, 2026 Urssaf rule and 2027 ceiling.</p>
         </div>
       </main>
       <SiteFooter locale="en" altPath={OUTILS.simulateur} note="Estimate for information only. The amount Urssaf asks for and your insurer’s premium prevail." />

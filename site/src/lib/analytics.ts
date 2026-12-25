@@ -295,6 +295,8 @@ export function demarrerMesureDemande() {
 
 export type { Choix };
 export function lireChoix(): Choix {
+  /* Un refus en mémoire prime sur une ancienne acceptation si le stockage est bloqué. */
+  if (typeof window !== "undefined" && (window as Window & { __refusGoogle?: boolean }).__refusGoogle) return "non";
   try {
     const v = localStorage.getItem(CLE);
     return v === "oui" || v === "non" ? v : null;
@@ -305,7 +307,7 @@ export function lireChoix(): Choix {
 
 export const persistantNavigateur = () => persistantParDefaut(lireChoix());
 
-/* Enregistre le choix et met à jour Google Consent Mode sans recharger la page. */
+/* Enregistre le choix et coupe Google avant un éventuel rechargement. */
 export function ecrireChoix(c: "oui" | "non") {
   let persiste = false;
   try {

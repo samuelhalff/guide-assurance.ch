@@ -3,17 +3,17 @@
    - Urssaf, « Travail en Suisse : déclarer vos revenus » (MAJ 24.09.2026) : 8 % × (revenus N−2 − 25 % du PASS), arrondis à l'euro,
      proratisation au nombre de jours, taxation d'office sur 5 PASS, majoration de 10 % en cas de déclaration tardive ;
    - calcul aligné sur le simulateur public Urssaf (betagouv/mon-entreprise, contextes/frontalier-suisse/domaine/cotisation.ts) ;
-   - PASS 2026 : 48 060 € (arrêté du 22.12.2025, JO du 23.12.2025) ; PASS 2027 : 48 900 € (annonce BOSS du 16.10.2026, arrêté
-     pas encore au JO le 23.11.2026) ; LFSS 2027 adoptée par le Sénat en 1re lecture le 18.11.2026, sans changement de
-     l'art. L.380-3-1 CSS (taux 8 %, abattement 25 % du PASS), non promulguée le 23.11.2026 ;
+   - PASS 2026 : 48 060 € (arrêté du 22.12.2025, JO du 23.12.2025) ; PASS 2027 : 48 900 € (arrêté du 18.11.2026, JO du 28.11.2026,
+     https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299). Vérification du 25.12.2026 : la page Urssaf
+     indique le taux et la fraction du plafond pour 2026. Leur reconduction en 2027 reste une hypothèse du simulateur ;
    - déclaration individuelle (par frontalier), revenus du patrimoine compris (Cass. civ. 2e, 25.09.2025, n° 22-24.634) ;
    - OFSP, primes 2027 des résidents UE (Prämien_EU) ; art. 101a et 103, al. 7, OAMal (franchise de 300 CHF seulement). */
 export const PASS: Record<number, number> = { 2018: 39732, 2024: 46368, 2025: 47100, 2026: 48060, 2027: 48900 };
 export const TAUX: Record<number, number> = { 2018: 0.08, 2024: 0.08, 2025: 0.08, 2026: 0.08, 2027: 0.08 };
 /* Ce qui n'est pas encore confirmé par un texte publié, à revérifier avant la mise en ligne */
-export const PROVISOIRE: Record<number, string[]> = { 2027: ['taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée', 'PASS 2027 annoncé, arrêté à paraître'] };
+export const PROVISOIRE: Record<number, string[]> = { 2027: ['application en 2027 du taux et de la déduction de 2026 à confirmer'] };
 /* Date de la dernière vérification des chiffres provisoires (voir l'en-tête), affichée à côté du simulateur et du résultat. */
-export const PROVISOIRE_VERIFIE_LE = "2026-11-23";
+export const PROVISOIRE_VERIFIE_LE = "2026-12-25";
 
 export type Cotisation = { base: number; abattement: number; taux: number; cotisation: number; annuelle: number; mensuelle: number; jours: number; provisoire: string[] };
 

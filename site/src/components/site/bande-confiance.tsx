@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { JsonLd } from "@/components/site/json-ld";
 import { AVIS_VALIDES, CONFIANCE } from "@/lib/confiance";
 import { avisJsonLd } from "@/lib/confiance-core";
+import { dateCh } from "@/lib/dates";
+import { DATE_PRIMES } from "@/lib/date-primes";
 import { LU_LE } from "@/lib/garanties-pj";
 import { outils } from "@/lib/nav";
 import { ORG_ID } from "@/lib/jsonld";
@@ -17,7 +19,6 @@ const TOUS: Signal[] = ["ofsp", "offres", "pj", "gratuit", "navigateur"];
 
 const nombre = (x: number, l: Locale) =>
   l === "fr" ? String(x).replace(/\B(?=(\d{3})+(?!\d))/g, N) : String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const dateCh = (iso: string) => iso.split("-").reverse().join(".");
 const noteTxt = (x: number, l: Locale) => (l === "fr" ? x.toFixed(1).replace(".", ",") : x.toFixed(1));
 
 const ICONE: Record<Signal, ReactNode> = {
@@ -51,9 +52,9 @@ function texte(s: Signal, l: Locale): ReactNode {
       return fr ? <>Primes officielles <b>OFSP {annee}</b></> : <>Official <b>FOPH {annee}</b> premiums</>;
     case "offres":
       return fr ? (
-        <><b>{nombre(offres, l)} offres</b> LAMal {annee} comparées dans les {regions} régions de primes de Suisse romande (adulte, franchise 300 CHF, avec accident)</>
+        <><b>{nombre(offres, l)} offres</b> LAMal {annee} comparées dans les {regions} régions de primes de Suisse romande (adulte, franchise 300 CHF, avec accident) · relevé du {dateCh(DATE_PRIMES)}</>
       ) : (
-        <><b>{nombre(offres, l)} offers</b> compared for {annee} across the {regions} premium regions of French-speaking Switzerland (adult, CHF 300 deductible, with accident cover)</>
+        <><b>{nombre(offres, l)} offers</b> compared for {annee} across the {regions} premium regions of French-speaking Switzerland (adult, CHF 300 deductible, with accident cover) · checked {dateCh(DATE_PRIMES)}</>
       );
     case "pj":
       return (

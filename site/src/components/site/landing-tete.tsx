@@ -28,7 +28,7 @@ export function LandingTete({ h1, landing, locale = "fr", porte }: { h1: string;
   const rappelSecond = rappelSousCondition(sujet) ? (
     <p className="landing-second">
       <span>
-        {tr.condition} {tr.suisseQ} <a href={lienDemande(locale, "frontaliers")}>{tr.suisseLien}</a>
+        {tr.condition} <a href={lienDemande(locale, "frontaliers")}>{tr.suisseLien}</a>
       </span>
     </p>
   ) : (
@@ -95,7 +95,11 @@ export function LandingTete({ h1, landing, locale = "fr", porte }: { h1: string;
           </>
         )}
         <p className="landing-integrite">
-          {t.integrite} <a href={t.integriteHref}>{t.integriteLien}</a>
+          {rappelSousCondition(sujet)
+            ? locale === "fr"
+              ? "Aucun assureur ne paie pour figurer dans nos listes ni pour leur ordre. Un seul courtier partenaire vous rappelle, gratuitement et sans engagement."
+              : "No insurer pays to appear in our lists or for their order. One partner broker calls you back, free of charge and with no obligation."
+            : t.integrite} <a href={t.integriteHref}>{t.integriteLien}</a>
         </p>
       </div>
 

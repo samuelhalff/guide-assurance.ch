@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
 import { PartagerOutil } from "@/components/site/partager-outil";
+import { DEMANDE, TEXTE_CTA } from "@/lib/demande";
 import { Subsides } from "@/components/outils/subsides";
 import { Alert } from "@/components/ui/alert";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -92,6 +93,32 @@ function Tableau({ cap, tete, lignes, empile, serre }: Tab) {
 }
 
 const T = (l: Locale) => (x: number | null | undefined) => (x == null ? "–" : nombre(x, 0, l));
+
+/* Les deux séries restent dans le HTML. Sur téléphone, le sélecteur réduit la lecture à une colonne. */
+function LimitesMenage({ tables, locale, canton }: { tables: Tab[]; locale: Locale; canton: "GE" | "NE" }) {
+  const fr = locale === "fr";
+  return (
+    <div className="limites-menage">
+      <fieldset>
+        <legend>{fr ? "Comparer les plafonds de revenu" : "Compare income limits"}</legend>
+        <label>{fr ? "Ménage" : "Household"}
+          <select className="menage">
+            <option value="seul">{fr ? "Adulte seul" : "Single adult"}</option>
+            <option value="couple">Couple</option>
+            <option value="tous">{fr ? "Les deux" : "Both"}</option>
+          </select>
+        </label>
+        <label>{canton === "GE" ? (fr ? "Charges légales" : "Dependants") : (fr ? "Enfants mineurs" : "Children under 18")}
+          <select className="charges">
+            {tables[0].tete.slice(1).map((h, i) => <option key={h} value={i}>{h}</option>)}
+            <option value="toutes">{fr ? "Toutes" : "All"}</option>
+          </select>
+        </label>
+      </fieldset>
+      {tables.map((tab) => <Tableau key={tab.cap} {...tab} empile={false} serre />)}
+    </div>
+  );
+}
 
 function tablesGE(l: Locale): Tab[] {
   const g = K.GE.tables, n = T(l);
@@ -295,16 +322,21 @@ function RduVaud({ l }: { l: Locale }) {
 function SectionCanton({ c, l }: { c: Canton; l: Locale }) {
   const fr = l === "fr";
   const k = K[c];
+  const tables = TABLES[c](l);
   const h = fr
-    ? c === "VS" ? "Valais : barème 2027 pas encore publié" : `Subside d’assurance maladie ${c === "VD" || c === "JU" ? "dans le canton de " : "à "}${NOMS[c].fr}${c === "VD" || c === "JU" ? "" : ""} en 2027`
-    : c === "VS" ? "Valais: 2027 scale not yet published" : `Health insurance subsidy in ${NOMS[c].en} in 2027`;
+    ? c === "VS" ? `Valais : situation au ${LE}` : `Subside d’assurance maladie ${c === "VD" || c === "JU" ? "dans le canton de " : "à "}${NOMS[c].fr}${c === "VD" || c === "JU" ? "" : ""} en 2027`
+    : c === "VS" ? `Valais as of ${LE_EN}` : `Health insurance subsidy in ${NOMS[c].en} in 2027`;
   return (
     <section className="subsides-canton" id={c.toLowerCase()}>
       <h2>{fr && (c === "VD" || c === "JU") ? `Subside d’assurance maladie ${c === "VD" ? "à Vaud" : "dans le Jura"} en 2027` : h}</h2>
       <p>{para(c, l)}</p>
       {c === "VD" ? <p>{TRANSPARENCE_VD[l]}</p> : null}
       {c === "VD" ? <RduVaud l={l} /> : null}
-      {TABLES[c](l).map((tab) => <Tableau key={tab.cap} {...tab} />)}
+      {tables.map((tab, i) => {
+        if ((c === "GE" || c === "NE") && i > 0)
+          return i === 1 ? <LimitesMenage key={c} canton={c} tables={tables.slice(1)} locale={l} /> : null;
+        return <Tableau key={tab.cap} {...tab} />;
+      })}
       <p className="source-outil">{c === "VS" ? (fr ? `Informations vérifiées le ${LE}.` : `Information checked on ${LE_EN}.`) : fr ? `Le barème vient des textes officiels suivants, lus le ${LE}.` : `The scale comes from the following official texts, read on ${LE_EN}.`}</p>
       <ul className="liens-source">
         {k.sources.slice(0, 2).map((s) => (
@@ -325,7 +357,7 @@ function faq(l: Locale): Faq[] {
   return fr
     ? [
         { q: `Qui a droit à un subside d’assurance maladie${N}?`, a: `Les cantons accordent une réduction de primes aux assurés de condition économique modeste (art. 65, al. 1, LAMal) et doivent réduire d’au moins 80${N}% les primes des enfants et d’au moins 50${N}% celles des jeunes adultes en formation pour les bas et moyens revenus (art. 65, al. 1bis). Le reste dépend du canton de domicile : il fixe la définition du revenu déterminant, les limites et les montants. Le droit s’apprécie sur la taxation d’il y a deux ans à Genève, Fribourg et dans le Jura (taxation 2025 pour 2027), et sur la taxation 2026 à Neuchâtel.` },
-        { q: `Quelle est la limite de revenu pour un subside en 2027${N}?`, a: `Cela dépend du canton et de la composition du ménage. Pour une personne seule sans enfant, le dernier subside est versé jusqu’à ${n(ge.limites.seul["0"][7])} francs de RDU à Genève, ${n(vd.seul26.B)} francs de revenu déterminant à Vaud (subside ordinaire), ${n(F.limites.seul_sans_enfant - 1)} francs à Fribourg, ${n(ne.seul[9][0]![1])} francs à Neuchâtel et ${n(ju.limite_adulte)} francs dans le Jura. Pour un couple sans enfant : ${n(ge.limites.couple["0"][7])} francs à Genève, ${n(K.VD.tables.params.couple26.B)} francs à Vaud, ${n(F.limites.couple - 1)} francs à Fribourg et ${n(ne.couple[9][0]![1])} francs à Neuchâtel. Ces limites ne se comparent pas : chaque canton définit son revenu déterminant. Le Valais n’a pas publié sa limite 2027.` },
+        { q: `Quelle est la limite de revenu pour un subside en 2027${N}?`, a: `Cela dépend du canton et de la composition du ménage. Pour une personne seule sans enfant, le dernier subside est versé jusqu’à ${n(ge.limites.seul["0"][7])} francs de RDU à Genève, ${n(vd.seul26.B)} francs de revenu déterminant à Vaud (subside ordinaire), ${n(F.limites.seul_sans_enfant - 1)} francs à Fribourg, ${n(ne.seul[9][0]![1])} francs à Neuchâtel et ${n(ju.limite_adulte)} francs dans le Jura. Pour un couple sans enfant : ${n(ge.limites.couple["0"][7])} francs à Genève, ${n(K.VD.tables.params.couple26.B)} francs à Vaud, ${n(F.limites.couple - 1)} francs à Fribourg et ${n(ne.couple[9][0]![1])} francs à Neuchâtel. Ces limites ne se comparent pas : chaque canton définit son revenu déterminant. Au ${LE}, le Valais n’avait pas publié sa limite 2027.` },
         { q: `Le subside est-il versé automatiquement${N}?`, a: `Pas partout. À Genève, il est en principe accordé d’office, mais certaines personnes doivent déposer une demande avant le 30 novembre 2027 (jeunes adultes, personnes imposées à la source, nouveaux arrivants). Dans le Jura, l’ECAS informe d’office les personnes taxées pour 2025. À Neuchâtel, le droit est calculé d’après la taxation et un coupon-réponse est à renvoyer dans les 30 jours. À Vaud, il faut déposer une demande en ligne ou auprès de l’agence d’assurances sociales. À Fribourg, la demande est à déposer au plus tard le 31 août 2027, sauf pour les personnes qui avaient déjà une réduction à fin 2026.` },
         { q: `Le subside est-il versé à moi ou à ma caisse${N}?`, a: `À votre caisse. Selon l’art. 65, al. 1, LAMal, les cantons versent directement le montant correspondant aux assureurs concernés, qui le déduisent de votre prime. Vous payez la différence entre la prime facturée et le subside.` },
         { q: `Puis-je changer de caisse si je reçois un subside${N}?`, a: `Oui, le subside n’est pas lié à un assureur. À Vaud et dans le Jura, il n’y a rien à annoncer à l’office, car l’assureur le communique ; à Genève, la loi demande d’indiquer le nom du nouvel assureur au SAM au plus tard à la fin de l’année civile. À Genève, le montant du barème dépend du RDU et du ménage, pas de la prime ; le subside versé est seulement plafonné à la prime effective (art. 22, al. 4, LaLAMal). À Genève, tant que la prime reste supérieure au subside, une prime plus basse réduit donc d’autant ce que vous payez. L’office vaudois encourage lui aussi les bénéficiaires à adapter leur police.` },
@@ -336,7 +368,7 @@ function faq(l: Locale): Faq[] {
       ]
     : [
         { q: `Who is entitled to a health insurance subsidy?`, a: `Cantons grant a premium reduction to insured people of modest means (art. 65, para. 1, KVG/LAMal) and must cut the premiums of children by at least 80% and those of young adults in training by at least 50% for low and middle incomes (art. 65, para. 1bis). The rest depends on the canton of residence, which sets the definition of determining income, the limits and the amounts. Entitlement is assessed on the tax assessment of two years earlier in Geneva, Fribourg and Jura (2025 assessment for 2027), and on the 2026 assessment in Neuchâtel.` },
-        { q: `What is the income limit for a subsidy in 2027?`, a: `It depends on the canton and the household. For a single person without children, the last subsidy is paid up to an RDU of CHF ${n(ge.limites.seul["0"][7])} in Geneva, CHF ${n(vd.seul26.B)} of determining income in Vaud (ordinary subsidy), CHF ${n(F.limites.seul_sans_enfant - 1)} in Fribourg, CHF ${n(ne.seul[9][0]![1])} in Neuchâtel and CHF ${n(ju.limite_adulte)} in Jura. For a couple without children: CHF ${n(ge.limites.couple["0"][7])} in Geneva, CHF ${n(K.VD.tables.params.couple26.B)} in Vaud, CHF ${n(F.limites.couple - 1)} in Fribourg and CHF ${n(ne.couple[9][0]![1])} in Neuchâtel. These limits cannot be compared, since each canton defines its own determining income. Valais has not published its 2027 limit.` },
+        { q: `What is the income limit for a subsidy in 2027?`, a: `It depends on the canton and the household. For a single person without children, the last subsidy is paid up to an RDU of CHF ${n(ge.limites.seul["0"][7])} in Geneva, CHF ${n(vd.seul26.B)} of determining income in Vaud (ordinary subsidy), CHF ${n(F.limites.seul_sans_enfant - 1)} in Fribourg, CHF ${n(ne.seul[9][0]![1])} in Neuchâtel and CHF ${n(ju.limite_adulte)} in Jura. For a couple without children: CHF ${n(ge.limites.couple["0"][7])} in Geneva, CHF ${n(K.VD.tables.params.couple26.B)} in Vaud, CHF ${n(F.limites.couple - 1)} in Fribourg and CHF ${n(ne.couple[9][0]![1])} in Neuchâtel. These limits cannot be compared, since each canton defines its own determining income. As of ${LE_EN}, Valais had not published its 2027 limit.` },
         { q: `Is the subsidy paid automatically?`, a: `Not everywhere. In Geneva it is normally granted automatically, but some people must apply before 30 November 2027 (young adults, people taxed at source, newcomers). In Jura the ECAS informs people with a 2025 assessment automatically. In Neuchâtel entitlement is calculated from the assessment and a reply slip must be returned within 30 days. In Vaud you must apply online or at the social insurance agency. In Fribourg you apply by 31 August 2027 at the latest, except if you already had a reduction at the end of 2026.` },
         { q: `Is the subsidy paid to me or to my insurer?`, a: `To your insurer. Under art. 65, para. 1, LAMal, cantons pay the corresponding amount directly to the insurers concerned, who deduct it from your premium. You pay the difference between the billed premium and the subsidy.` },
         { q: `Can I change insurer if I receive a subsidy?`, a: `Yes, the subsidy is not tied to an insurer. In Vaud and Jura there is nothing to report to the office, because the insurer passes it on; in Geneva the law asks you to give the new insurer’s name to the SAM by the end of the calendar year at the latest. In Geneva the scale amount depends on the RDU and the household, not on the premium; the subsidy paid is only capped at the actual premium (art. 22 para. 4 LaLAMal). In Geneva, as long as the premium stays above the subsidy, a lower premium lowers what you pay by the same amount. The Vaud office likewise encourages recipients to adapt their policy.` },
@@ -398,6 +430,12 @@ export function PageSubsides({ locale }: { locale: Locale }) {
             {CANTONS.map((c) => <a key={c} href={`#${c.toLowerCase()}`}>{NOMS[c][locale]}</a>)}
           </nav>
           {CANTONS.map((c) => <SectionCanton key={c} c={c} l={locale} />)}
+          <aside className="subsides-canton" aria-labelledby="apres-subside">
+            <h2 id="apres-subside">{fr ? "Que reste-t-il à payer après le subside ?" : "How much will you pay after the subsidy?"}</h2>
+            <p>{fr ? "Un conseiller peut vous aider à comparer les primes. Votre revenu et votre estimation restent dans votre navigateur." : "An adviser can help you compare premiums. Your income and estimate stay in your browser."}</p>
+            <a className="lien-tap" href={DEMANDE[locale]}>{fr ? "Demander un rappel en 3 étapes" : "Request a call back in 3 steps"}</a>
+            <p className="note-outil">{TEXTE_CTA[locale].rassurance}</p>
+          </aside>
           <h2 className="titre-section-3a">{t.liens}</h2>
           {lien(o.comparateur, fr ? "Comparer les primes 2027 selon votre NPA" : "Compare 2027 premiums for your postcode", fr ? "Le subside se déduit de la prime : la prime la plus basse de votre région dépend de votre franchise et de votre modèle." : "The subsidy comes off the premium: the lowest premium in your region depends on your deductible and model.")}
           {lien(o.lettre, fr ? "Lettre de résiliation de l’assurance maladie" : "Health insurance cancellation letter", fr ? "Pour changer d’assureur, la lettre doit être reçue à temps." : "To change insurer, the letter must arrive in time.")}

@@ -114,7 +114,7 @@ const GUIDES = [
 ];
 
 /* Outils, dans l'ordre de l'accueil. Le premier chiffre de chaque ligne vient de l'outil lui-même (profil indiqué). */
-type OutilLigne = { href: string; chiffre: string; legende: string; titre: string; texte: string; cta: string };
+type OutilLigne = { href: string; chiffre: string; legende: string; exemple?: string; titre: string; texte: string; cta: string };
 const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS.comparateur,
@@ -135,7 +135,8 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS.simulateur,
     chiffre: "6 452 à 26 857",
-    legende: `CHF par an · primes LAMal 2027 d’un foyer de quatre vivant en France : frontalier salarié sans couverture accidents, conjoint sans activité, enfants de 9 et 12 ans · ${sourceExempleFoyer("fr")}`,
+    legende: "CHF par an · LAMal 2027 pour quatre personnes vivant en France",
+    exemple: `Frontalier salarié sans couverture accidents, conjoint sans activité, enfants de 9 et 12 ans · ${sourceExempleFoyer("fr")}`,
     titre: `Frontalier${N}: LAMal ou assurance française${N}?`,
     texte: "Selon l’assureur, ce foyer paierait entre ces deux montants par an. Le simulateur met les primes en regard de la cotisation Urssaf due pour votre revenu.",
     cta: "Simuler mon foyer",
@@ -190,7 +191,7 @@ export default function Accueil() {
       <SiteHeader />
       <main id="contenu" className="accueil">
         <AccueilFeuille saisonInitiale={calculerSaison(AUJOURDHUI)} cartes={<PaysageAccueil />} />
-        <AccueilSituations />
+        <AccueilSituations saisonInitiale={calculerSaison(AUJOURDHUI)} />
         <BandeConfiance />
 
         <section className="passage" id="passage" aria-labelledby="passage-titre">
@@ -252,13 +253,17 @@ export default function Accueil() {
                     </span>
                     <span className="outil-texte">
                       <b>{o.titre}</b>
-                      {o.texte}
                     </span>
                     <span className="outil-cta">
                       {o.cta}
                       <Fleche />
                     </span>
                   </a>
+                  <details className="outil-detail">
+                    <summary>{o.exemple ? "Profil et source" : "Comment ça marche"}<span className="sr"> — {o.titre}</span></summary>
+                    {o.exemple && <p>{o.exemple}</p>}
+                    <p>{o.texte}</p>
+                  </details>
                 </li>
               ))}
               <li className="bientot-ligne">
@@ -347,7 +352,7 @@ export default function Accueil() {
               </Table>
             </div>
             <p className="note-donnees">
-              La moyenne inclut toutes les franchises et tous les modèles, d’où son niveau plus bas ; c’est une estimation de l’OFSP. La colonne «{N}Standard{N}» donne la médiane des assureurs du canton (modèle standard, avec accident), puis la plus basse et la plus haute ; Guide Assurance l’a calculée sur les tableaux de primes de l’OFSP du 22.10.2026, arrondis à 10 centimes. Le détail par assureur figure dans notre outil de comparaison et sur priminfo.admin.ch.
+              La moyenne inclut toutes les franchises et tous les modèles, d’où son niveau plus bas ; c’est une estimation de l’OFSP. La colonne «{N}Standard{N}» donne la médiane des assureurs du canton (modèle standard, avec accident), puis la plus basse et la plus haute ; Guide Assurance l’a calculée sur les tableaux de primes de l’OFSP du 22.10.2026, arrondis à 10 centimes. Le comparateur utilise les offres individuelles de priminfo.admin.ch, relevées le {dateCh(DATE_PRIMES)}.
             </p>
             <SuitePrimes locale="fr" emplacement="accueil" />
           </div>

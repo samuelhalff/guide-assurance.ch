@@ -45,3 +45,21 @@ Objectif principal du parcours LAMal : permettre la comparaison libre, puis fa
 | Demande | Conditions dès le premier écran, exploration des formulaires publics pour lecture de noindex | Formulaires FR et EN | Non relevée |
 
 Les guides et les comparatifs concernés gardent leurs appels dans le contenu pour éviter les superpositions. Le menu et l’assistant chargent leur panneau à la demande. Les exemples restent près du calcul ou des résultats pour laisser les premiers champs accessibles. Questions et consentements partagés inchangés. Aucune publication. Après mise en ligne, suivre les demandes sur quatre à six semaines.
+
+## 25.12.2026 — Revue visiteurs v2, série after4, FR et EN
+
+Les trois rapports fournis donnent 8,2, 8,1 et 8,1 sur 10, soit une médiane de 8,1 avant ces retouches. Aucun nouveau score. Objectif du parcours santé : comparer librement, puis permettre aux résidents suisses de choisir le niveau de détail d’une demande de rappel.
+
+| Page source | Action ou ancre | Cible | Position |
+|---|---|---|---|
+| Accueil | Demander un rappel en 3 étapes ou utiliser le formulaire court | Demande et rappel, FR et EN | Non relevée |
+| Accueil | Échéance 3a près des situations, revenu imposable, légendes et dates des primes, explications des outils repliables | Circulaire 18a et outils existants | Non relevée |
+| Comparateur | Fourchette issue des sept régions de référence, choix du parcours de rappel, chargement du formulaire intégré avec les résultats | Demande et rappel | Non relevée |
+| Subsides | Source de la prime par défaut, limites filtrables à Genève et Neuchâtel, date du constat valaisan dans la FAQ | Tableau OFSP relevé le 22.11.2026 | Non relevée |
+| Subsides | Rappel facultatif après les barèmes, en complément de l’appel après calcul | Demande, sans revenu ni résultat | Non relevée |
+| Guides santé et frontaliers | Séparer dans les données structurées la transmission de la demande et le rappel du courtier | Service d’information | Non relevée |
+| Simulateur frontalier | Droit d’option avant saisie, composition du foyer, accès au résultat, source du plafond annuel | Arrêté français du 18.11.2026, art. 1, JORF du 28.11.2026 | Non relevée |
+| Guide 3a | Date, fourchette et taux repris issus du relevé hebdomadaire | Comparaison des taux 3a | Non relevée |
+| Taux 3a | Effectif réel à la médiane, distinction entre gratuité et prix inconnu, détails repliables, tri des offres incomplètes dans llms.txt | Documents des fournisseurs | Non relevée |
+
+Le plafond français 2027 est publié. L’application en 2027 du taux et de la déduction décrits par l’Urssaf pour 2026 reste une hypothèse. Le montant du simulateur reste inchangé. Aucun nouveau chiffre de performance, aucune publication. Après mise en ligne, suivre les demandes sur quatre à six semaines.

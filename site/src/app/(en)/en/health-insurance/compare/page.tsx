@@ -8,7 +8,7 @@ import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { ComparateurPrimes } from "@/components/outils/comparateur-primes";
-import { TableauReperes, reperesListeLd } from "@/components/outils/reperes-primes";
+import { FourchettePrimes, TableauReperes, reperesListeLd } from "@/components/outils/reperes-primes";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, datasetPrimesLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
@@ -108,6 +108,7 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Compare 2027 health insurance premiums</h1>
           <p className="intro">Enter your postcode, year of birth and deductible to see premiums in your region, lowest first.</p>
+          <FourchettePrimes locale="en" />
           <ComparateurPrimes locale="en" donneesDu={DATE_PRIMES} />
           {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
           <SuitePrimes locale="en" emplacement="comparateur" />

@@ -1,5 +1,5 @@
 import { LienRappel } from "@/components/demande/lien-rappel";
-import { TEXTE_CTA } from "@/lib/demande";
+import { DEMANDE, TEXTE_CTA } from "@/lib/demande";
 import type { Locale } from "@/lib/i18n";
 import { outils } from "@/lib/nav";
 
@@ -14,8 +14,11 @@ export function SuitePrimes({ locale, emplacement }: { locale: Locale; emplaceme
         <p>{fr ? "Utilisez la prime de l’offre comparée pour estimer ce qui reste à payer dans votre canton." : "Enter the premium you found to estimate how much you would pay in your canton."}</p>
       </div>
       <div>
-        <LienRappel locale={locale} emplacement={emplacement} sujet="sante">{t.bouton}</LienRappel>
-        <p>{fr ? "Un doute sur la franchise ou le modèle ?" : "Unsure about the deductible or model?"} {t.rassurance}</p>
+        <a href={DEMANDE[locale]}>{fr ? "Préparer mon rappel en 3 étapes" : "Request a call back in 3 steps"}</a>
+        <p>{fr ? "Précisez votre besoin et votre situation ou utilisez le " : "Describe your needs and circumstances or use the "}
+          <LienRappel locale={locale} emplacement={emplacement} sujet="sante">{fr ? "formulaire court" : "short form"}</LienRappel>.
+        </p>
+        <p>{t.rassurance}</p>
       </div>
     </aside>
   );

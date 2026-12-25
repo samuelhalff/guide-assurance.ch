@@ -24,3 +24,5 @@ export function dateTexte(d: Date, locale: Locale, o: { jour?: boolean; annee?: 
 export const d0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 /* Nombre de jours du mois `m` (0 à 11) de l'année `y`. */
 export const dim = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+
+export const dateCh = (iso: string) => iso.split("-").reverse().join(".");

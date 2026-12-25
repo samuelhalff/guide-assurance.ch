@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as F from "@/lib/engines/frontaliers";
 import * as P from "@/lib/engines/primes";
 import primes from "@/data/primes-eu-fr-2027.json";
-import { dateLongue, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { suivre } from "@/lib/analytics";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -50,7 +50,7 @@ const TXT = {
     fait: "J’ai déjà choisi",
     faitAide: "le résultat est alors indicatif",
     foyer: "Votre foyer",
-    foyerAide: "Ajoutez chaque personne qui vit avec vous. Le calcul suit chaque changement.",
+    foyerAide: "Ajoutez votre conjoint et les enfants à charge. Indiquez si votre conjoint travaille pour tenir compte de sa propre assurance. Laissez de côté les colocataires.",
     vous: "Vous, frontalier",
     adulte: (n: number) => `Adulte ${n}`,
     enfant: (n: number) => `Enfant ${n}`,
@@ -108,7 +108,6 @@ const TXT = {
       `Avec l’assurance française, le foyer paie ${n > 1 ? `${n} cotisations, une par frontalier` : "votre cotisation"}${proches ? ", et les proches sans activité sont rattachés sans frais" : ""}.`,
     horsChoix: (l: string) => `Dans les deux cas, ces personnes sont assurées en France par l’activité d’un adulte du foyer${T}: ${l}.`,
     horsCalcul: (l: string) => `Non compté, car son affiliation dépend de sa situation${T}: ${l}.`,
-    provisoire: (l: string) => `Chiffres 2027 provisoires côté français au ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "fr")}, date de notre dernière vérification${T}: ${l}.`,
     caption: (n: number) => `Primes LAMal 2027 du foyer chez chacun des ${n} assureurs, triées de la plus basse à la plus haute.`,
     thAssureur: "Assureur",
     thMois: "CHF / mois",
@@ -125,7 +124,7 @@ const TXT = {
     fait: "I have already chosen",
     faitAide: "the result is then only indicative",
     foyer: "Your household",
-    foyerAide: "Add each person who lives with you. The result follows every change.",
+    foyerAide: "Add your partner and dependent children. Indicate whether your partner works so the calculation can account for their own insurance. Leave out housemates.",
     vous: "You, cross-border worker",
     adulte: (n: number) => `Adult ${n}`,
     enfant: (n: number) => `Child ${n}`,
@@ -183,7 +182,6 @@ const TXT = {
       `With French health insurance, the household pays ${n > 1 ? `${n} contributions, one per cross-border worker` : "your contribution"}${proches ? ", and relatives not in paid work are attached at no cost" : ""}.`,
     horsChoix: (l: string) => `In both cases, these people are covered in France through an adult’s work in France: ${l}.`,
     horsCalcul: (l: string) => `Not counted, because their cover depends on their situation: ${l}.`,
-    provisoire: (l: string) => `Provisional 2027 figures on the French side as of ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "en")}, the date of our last check: ${l}.`,
     caption: (n: number) => `2027 LAMal premiums for the household with each of the ${n} insurers, sorted from lowest to highest.`,
     thAssureur: "Insurer",
     thMois: "CHF / month",
@@ -195,12 +193,6 @@ const TXT = {
 };
 
 const QUI_EN = (q: string) => (q === "Vous" ? "You" : q.replace(/^Adulte (\d+)$/, "Adult $1").replace(/^Enfant (\d+)$/, "Child $1"));
-const PROVISOIRE_EN: Record<string, string> = {
-  "taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée": "2027 rate not confirmed until the French 2027 social security financing act (LFSS) is passed",
-  "PASS 2027 annoncé, arrêté à paraître": "2027 social security ceiling (PASS) announced, decree still to be published",
-};
-
-
 function Pastilles<V extends string>({ nom, valeurs, val, choisir, label, classe = "" }: {
   nom: string; valeurs: readonly V[]; val: V; choisir: (x: V) => void; label: (x: V) => React.ReactNode; classe?: string;
 }) {
@@ -216,7 +208,7 @@ function Pastilles<V extends string>({ nom, valeurs, val, choisir, label, classe
   );
 }
 
-export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
+export function SimulateurFrontalier({ locale = "fr", reserve }: { locale?: Locale; reserve: string | null }) {
   const isEn = locale === "en";
   const t = TXT[locale];
   const nf = isEn ? nfEn : nfFr;
@@ -303,7 +295,6 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   }
   const nF = c?.france.detail.length ?? 0;
   const mx = c?.lamal.max ?? 1;
-  const provisoires = c?.france.detail[0]?.provisoire ?? [];
 
   return (
     <>
@@ -410,6 +401,9 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             ) : null}
           </fieldset>
 
+          {c && <a className="lien-tap" href="#resultat-foyer">
+            {isEn ? "View annual costs" : "Voir les coûts annuels"} · {t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))}
+          </a>}
           <fieldset className="dernier">
             <Depliable className="taux-change" titre={<>{t.change}{isEn ? ": " : `${T}: `}{tx.replace(".", isEn ? "." : ",")}</>}>
               <div className="champ">
@@ -422,7 +416,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           </CardContent></Card>
         </form>
 
-        <section className="apercu" ref={resultatRef}>
+        <section className="apercu" id="resultat-foyer" tabIndex={-1} ref={resultatRef}>
           <h2 className="titre-resultat">{t.resultat}</h2>
           {c ? (
             <div className="duel duel-serre">
@@ -442,6 +436,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
               </Card>
             </div>
           ) : null}
+          {c && reserve && <Alert variant="attention" className="provisoire">{reserve}</Alert>}
           {c && etape === "fait" ? <Alert variant="attention" className="provisoire">{t.dejaChoisi}</Alert> : null}
           {/* Seule ligne annoncée aux lecteurs d'écran : la phrase d'attente, puis la synthèse (même nœud, toujours présent). */}
           <div aria-live="polite">
@@ -452,8 +447,9 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
               <CardContent>
                 <h3>{isEn ? "Example for one cross-border worker" : "Exemple pour un frontalier"}</h3>
                 <p>{isEn
-                  ? `With €60,000 of 2025 income, the estimated 2027 Urssaf contribution is ${eur(exemple.annuelle)} a year. The rate and allowance are provisional.`
-                  : `Pour 60 000 € de revenus en 2025, la cotisation Urssaf 2027 est estimée à ${eur(exemple.annuelle)} par an. Le taux et l’abattement sont provisoires.`}</p>
+                  ? `With €60,000 of 2025 income, the estimated 2027 Urssaf contribution is ${eur(exemple.annuelle)} a year.`
+                  : `Pour 60 000 € de revenus en 2025, la cotisation Urssaf 2027 est estimée à ${eur(exemple.annuelle)} par an.`}</p>
+                {reserve && <p className="note-outil">{reserve}</p>}
                 <p className="note-outil">{isEn
                   ? "The comparison shows your household’s annual LAMal premiums in francs alongside its French contribution in euros and francs."
                   : "Vous verrez les primes LAMal annuelles de votre foyer en francs et sa cotisation française en euros et en francs."}</p>
@@ -482,7 +478,6 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                 {c.horsCalcul.length ? <p>{t.horsCalcul(c.horsCalcul.map((p) => qui(p.qui)).join(", "))}</p> : null}
                 </CardContent>
               </Card>
-              {provisoires.length ? <Alert variant="attention" className="provisoire">{t.provisoire(provisoires.map((x) => (isEn ? PROVISOIRE_EN[x] ?? x : x)).join(isEn ? "; " : `${T}; `))}</Alert> : null}
 
               <Table variant="chiffres">
                 <TableCaption>{t.caption(c.lamal.liste.length)}</TableCaption>

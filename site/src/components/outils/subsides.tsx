@@ -1,11 +1,11 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import * as S from "@/lib/engines/subsides";
-import { DEMARCHE, LIMITES_OUTIL, NOMS, REVENU, TRANSPARENCE_VD, primesOfsp } from "@/lib/subsides";
+import { OFSP_LU, OFSP_MOYENNES, DEMARCHE, LIMITES_OUTIL, NOMS, REVENU, TRANSPARENCE_VD, primesOfsp } from "@/lib/subsides";
 import { suivre } from "@/lib/analytics";
 import { lienDemande, TEXTE_CTA } from "@/lib/demande";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
-import type { Locale } from "@/lib/i18n";
+import { dateLongue, type Locale } from "@/lib/i18n";
 import { CtaOffres } from "@/components/outils/cta-offres";
 import { Choix } from "@/components/outils/choix";
 import { Depliable } from "@/components/controle-depliable";
@@ -91,7 +91,7 @@ const TXT = {
       VD: [["1", "Région 1 : Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Région 2 : Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "District de la Sarine (région 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine ou Veveyse (région 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Vous souhaitez discuter de votre prime avec un conseiller ?",
+    ctaCanton: "Faites le point sur votre prime après subside. Votre revenu et votre estimation ne sont pas transmis.",
     pasEnvoye: "Aucune de ces valeurs n’est transmise.",
   },
   en: {
@@ -162,7 +162,7 @@ const TXT = {
       VD: [["1", "Region 1: Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Region 2: Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "Sarine district (region 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine or Veveyse (region 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Want to discuss your premium with an adviser?",
+    ctaCanton: "Discuss your premium after the subsidy. Your income and estimate are not sent.",
     pasEnvoye: "None of these values is sent.",
   },
 } as const;
@@ -543,7 +543,9 @@ export function Subsides({ locale }: { locale: Locale }) {
                   </fieldset>
                   )}
                   <Depliable className="affiner" titre={t.primes}>
-                    <p className="note-outil">{t.primesTexte}</p>
+                    <p className="note-outil">{t.primesTexte}{" "}
+                      <a href={OFSP_MOYENNES}>{locale === "fr" ? "Tableau OFSP, relevé le " : "FOPH table, retrieved on "}{dateLongue(OFSP_LU, locale)} (PDF)</a>
+                    </p>
                     <div className="categories">
                       <div className="champ">
                         <label htmlFor="s-p-adulte">{t.primeAdulte}</label>

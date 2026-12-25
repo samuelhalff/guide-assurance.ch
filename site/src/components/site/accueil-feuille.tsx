@@ -5,7 +5,7 @@ import { outils } from "@/lib/nav";
 import { aujourdhuiZurich } from "@/lib/engines/delais";
 import { suivre } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
-import { TEXTE_RAPPEL } from "@/lib/demande";
+import { DEMANDE, TEXTE_RAPPEL } from "@/lib/demande";
 import { FormulaireComparer } from "@/components/site/formulaire-comparer";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,19 +34,19 @@ const MOIS_EN = ["January", "February", "March", "April", "May", "June", "July",
 
 /* Encadré saisonnier, factuel, sans compte à rebours (research/05). Le HTML statique porte l'état du jour du build ;
    il est recalculé au chargement, avec le jour de Zurich (jamais la date locale du visiteur). */
-function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
+function Saison({ initial, locale, mode }: { initial: Etat; locale: Locale; mode: "lamal" | "pilier" }) {
   const OUTILS = outils(locale);
   const [etat, setEtat] = useState<Etat>(initial);
   useEffect(() => setEtat(calculerSaison(aujourdhuiZurich())), []);
-  if (etat.mode === "masque") return null;
+  if (etat.mode !== mode) return null;
   if (etat.mode === "pilier")
     return locale === "en" ? (
       <p className="saison">
-        A pillar 3a payment can be deducted from your {etat.annee} taxes if it is credited to your 3a account or policy by <strong>31 December {etat.annee}</strong> at the latest. <span className="src-saison">Source: <a href={SOURCE_SAISON.pilier} rel="noopener">Federal Tax Administration, circular 18a</a></span>
+        A pillar 3a payment can be deducted from your taxable income for {etat.annee} up to the applicable limit if it is credited to your 3a account or policy by <strong>31 December {etat.annee}</strong> at the latest. <span className="src-saison">Source: <a href={SOURCE_SAISON.pilier} rel="noopener">Federal Tax Administration, circular 18a</a></span>
       </p>
     ) : (
       <p className="saison">
-        Un versement 3a se déduit de vos impôts {etat.annee} s’il est crédité sur votre compte ou votre police 3a au plus tard le <strong>31 décembre {etat.annee}</strong>. <span className="src-saison">Source{N}: <a href={SOURCE_SAISON.pilier} rel="noopener">AFC, circulaire 18a</a></span>
+        Un versement 3a se déduit de votre revenu imposable de {etat.annee} dans la limite du plafond applicable s’il est crédité sur votre compte ou votre police 3a au plus tard le <strong>31 décembre {etat.annee}</strong>. <span className="src-saison">Source{N}: <a href={SOURCE_SAISON.pilier} rel="noopener">AFC, circulaire 18a</a></span>
       </p>
     );
   return locale === "en" ? (
@@ -87,11 +87,13 @@ export function AccueilFeuille({ cartes, saisonInitiale, locale = "fr" }: { cart
           <IconeTelephone size={18} />
           <span>
             {TEXTE_RAPPEL[locale].accueilQ}{" "}
-            <LienRappel locale={locale} emplacement="accueil">{TEXTE_RAPPEL[locale].accueilLien}</LienRappel>
-            {locale === "fr" ? " gratuitement et sans engagement. Votre demande va à un seul courtier partenaire." : " free of charge, with no obligation. Your request goes to one partner broker."}
+            <a href={DEMANDE[locale]}>{locale === "fr" ? "Demander un rappel en 3 étapes" : "Request a call back in 3 steps"}</a>
+            {locale === "fr" ? " ou utiliser le " : " or use the "}
+            <LienRappel locale={locale} emplacement="accueil">{locale === "fr" ? "formulaire court" : "short form"}</LienRappel>.
+            {locale === "fr" ? " Un seul courtier partenaire vous rappelle, gratuitement et sans engagement." : " One partner broker calls you back, free of charge and with no obligation."}
           </span>
         </p>
-        <Saison initial={saisonInitiale} locale={locale} />
+        <Saison mode="lamal" initial={saisonInitiale} locale={locale} />
         {/* Source des primes du cartouche ; la source de l'encadré saisonnier suit son état (LAMal en automne, AFC en décembre). */}
         <p className="pied-cartouche">
           {locale === "en" ? "Source: " : `Source${N}: `}
@@ -112,17 +114,17 @@ const SITUATIONS: Record<Locale, Option[]> = {
     { value: "frontaliers", label: "Je vis en France, je travaille en Suisse", detail: "Si vous êtes suisse ou ressortissant de l’UE, vous avez trois mois pour choisir entre la LAMal et l’assurance française. Ce choix en principe définitif couvre les proches à charge. Un conjoint frontalier choisit pour lui-même. Autres nationalités, dont AELE et Royaume-Uni : règles particulières (OFSP).", href: "/frontaliers/" },
     { value: "arrivee", label: "Je viens d’arriver en Suisse", detail: "Vous avez trois mois pour vous affilier à une caisse maladie, et la couverture remonte au jour de votre arrivée.", href: "/nouveaux-arrivants/" },
     { value: "prevoyance", label: "Je prépare mon 3e pilier", detail: "En 2027, vous pouvez verser jusqu’à 7\u202f373 francs sur votre 3a si vous avez une caisse de pension.", href: "/3e-pilier/" },
-    { value: "entreprises", label: "J’assure mon entreprise", detail: "L’assurance accidents (LAA) est obligatoire pour tout le personnel, la LPP au-delà de 23\u00a0040\u00a0francs de salaire annuel.", href: "/entreprises/" },
+    { value: "entreprises", label: "J’assure mon entreprise", detail: "L’assurance accidents (LAA) est obligatoire pour tout le personnel, la LPP en 2027 au-delà de 23\u00a0040\u00a0francs de salaire annuel (OFAS, chiffres clés 2027).", href: "/entreprises/" },
   ],
   en: [
     { value: "frontaliers", label: "I live in France, I work in Switzerland", detail: "Swiss and EU nationals have three months to choose between LAMal and French insurance. The choice is generally final and covers dependants. A cross-border spouse chooses separately. Special rules apply to other nationalities, including EFTA and UK nationals (FOPH).", href: "/en/cross-border-workers/" },
     { value: "arrivee", label: "I’ve just arrived in Switzerland", detail: "You have three months to join a health insurer, and your cover goes back to the day you arrived.", href: "/en/moving-to-switzerland/" },
     { value: "prevoyance", label: "I’m planning my pillar 3a", detail: "In 2027 you can pay up to CHF 7,373 into pillar 3a if you have a pension fund.", href: "/en/pillar-3a/" },
-    { value: "entreprises", label: "I’m insuring my business", detail: "LAA accident cover is compulsory for all staff, and LPP pension above an annual salary of CHF\u00a023,040.", href: "/en/business/" },
+    { value: "entreprises", label: "I’m insuring my business", detail: "LAA accident cover is compulsory for all staff, and in 2027 LPP coverage applies above an annual salary of CHF\u00a023,040 (FSIO, 2027 key figures).", href: "/en/business/" },
   ],
 };
 
-export function AccueilSituations({ locale = "fr" }: { locale?: Locale }) {
+export function AccueilSituations({ locale = "fr", saisonInitiale }: { locale?: Locale; saisonInitiale: Etat }) {
   const isEn = locale === "en";
   return (
     <section className="situations" id="situations" aria-labelledby="situations-titre">
@@ -147,6 +149,7 @@ export function AccueilSituations({ locale = "fr" }: { locale?: Locale }) {
             </li>
           ))}
         </ul>
+        <Saison mode="pilier" initial={saisonInitiale} locale={locale} />
       </div>
     </section>
   );

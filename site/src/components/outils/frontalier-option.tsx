@@ -15,6 +15,7 @@ export const SOURCES_OPTION = {
   franchise: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_101a",
   participation: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_103",
   oamal: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_2",
+  plafond: "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299",
   urssaf: "https://www.urssaf.fr/accueil/particulier/travailleur-frontalier-suisse/travail-suisse-declarer-revenus.html",
   ge: "https://www.ge.ch/assurance-maladie-frontaliers-residant-france",
 };
@@ -40,6 +41,7 @@ const TXT = {
       ["CLEISS, droit d’option des frontaliers France-Suisse", SOURCES_OPTION.cleiss],
       ["État de Genève, assurance maladie des frontaliers résidant en France (page mise à jour le 10.11.2026)", SOURCES_OPTION.ge],
       ["OAMal, art. 2, al. 6 (droit d’option prévu par l’ALCP), Fedlex", SOURCES_OPTION.oamal],
+      ["Plafond 2027, arrêté du 18 novembre 2026, art. 1 (Journal officiel du 28 novembre)", SOURCES_OPTION.plafond],
       ["Urssaf, travail en Suisse : déclarer vos revenus", SOURCES_OPTION.urssaf],
     ] as [string, string][],
     nuancesTitre: "Ce que le prix ne dit pas",
@@ -70,6 +72,7 @@ const TXT = {
       ["CLEISS, right of option for France-Switzerland cross-border workers", SOURCES_OPTION.cleiss],
       ["State of Geneva, health insurance for cross-border workers living in France (page updated on 10.11.2026)", SOURCES_OPTION.ge],
       ["OAMal (Health Insurance Ordinance), art. 2 para. 6 (right of option under the AFMP), Fedlex", SOURCES_OPTION.oamal],
+      ["2027 ceiling, order of 18 November 2026, art. 1 (Official Journal of 28 November)", SOURCES_OPTION.plafond],
       ["Urssaf, working in Switzerland: declaring your income", SOURCES_OPTION.urssaf],
     ] as [string, string][],
     nuancesTitre: "What the price does not tell you",

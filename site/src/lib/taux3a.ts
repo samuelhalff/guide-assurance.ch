@@ -4,6 +4,8 @@
    Dates : tirées de l'historique des relevés du lundi (src/data/taux-3a-historique.json, engines/releves-3a.ts), seule
    source des dates affichées. RELEVE_LE est le dernier relevé, même si aucun taux n'a changé ; chaque compte porte la date
    de sa dernière lecture (lu_le) et celle depuis laquelle son taux est inchangé (taux_depuis). */
+import { dateCh } from "@/lib/dates";
+export { dateCh };
 import D from "@/data/taux-3a.json";
 import H from "@/data/taux-3a-historique.json";
 import { etatReleves, type ReleveHebdo } from "@/lib/engines/releves-3a";
@@ -41,8 +43,6 @@ export const COMPTES_3A: Compte3a[] = (D.comptes as Omit<Compte3a, "taux_depuis"
 export const TAUX_MIN = Math.min(...COMPTES_3A.map((c) => c.taux));
 export const TAUX_MAX = Math.max(...COMPTES_3A.map((c) => c.taux));
 
-/* 2026-11-22 → 22.11.2026 */
-export const dateCh = (iso: string) => iso.split("-").reverse().join(".");
 export const tauxFr = (t: number) => `${t.toFixed(2).replace(".", ",")} %`;
 export const tauxEn = (t: number) => `${t.toFixed(2)}%`;
 

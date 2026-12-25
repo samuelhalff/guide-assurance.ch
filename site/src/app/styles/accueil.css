@@ -72,9 +72,12 @@
   .cartouche .intro { margin: var(--s4) 0 0; color: var(--encre-2); font-size: 18px; max-width: 38ch; }
   /* Formulaire du comparateur dans le cartouche : lieu + année côte à côte, bouton pleine largeur */
   .comparer { margin: var(--s5) 0 0; }
-  .comparer-champs { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s3); align-items: end; }
+  .comparer-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); align-items: end; }
   .comparer .champ { margin: 0; }
-  .comparer .champ label { font-size: 16px; }
+  .comparer .champ label { font: 600 16px/1.35 var(--narrow); }
+  @media (max-width: 359px) {
+    .comparer-champs { grid-template-columns: 1fr; }
+  }
   .comparer-err { font: 600 16px var(--narrow); color: var(--sentier-fonce); margin: var(--s2) 0 0; }
   .comparer-defaut { font: 16px/1.4 var(--narrow); color: var(--encre-2); margin: var(--s2) 0 0; }
   .garantie {
@@ -194,6 +197,16 @@
   .outil-texte { font-size: 16px; color: var(--bande-texte-2); line-height: 1.5; }
   .outil-texte b { display: block; color: var(--bande-titre); font-size: 19px; margin-bottom: 4px; line-height: 1.25; }
   .outil-cta { display: inline-flex; align-items: center; gap: 8px; font: 700 16px var(--sans); color: var(--bande-lien); align-self: end; }
+  .outil-detail { font: 16px/1.4 var(--narrow); color: var(--bande-texte-2); padding-inline: var(--s4); }
+  .outil-detail summary { cursor: pointer; padding-block: 10px; color: var(--bande-lien); }
+  .outil-detail p { max-width: 72ch; margin: 0 0 var(--s3); }
+  .outil-detail summary:focus-visible { outline: 3px solid var(--bande-focus); }
+  @media (max-width: 899px) {
+    .outil-ligne { padding: var(--s3) var(--s4); gap: var(--s2); }
+    .outil-chiffre { font-size: 26px; }
+    .outil-chiffre small { max-width: none; }
+    .outils-liste { gap: var(--s2); }
+  }
   .outil-cta svg { transition: transform .15s; display: block; }
   a.outil-ligne:hover .outil-cta svg { transform: translateX(3px); }
   .bientot-ligne { font-size: 16px; color: var(--bande-texte-3); padding: var(--s3) var(--s4) 0; line-height: 1.5; }
@@ -311,12 +324,16 @@
        « Voir les primes » tienne dans le premier écran. L'image entière (cornes comprises) est calée à droite ;
        à gauche, le fond reprend la couleur de son bord gauche, ligne par ligne, sans couture. */
     .paysage { aspect-ratio: auto; height: 140px; }
-    .paysage img { object-fit: contain; object-position: 100% 0%; }
+    .paysage img {
+      object-fit: contain; object-position: 100% 0%;
+      mask-image: linear-gradient(to right, transparent calc(100% - 186px), black calc(100% - 134px));
+    }
   }
   @media (max-width: 767px) and (max-height: 700px) {
     /* Petit téléphone (iPhone SE, 360 × 640) : bande d'image réduite et marges resserrées, pour que les deux
        champs et le bouton restent visibles au-dessus du bandeau cookies à la première visite. */
     .paysage { height: 80px; }
+    .paysage img { mask-image: linear-gradient(to right, transparent calc(100% - 106px), black calc(100% - 78px)); }
     .cartouche { padding-top: var(--s4); }
     .cartouche .intro { margin-top: var(--s3); font-size: 16px; line-height: 1.45; }
     .comparer { margin-top: var(--s4); }
