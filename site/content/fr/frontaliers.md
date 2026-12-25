@@ -1,7 +1,7 @@
 ---
 slug: /frontaliers/
 title: "Frontaliers : LAMal ou assurance maladie française ?"
-description: "Frontalier France-Suisse ressortissant suisse ou de l’UE/AELE, vous avez 3 mois pour choisir entre la LAMal et l’assurance française. Un choix en principe irrévocable."
+description: "Frontalier France-Suisse ressortissant suisse ou de l’UE, vous avez 3 mois pour choisir entre la LAMal et l’assurance française. Un choix en principe irrévocable."
 h1: "Frontaliers en Suisse romande : LAMal ou assurance maladie française ?"
 rubrique: situations
 updated: 2026-12-25
@@ -10,7 +10,7 @@ landing:
   sujet: frontaliers
   objet: "votre assurance de frontalier"
   service: "Assurance maladie des frontaliers (droit d’option)"
-  reponse: "Ressortissant suisse ou d’un pays de l’UE ou de l’AELE, vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française (droit d’option) ; ressortissant d’un autre pays, vous n’avez pas ce droit d’option et n’êtes assuré en Suisse que si vous le demandez (OFSP). Ce choix est en principe irrévocable et vaut aussi pour les membres de votre famille à charge ; un conjoint lui-même frontalier a son propre droit d’option."
+  reponse: "Ressortissant suisse ou de l’UE, vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française (droit d’option, CLEISS) ; pour les autres nationalités, dont l’AELE et le Royaume-Uni, des règles particulières s’appliquent (OFSP). Ce choix est en principe irrévocable et vaut aussi pour les membres de votre famille à charge ; un conjoint lui-même frontalier a son propre droit d’option."
   demandeTitre: "De quoi avez-vous besoin pour simuler ?"
   varieTitre: "Qu’est-ce qui pèse dans le choix ?"
   demande:

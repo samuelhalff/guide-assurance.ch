@@ -2,7 +2,7 @@
 slug: /en/cross-border-workers/
 fr: /frontaliers/
 title: "Cross-border workers: LAMal or French insurance?"
-description: "Swiss, EU and EFTA cross-border workers living in France have 3 months to choose between LAMal and French health insurance, in principle irrevocably."
+description: "Swiss and EU cross-border workers living in France have 3 months to choose between LAMal and French health insurance, in principle irrevocably."
 h1: "Cross-border workers: Swiss LAMal or French health insurance?"
 rubrique: situations
 updated: 2026-12-25
@@ -11,7 +11,7 @@ landing:
   sujet: frontaliers
   objet: "your cross-border insurance"
   service: "Health insurance for cross-border workers (right of option)"
-  reponse: "If you are a Swiss, EU or EFTA national, you have 3 months from starting work in Switzerland to choose between LAMal and French insurance (right of option); nationals of other countries have no right of option and are insured in Switzerland only if they ask (FOPH). The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
+  reponse: "If you are a Swiss or EU national, you have 3 months from starting work in Switzerland to choose between LAMal and French insurance (right of option, CLEISS); other nationalities, including EFTA and the UK, follow specific rules (FOPH). The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
   demandeTitre: "What do you need for the calculator?"
   varieTitre: "What weighs in the choice?"
   demande:

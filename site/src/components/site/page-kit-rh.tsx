@@ -71,7 +71,7 @@ const FAQ: Record<Locale, FaqOutil[]> = {
   fr: [
     {
       q: `Quel délai pour un frontalier qui vit en France${T}?`,
-      a: ["Ressortissant suisse, de l’UE ou de l’AELE, il a trois mois dès le début de son activité en Suisse pour choisir entre la LAMal et l’assurance maladie française (art. 3, al. 3, LAMal ; CLEISS). Ce choix est en principe irrévocable. Un ressortissant d’un autre pays n’a pas ce droit d’option : il n’est assuré en Suisse que s’il le demande (OFSP). À Genève, la personne qui ne renvoie pas le formulaire du Service de l’assurance-maladie dans ce délai est affiliée d’office à la LAMal."],
+      a: ["Ressortissant suisse ou de l’UE, il a trois mois dès le début de son activité en Suisse pour choisir entre la LAMal et l’assurance maladie française (art. 3, al. 3, LAMal ; CLEISS). Ce choix est en principe irrévocable. Pour les autres nationalités, dont l’AELE et le Royaume-Uni, des règles particulières s’appliquent (OFSP). À Genève, la personne qui ne renvoie pas le formulaire du Service de l’assurance-maladie dans ce délai est affiliée d’office à la LAMal."],
     },
     {
       q: `Quel délai pour une personne qui s’installe en Suisse${T}?`,
@@ -94,7 +94,7 @@ const FAQ: Record<Locale, FaqOutil[]> = {
   en: [
     {
       q: "What deadline applies to a cross-border worker living in France?",
-      a: ["Swiss, EU and EFTA nationals have three months from the start of their work in Switzerland to choose between LAMal and French health insurance (art. 3 para. 3 LAMal; CLEISS). The choice is in principle irrevocable. Nationals of other countries have no right of option and are insured in Switzerland only if they ask (FOPH). In Geneva, anyone who does not return the cantonal health insurance office’s form within this period is enrolled in LAMal automatically."],
+      a: ["Swiss and EU nationals have three months from the start of their work in Switzerland to choose between LAMal and French health insurance (art. 3 para. 3 LAMal; CLEISS). The choice is in principle irrevocable. Other nationalities, including EFTA and the UK, follow specific rules (FOPH). In Geneva, anyone who does not return the cantonal health insurance office’s form within this period is enrolled in LAMal automatically."],
     },
     {
       q: "What deadline applies to someone moving to Switzerland?",

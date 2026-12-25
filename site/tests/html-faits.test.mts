@@ -31,7 +31,8 @@
 //     données ; l'accueil lie priminfo.admin.ch, et l'encadré saisonnier la source de son état (LAMal art. 7, AFC circ. 18a).
 //  L. Nombres : aucune page française n'écrit un montant avec une virgule de milliers (« 7,373 CHF »).
 //  M. Droit d'option : toute réponse autonome sur le délai de 3 mois pour choisir LAMal ou assurance française dit à qui il
-//     s'applique (ressortissants suisses, de l'UE ou de l'AELE).
+//     s'applique (ressortissants suisses et de l'UE, sans y ranger l'AELE ni le Royaume-Uni), et aucune phrase ne range
+//     l'AELE ou le Royaume-Uni avec l'assurance « sur demande » des États tiers.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -382,7 +383,12 @@ for (const url of ['/', '/en/']) {
    entre la LAMal et l'assurance française dit à qui il s'applique (ressortissants suisses, de l'UE ou de l'AELE, OFSP). */
 {
   const DELAI = /(?:3|trois|three) (?:mois|months)/i, CHOIX = /choisir|choose|choice|choix/i, ASSU = /fran[çc]ais|French/;
-  const QUI = /UE|AELE|\bEU\b|EFTA|ressortissant|national/;
+  /* Titulaires du droit d'option : ressortissants suisses et de l'UE (CLEISS : « communautaires et suisses » ; OFSP :
+     « ressortissants UE »). L'AELE et le Royaume-Uni n'y sont pas nommés : jamais parmi les titulaires, et aucune phrase ne
+     les range avec les ressortissants d'États tiers « assurés en Suisse sur demande ». */
+  const QUI = /(?:suisse|Swiss)[^.]{0,30}(?:UE|\bEU\b)/;
+  const TROP = /AELE|EFTA|Royaume-Uni|\bUK\b/;
+  const AMALGAME = /que s(?:i|’il|'il)s? (?:vous )?le demand|que sur demande|only (?:if|when) (?:they|you) ask|only on request/i;
   let vus = 0;
   for (const p of pages.values()) {
     if (p.noindex) continue;
@@ -392,10 +398,17 @@ for (const url of ['/', '/en/']) {
     for (const a of autonomes) for (const ph of a.split(/(?<=[.!?])\s+/)) {
       if (!(DELAI.test(ph) && CHOIX.test(ph) && ASSU.test(ph) && /LAMal/.test(ph))) continue;
       vus++;
-      if (!QUI.test(ph)) ko(RM, p.url, `délai du droit d’option sans dire à qui il s’applique : « ${ph.slice(0, 160)} »`);
+      if (!QUI.test(ph)) ko(RM, p.url, `délai du droit d’option sans dire à qui il s’applique (Suisse, UE) : « ${ph.slice(0, 160)} »`);
+      const titulaires = ph.split(/(?:3|trois|three) (?:mois|months)/i)[0];
+      if (TROP.test(titulaires)) ko(RM, p.url, `AELE ou Royaume-Uni rangés parmi les titulaires du droit d’option : « ${ph.slice(0, 160)} »`);
     }
   }
   if (vus < 2) ko(RM, '-', `${vus} réponse(s) sur le droit d’option lues : contrôle vide ?`);
+  for (const p of pages.values()) {
+    if (p.noindex) continue;
+    for (const ph of [p.texte, p.description, ...reponses(p).map((x) => x.a)].join(' \n ').split(/(?<=[.!?])\s+/))
+      if (/droit d’option|right of option|nationalit|ressortissant|national/i.test(ph) && AMALGAME.test(ph) && TROP.test(ph)) ko(RM, p.url, `AELE ou Royaume-Uni rangés avec l’assurance sur demande : « ${ph.slice(0, 160)} »`);
+  }
 }
 
 /* ---------- Bilan ---------- */
