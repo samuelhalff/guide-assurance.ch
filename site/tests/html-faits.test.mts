@@ -18,6 +18,9 @@
 //  H. Frontaliers : la réserve sur les chiffres français provisoires (taux, abattement, date de vérification) figure avant
 //     le premier champ du simulateur et dans la ligne du simulateur de llms.txt ; aucune phrase ne dit que le choix engage
 //     tout le foyer sans dire qu'il vaut pour la famille à charge (un conjoint frontalier a son propre droit d'option).
+//  I. 3e pilier : le plafond sans caisse de pension (36 864 CHF en 2027) n'apparaît jamais sans sa condition de 20 % du
+//     revenu (descriptions, réponses JSON-LD, résumés de llms.txt) ; la carte « Économie d'impôt 3a » de l'accueil donne le
+//     plafond de l'année fiscale des barèmes du calculateur, avec cette année.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -32,8 +35,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -247,6 +250,29 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   const sources: [string, string][] = [...pages.values()].filter((p) => !p.noindex).map((p) => [p.url, [p.texte, p.description, ...chaines(p.ld)].join(' \n ')]);
   for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f)) sources.push(['/' + nom, readFileSync(f, 'utf8')]); }
   for (const [url, txt] of sources) for (const ph of txt.split(/(?<=[.!?])\s+/)) if (TOUT.test(ph) && !NUANCE.test(ph)) ko(RH, url, `règle du foyer généralisée : « ${ph.slice(0, 160)} »`);
+}
+
+/* ---------- I. Plafonds 3a ---------- */
+{
+  const IMP = JSON.parse(readFileSync(new URL('../src/data/impots-2026.json', import.meta.url), 'utf8'));
+  const sansLpp = Object.values(IMP.plafonds3a).map((x) => (x as { sansLPP: number }).sansLPP);
+  const RE_MAX = new RegExp(sansLpp.map((x) => String(x).replace(/(\d+)(\d{3})$/, '$1[\\s\\u00a0\\u202f,’\']?$2')).join('|'));
+  const resumes: [string, string][] = [];
+  for (const p of pages.values()) {
+    if (p.noindex) continue;
+    resumes.push([p.url, p.description]);
+    parcourir(p.ld, (n) => { if (n['@type'] === 'Answer') resumes.push([p.url, norm(decode(String(n.text ?? '').replace(/<[^>]+>/g, ' ')))]); });
+  }
+  for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f)) for (const x of readFileSync(f, 'utf8').split('\n')) if (/^- \[/.test(x)) resumes.push(['/' + nom, x.replace(/^- \[[^\]]*\]\([^)]*\)/, '')]); }
+  for (const [url, txt] of resumes) for (const ph of txt.split(/(?<=[.!?])\s+/)) if (RE_MAX.test(ph) && !/20[\s\u00a0\u202f]?%/.test(ph)) ko(RI, url, `plafond sans caisse de pension sans la condition de 20 % : « ${ph.slice(0, 160)} »`);
+  const an = String(IMP.annee), pl = IMP.plafonds3a[an].avecLPP;
+  for (const [url, l] of [['/', 'fr'], ['/en/', 'en']] as const) {
+    const p = pages.get(url); if (!p) continue;
+    const i = p.texte.indexOf(l === 'fr' ? 'Économie d’impôt 3a en Suisse romande' : 'Pillar 3a tax savings in French-speaking Switzerland');
+    const carte = i < 0 ? '' : p.texte.slice(Math.max(0, i - 250), i);
+    const montant = l === 'fr' ? String(pl).replace(/(\d)(\d{3})$/, '$1 $2') : String(pl).replace(/(\d)(\d{3})$/, '$1,$2');
+    if (!carte.includes(montant) || !carte.includes(an)) ko(RI, url, `carte « Économie d’impôt 3a » : plafond ${montant} de l’année fiscale ${an} attendu`);
+  }
 }
 
 /* ---------- Bilan ---------- */

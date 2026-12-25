@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
+import { nombre } from "@/lib/nombres";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
@@ -136,6 +138,7 @@ const OUTILS_LISTE: OutilLigne[] = [
 ];
 /* TODO(3a): pillar 3a tools in progress. Add rows here (same shape as OUTILS_LISTE) once Sam gives the published
    addresses. Nothing renders while the list is empty: no link to a missing page. */
+const PLAFOND_CALCUL = PLAFONDS[String(ANNEE_FISCALE) as AnneePlafond];
 const OUTILS_3A: OutilLigne[] = [
   {
     href: "/en/pillar-3a/interest-rates/",
@@ -147,8 +150,9 @@ const OUTILS_3A: OutilLigne[] = [
   },
   {
     href: "/en/pillar-3a/tax-savings/",
-    chiffre: "CHF 7,373",
-    legende: "maximum 3a payment in 2027 with a pension fund (FSIO)",
+    /* Tax year of the calculator's scales: the ceiling shown is that year's. */
+    chiffre: `CHF ${nombre(PLAFOND_CALCUL.avecLPP, 0, "en")}`,
+    legende: `maximum deductible 3a payment for tax year ${ANNEE_FISCALE} with a pension fund (FSIO), worked out with the ${ANNEE_FISCALE} tax scales`,
     titre: "Pillar 3a tax savings in French-speaking Switzerland",
     texte: "The calculator estimates how much a 3a payment lowers your federal, cantonal and municipal tax, depending on your municipality, income and family.",
     cta: "Calculate",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
@@ -22,7 +23,7 @@ import { OUTILS } from "@/lib/nav";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ESPACE_FINE as N } from "@/lib/nombres";
+import { ESPACE_FINE as N, nombre } from "@/lib/nombres";
 
 const TITRE = "Primes maladie 2027, frontaliers et 3e pilier en Suisse romande";
 const DESCRIPTION =
@@ -139,6 +140,7 @@ const OUTILS_LISTE: OutilLigne[] = [
 ];
 /* TODO(3a) : outils du 3e pilier en préparation. Ajouter ici les lignes (même forme qu'OUTILS_LISTE) quand Sam
    donne les adresses publiées. Rien ne s'affiche tant que la liste est vide : aucun lien vers une page absente. */
+const PLAFOND_CALCUL = PLAFONDS[String(ANNEE_FISCALE) as AnneePlafond];
 const OUTILS_3A: OutilLigne[] = [
   {
     href: "/3e-pilier/taux-3a/",
@@ -150,8 +152,9 @@ const OUTILS_3A: OutilLigne[] = [
   },
   {
     href: "/3e-pilier/economie-impot/",
-    chiffre: "7\u202f373 CHF",
-    legende: "versement 3a maximal en 2027 avec caisse de pension (OFAS)",
+    /* Année fiscale des barèmes du calculateur : le plafond affiché est celui de cette année-là (jamais celui de l’année suivante). */
+    chiffre: `${nombre(PLAFOND_CALCUL.avecLPP, 0, "fr")} CHF`,
+    legende: `versement 3a maximal déductible pour l’année fiscale ${ANNEE_FISCALE} avec caisse de pension (OFAS), calculé avec les barèmes d’impôt ${ANNEE_FISCALE}`,
     titre: "Économie d’impôt 3a en Suisse romande",
     texte: "Le calcul estime la baisse d’impôt fédéral, cantonal et communal que produit un versement 3a, selon votre commune, votre revenu et votre famille.",
     cta: "Calculer",
