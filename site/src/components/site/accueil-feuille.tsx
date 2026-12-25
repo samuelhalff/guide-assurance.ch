@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { calculerSaison, type Etat } from "@/components/site/saison";
+import { calculerSaison, SOURCE_SAISON, type Etat } from "@/components/site/saison";
 import { outils } from "@/lib/nav";
 import { aujourdhuiZurich } from "@/lib/engines/delais";
 import { suivre } from "@/lib/analytics";
@@ -42,20 +42,20 @@ function Saison({ initial, locale }: { initial: Etat; locale: Locale }) {
   if (etat.mode === "pilier")
     return locale === "en" ? (
       <p className="saison">
-        A pillar 3a payment can be deducted from your {etat.annee} taxes if it is credited to your 3a account or policy by <strong>31 December {etat.annee}</strong> at the latest.
+        A pillar 3a payment can be deducted from your {etat.annee} taxes if it is credited to your 3a account or policy by <strong>31 December {etat.annee}</strong> at the latest. <span className="src-saison">Source: <a href={SOURCE_SAISON.pilier} rel="noopener">Federal Tax Administration, circular 18a</a></span>
       </p>
     ) : (
       <p className="saison">
-        Un versement 3a se déduit de vos impôts {etat.annee} s’il est crédité sur votre compte ou votre police 3a au plus tard le <strong>31 décembre {etat.annee}</strong>.
+        Un versement 3a se déduit de vos impôts {etat.annee} s’il est crédité sur votre compte ou votre police 3a au plus tard le <strong>31 décembre {etat.annee}</strong>. <span className="src-saison">Source{N}: <a href={SOURCE_SAISON.pilier} rel="noopener">AFC, circulaire 18a</a></span>
       </p>
     );
   return locale === "en" ? (
     <p className="saison" id="saison">
-      To change insurer for next year, your cancellation must reach your current insurer by <strong>{etat.dl.jour} {MOIS_EN[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Prepare my letter</a>
+      To change insurer for next year, your cancellation must reach your current insurer by <strong>{etat.dl.jour} {MOIS_EN[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Prepare my letter</a> <span className="src-saison">Source: <a href={SOURCE_SAISON.lamal} rel="noopener">Fedlex (LAMal, art. 7)</a></span>
     </p>
   ) : (
     <p className="saison" id="saison">
-      Pour changer de caisse l’an prochain, votre résiliation doit parvenir à votre caisse actuelle au plus tard le <strong>{etat.dl.jour} {MOIS_FR[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Préparer ma lettre</a>
+      Pour changer de caisse l’an prochain, votre résiliation doit parvenir à votre caisse actuelle au plus tard le <strong>{etat.dl.jour} {MOIS_FR[etat.dl.mois - 1]} {etat.annee}</strong>. <a href={OUTILS.lettre}>Préparer ma lettre</a> <span className="src-saison">Source{N}: <a href={SOURCE_SAISON.lamal} rel="noopener">Fedlex (LAMal, art. 7)</a></span>
     </p>
   );
 }
@@ -91,12 +91,10 @@ export function AccueilFeuille({ cartes, saisonInitiale, locale = "fr" }: { cart
           </span>
         </p>
         <Saison initial={saisonInitiale} locale={locale} />
-        {/* Sources du cartouche, en liens directs : primes OFSP (Priminfo) et règle de résiliation (LAMal, art. 7). */}
+        {/* Source des primes du cartouche ; la source de l'encadré saisonnier suit son état (LAMal en automne, AFC en décembre). */}
         <p className="pied-cartouche">
-          {locale === "en" ? "Sources: " : `Sources${N}: `}
+          {locale === "en" ? "Source: " : `Source${N}: `}
           <a href={locale === "en" ? "https://www.priminfo.admin.ch/" : "https://www.priminfo.admin.ch/fr/praemien"} rel="noopener">{locale === "en" ? "FOPH (2027 premiums, priminfo.admin.ch)" : "OFSP (primes 2027, priminfo.admin.ch)"}</a>
-          {", "}
-          <a href="https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr#art_7" rel="noopener">Fedlex (LAMal, art. 7)</a>
         </p>
       </div>
     </div>
@@ -110,13 +108,13 @@ export type Situation = "frontaliers" | "arrivee" | "prevoyance" | "entreprises"
 type Option = { value: Situation; label: string; detail: string; href: string };
 const SITUATIONS: Record<Locale, Option[]> = {
   fr: [
-    { value: "frontaliers", label: "Je vis en France, je travaille en Suisse", detail: "Vous avez trois mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix est en principe définitif et vaut aussi pour la famille à charge ; un conjoint frontalier a son propre droit d’option.", href: "/frontaliers/" },
+    { value: "frontaliers", label: "Je vis en France, je travaille en Suisse", detail: "Ressortissant suisse, de l’UE ou de l’AELE, vous avez trois mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix est en principe définitif et vaut aussi pour la famille à charge ; un conjoint frontalier a son propre droit d’option. Les ressortissants d’autres pays n’ont pas ce droit d’option et ne sont assurés en Suisse que sur demande.", href: "/frontaliers/" },
     { value: "arrivee", label: "Je viens d’arriver en Suisse", detail: "Vous avez trois mois pour vous affilier à une caisse maladie, et la couverture remonte au jour de votre arrivée.", href: "/nouveaux-arrivants/" },
     { value: "prevoyance", label: "Je prépare mon 3e pilier", detail: "En 2027, vous pouvez verser jusqu’à 7\u202f373 francs sur votre 3a si vous avez une caisse de pension.", href: "/3e-pilier/" },
     { value: "entreprises", label: "J’assure mon entreprise", detail: "L’assurance accidents (LAA) est obligatoire pour tout le personnel, la LPP dès 23\u00a0040\u00a0francs de salaire annuel.", href: "/entreprises/" },
   ],
   en: [
-    { value: "frontaliers", label: "I live in France, I work in Switzerland", detail: "You have three months to choose between LAMal and French health insurance. The choice is in principle final and also covers dependent family members; a spouse who is also a cross-border worker has their own option right.", href: "/en/cross-border-workers/" },
+    { value: "frontaliers", label: "I live in France, I work in Switzerland", detail: "As a Swiss, EU or EFTA national, you have three months to choose between LAMal and French health insurance. The choice is in principle final and also covers dependent family members; a spouse who is also a cross-border worker has their own option right. Other nationals have no right of option and are insured in Switzerland only on request.", href: "/en/cross-border-workers/" },
     { value: "arrivee", label: "I’ve just arrived in Switzerland", detail: "You have three months to join a health insurer, and your cover goes back to the day you arrived.", href: "/en/moving-to-switzerland/" },
     { value: "prevoyance", label: "I’m planning my pillar 3a", detail: "In 2027 you can pay up to CHF 7,373 into pillar 3a if you have a pension fund.", href: "/en/pillar-3a/" },
     { value: "entreprises", label: "I’m insuring my business", detail: "LAA accident cover is compulsory for all staff, and LPP pension from an annual salary of CHF\u00a023,040.", href: "/en/business/" },

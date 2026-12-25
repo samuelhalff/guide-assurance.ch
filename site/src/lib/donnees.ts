@@ -34,7 +34,7 @@ export const DATE_TEXTE = {
   primesUe: "2026-11-24", // page des primes UE/AELE/UK créée (OFSP, Prämien_EU)
   simulateur: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   lettre: "2026-11-22",
-  taux3a: "2026-11-23", // frais des comptes 3a et solutions 3a en titres
+  taux3a: "2026-12-25", // frais de sortie gratuits classés compte par compte ; taux repris d’un relevé antérieur signalés
   tauxLibrePassage: "2026-11-25", // série mensuelle de la BNS depuis 2017 ajoutée
   assurance3a: "2026-11-23", // page 3a et 3b auprès d'un assureur créée
   impot3a: "2026-11-23", // canton du Jura ajouté

@@ -2,7 +2,7 @@
 slug: /en/cross-border-workers/
 fr: /frontaliers/
 title: "Cross-border workers: LAMal or French insurance?"
-description: "France-Switzerland cross-border workers have 3 months to choose between LAMal and French health insurance. The choice is in principle irrevocable."
+description: "Swiss, EU and EFTA cross-border workers living in France have 3 months to choose between LAMal and French health insurance, in principle irrevocably."
 h1: "Cross-border workers: Swiss LAMal or French health insurance?"
 rubrique: situations
 updated: 2026-12-25
@@ -11,7 +11,7 @@ landing:
   sujet: frontaliers
   objet: "your cross-border insurance"
   service: "Health insurance for cross-border workers (right of option)"
-  reponse: "You have 3 months from starting work in Switzerland to choose between LAMal and French insurance. The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
+  reponse: "If you are a Swiss, EU or EFTA national, you have 3 months from starting work in Switzerland to choose between LAMal and French insurance (right of option); nationals of other countries have no right of option and are insured in Switzerland only if they ask (FOPH). The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
   demandeTitre: "What do you need for the calculator?"
   varieTitre: "What weighs in the choice?"
   demande:
@@ -82,7 +82,7 @@ LAMal premiums for EU residents differ from those for Swiss residents, and primi
 
 In an example calculated by Guide Assurance, a household of four people living in France pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen. The household in this example: an employed cross-border worker insured without accident cover, a spouse with no paid work and two children aged 9 and 12, insured with accident cover ({{SOURCE_EXEMPLE_FOYER}}).
 
-The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. {{PRIVE_OUTILS}}
+The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. {{PRIVE_FRONTALIER}}
 
 ## What can you compare?
 

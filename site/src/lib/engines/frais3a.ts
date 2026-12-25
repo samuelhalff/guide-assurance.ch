@@ -54,7 +54,9 @@ export function resumeFraisCompte(f: FraisCompte | undefined, en = false): strin
   const quoi = f.sortie === "cloture" ? (en ? "closure" : "clôture") : f.sortie === "transfert" ? (en ? "transfer" : "transfert") : en ? "transfer or closure" : "transfert ou clôture";
   const retraite = f.gratuit_retraite ? (en ? " (free at retirement age)" : " (gratuite à l’âge de la retraite)") : "";
   const nonNomme = f.sortie === "cloture" ? (en ? ", transfer not named in the price list" : ", transfert non nommé au tarif") : "";
-  const tr = f.transfert_chf === null ? (en ? "transfer fee not published" : "transfert non chiffré") : f.transfert_chf === 0 ? (en ? `free ${quoi}` : f.sortie === "cloture" ? "clôture gratuite" : `${quoi} gratuit`) : `${quoi} ${chf(f.transfert_chf)}${retraite}${nonNomme}`;
+  /* Gratuit : seulement ce que le tarif dit gratuit (un tarif qui ne nomme que la clôture ne rend pas le transfert gratuit). */
+  const gratuit = f.sortie === "cloture" ? (en ? "free closure" : "clôture gratuite") : f.sortie === "transfert" ? (en ? "free transfer" : "transfert gratuit") : en ? "free transfer or closure" : "transfert ou clôture gratuits";
+  const tr = f.transfert_chf === null ? (en ? "transfer fee not published" : "transfert non chiffré") : f.transfert_chf === 0 ? `${gratuit}${nonNomme}` : `${quoi} ${chf(f.transfert_chf)}${retraite}${nonNomme}`;
   const s = `${tenue}, ${tr}`;
   return s[0].toUpperCase() + s.slice(1) + ".";
 }

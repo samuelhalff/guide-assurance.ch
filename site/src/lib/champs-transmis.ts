@@ -45,18 +45,37 @@ export const PHRASE_PRIVEE_FRONTALIER = {
 } as const;
 
 /* Phrase commune à tous les outils (accueil, page des outils, guides, llms.txt) : vraie pour chacun, y compris ceux dont une
-   demande de rappel reprend une partie du profil (comparateur, simulateur frontalier). Les éléments cités sont l'union des
-   deux listes ci-dessus ; aucun outil ne transmet un revenu. */
-const COURTS: Record<"fr" | "en", string> = {
-  fr: "NPA, années de naissance, taille du foyer, franchise et couverture accident",
-  en: "postcode, years of birth, household size, deductible and accident cover",
+   demande de rappel reprend une partie du profil (comparateur, simulateur frontalier). Les éléments cités sont dérivés de
+   l'union des deux listes ci-dessus (CHAMPS_PROFIL_OUTILS) : un champ ajouté à l'une d'elles sans libellé court ne compile
+   pas, et tests/demande-envoi.test.mts vérifie que chaque libellé figure dans la phrase. Aucun outil ne transmet un revenu. */
+export const CHAMPS_PROFIL_OUTILS = [...new Set([...CHAMPS_PROFIL_COMPARATEUR, ...CHAMPS_PROFIL_FRONTALIER])] as (ChampProfil | (typeof CHAMPS_PROFIL_FRONTALIER)[number])[];
+export const COURTS_CHAMPS: Record<"fr" | "en", Record<(typeof CHAMPS_PROFIL_OUTILS)[number], string>> = {
+  fr: {
+    livesInSwitzerland: "réponse à « J’habite en Suisse »",
+    npa: "NPA",
+    birthYear: "années de naissance",
+    householdSize: "taille du foyer",
+    comparateur: "franchise et couverture accident",
+    besoin: "situation de frontalier (droit d’option ouvert ou exercé)",
+  },
+  en: {
+    livesInSwitzerland: "answer to “I live in Switzerland”",
+    npa: "postcode",
+    birthYear: "years of birth",
+    householdSize: "household size",
+    comparateur: "deductible and accident cover",
+    besoin: "cross-border situation (option open or used)",
+  },
 };
+const courts = (l: "fr" | "en") => joindre(CHAMPS_PROFIL_OUTILS.map((c) => COURTS_CHAMPS[l][c]), l === "fr" ? "et" : "and");
 export const PHRASE_PRIVEE_OUTILS = {
-  fr: `Les calculs se font dans votre navigateur et les chiffres saisis ne nous parviennent pas. Seule une demande de rappel, si vous la faites, nous transmet votre nom, votre numéro et une partie du profil saisi (${COURTS.fr}), jamais vos revenus.`,
-  en: `Calculations run in your browser and the figures you enter do not reach us. Only a call-back request, if you make one, sends us your name, your number and part of the profile you entered (${COURTS.en}), never your income.`,
+  fr: `Les calculs se font dans votre navigateur et les chiffres saisis ne nous parviennent pas. Seule une demande de rappel, si vous la faites, nous transmet votre nom, votre numéro et une partie du profil saisi (${courts("fr")}), jamais vos revenus.`,
+  en: `Calculations run in your browser and the figures you enter do not reach us. Only a call-back request, if you make one, sends us your name, your number and part of the profile you entered (${courts("en")}), never your income.`,
 } as const;
 
-/* Jetons des pages Markdown (src/lib/content/pages.ts). */
+/* Jetons des pages Markdown (src/lib/content/pages.ts) : phrase commune, ou phrase propre au simulateur frontalier pour
+   les guides qui ne présentent que lui. */
 export const remplacementsPrive = (locale: "fr" | "en"): Record<string, string> => ({
   "{{PRIVE_OUTILS}}": PHRASE_PRIVEE_OUTILS[locale],
+  "{{PRIVE_FRONTALIER}}": PHRASE_PRIVEE_FRONTALIER[locale],
 });

@@ -1,4 +1,4 @@
-import { COMPTES_3A, RELEVE_LE, dateCh, tauxEn, tauxFr } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, dateCh, reprises3a, tauxEn, tauxFr } from "@/lib/taux3a";
 import { FRAIS_COMPTES, FRAIS_VERIFIE_LE, TITRES_3A, fourchette, partActions, resumeFraisCompte } from "@/lib/frais3a";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import type { Locale } from "@/lib/i18n";
@@ -62,7 +62,7 @@ export function Taux3a({ locale = "fr" }: { locale?: Locale }) {
     return f ? { resume: resumeFraisCompte(f, en), note: en ? f.note_en : f.note_fr, url: f.url, lu: dateCh(f.lu_le) } : null;
   };
   return (
-    <section className="taux-3a" aria-label={t.caption(dateCh(RELEVE_LE))}>
+    <section className="taux-3a" aria-label={t.caption(dateCh(RELEVE_LE) + reprises3a(locale))}>
       <p className="note-outil ordre">{t.ordre}</p>
 
       <ol className="cartes-taux">
@@ -96,7 +96,7 @@ export function Taux3a({ locale = "fr" }: { locale?: Locale }) {
       </ol>
 
       <Table className="table-taux">
-        <TableCaption>{t.caption(dateCh(RELEVE_LE))}</TableCaption>
+        <TableCaption>{t.caption(dateCh(RELEVE_LE) + reprises3a(locale))}</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col">{t.thBanque}</TableHead>

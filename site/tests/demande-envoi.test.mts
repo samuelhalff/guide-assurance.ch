@@ -10,7 +10,7 @@ import { demandeSchema, isLikelyBot, MIN_ELAPSED_MS, type Demande } from "@share
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import * as E from "../src/lib/demande-envoi.ts";
 import { demandeComparateur } from "../src/lib/demande-comparateur.ts";
-import { CHAMPS_PROFIL_COMPARATEUR, CHAMPS_PROFIL_FRONTALIER, PHRASE_PRIVEE_COMPARATEUR, PHRASE_PRIVEE_FRONTALIER, PHRASE_PRIVEE_OUTILS, listeChampsFrontalier, listeChampsProfil } from "../src/lib/champs-transmis.ts";
+import { CHAMPS_PROFIL_COMPARATEUR, CHAMPS_PROFIL_FRONTALIER, CHAMPS_PROFIL_OUTILS, COURTS_CHAMPS, PHRASE_PRIVEE_COMPARATEUR, PHRASE_PRIVEE_FRONTALIER, PHRASE_PRIVEE_OUTILS, listeChampsFrontalier, listeChampsProfil } from "../src/lib/champs-transmis.ts";
 
 let n = 0;
 const t = (nom: string, fn: () => void) => {
@@ -126,6 +126,24 @@ t("phrase de confidentialité du simulateur : les clés annoncées sont celles d
     assert.ok(PHRASE_PRIVEE_FRONTALIER[loc].includes(listeChampsFrontalier(loc)), loc);
     assert.match(PHRASE_PRIVEE_OUTILS[loc], loc === "fr" ? /demande de rappel/ : /call-back request/);
     assert.match(PHRASE_PRIVEE_OUTILS[loc], loc === "fr" ? /jamais vos revenus/ : /never your income/);
+  }
+});
+/* Phrase commune : elle cite chaque champ que transmet l'un ou l'autre parcours de rappel (union des deux listes), y compris
+   la confirmation de résidence du comparateur et la situation de frontalier du simulateur. */
+t("phrase commune de confidentialité : union des champs des deux parcours", () => {
+  assert.deepStrictEqual([...CHAMPS_PROFIL_OUTILS].sort(), [...new Set([...CHAMPS_PROFIL_COMPARATEUR, ...CHAMPS_PROFIL_FRONTALIER])].sort());
+  for (const loc of ["fr", "en"] as const) for (const c of CHAMPS_PROFIL_OUTILS) assert.ok(PHRASE_PRIVEE_OUTILS[loc].includes(COURTS_CHAMPS[loc][c]), `${loc} : ${c} absent de la phrase commune`);
+  assert.match(PHRASE_PRIVEE_OUTILS.fr, /J’habite en Suisse/);
+  assert.match(PHRASE_PRIVEE_OUTILS.fr, /situation de frontalier/);
+  assert.match(PHRASE_PRIVEE_OUTILS.en, /I live in Switzerland/);
+  assert.match(PHRASE_PRIVEE_OUTILS.en, /cross-border situation/);
+});
+/* Le guide des frontaliers ne présente que le simulateur : il cite la phrase propre au simulateur, pas la phrase commune
+   (qui annonce franchise et couverture accident, que le simulateur ne transmet pas). */
+t("guide des frontaliers : phrase de confidentialité du simulateur", () => {
+  for (const f of ["fr", "en"]) {
+    const md = readFileSync(new URL(`../content/${f}/frontaliers.md`, import.meta.url), "utf8");
+    assert.ok(md.includes("{{PRIVE_FRONTALIER}}") && !md.includes("{{PRIVE_OUTILS}}"), f);
   }
 });
 /* Couche d'envoi : la résidence n'est transmise qu'avec la confirmation du visiteur dans ce parcours. */

@@ -17,3 +17,10 @@ export function calculerSaison(d: Date): Etat {
   if (m === 11) return { mode: "pilier", annee: y };
   return { mode: "masque" };
 }
+
+/* Source de chaque état saisonnier : délai de résiliation (LAMal, art. 7) ; échéance du versement 3a au 31 décembre
+   (AFC, circulaire 18a du 22.12.2025, ch. « Déduction » : cotisation versée au plus tard le 31 décembre de l'année). */
+export const SOURCE_SAISON = {
+  lamal: "https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr#art_7",
+  pilier: "https://www.estv.admin.ch/dam/fr/sd-web/yQgKmvu80LEr/dbst-ks-2025-1-018a-dv-fr.pdf",
+} as const;

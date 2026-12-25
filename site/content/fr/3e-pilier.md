@@ -1,7 +1,7 @@
 ---
 slug: /3e-pilier/
 title: "3e pilier 2027 : plafonds 3a, rachat et 3b"
-description: "En 2027, le plafond 3a est de 7,373 CHF avec caisse de pension ; sans, 20 % du revenu, au plus 36,864 CHF. Rachat, 3b et couverture décès."
+description: "En 2027, le plafond 3a est de 7 373 CHF avec caisse de pension ; sans, 20 % du revenu, au plus 36 864 CHF. Rachat, 3b et couverture décès."
 h1: "3e pilier : plafonds 2027, 3a, 3b et couverture décès"
 rubrique: particuliers
 outils: [taux-3a, historique-3a, economie-impot-3a, communes-3a, assurance-3a, taux-libre-passage, chiffres-cles]

@@ -19,7 +19,7 @@ import { FaqAccueil } from "@/components/site/faq-accueil";
 import type { QuestionFaq } from "@/components/site/guide-page";
 import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, tauxFr } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a, tauxFr } from "@/lib/taux3a";
 import { OUTILS } from "@/lib/nav";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -146,7 +146,7 @@ const OUTILS_3A: OutilLigne[] = [
   {
     href: "/3e-pilier/taux-3a/",
     chiffre: `${TAUX_MIN.toFixed(2).replace(".", ",")} à ${tauxFr(TAUX_MAX)}`,
-    legende: `taux des comptes 3a de ${COMPTES_3A.length} banques, relevés le ${dateCh(RELEVE_LE)}`,
+    legende: `taux des comptes 3a de ${COMPTES_3A.length} banques, relevés le ${dateCh(RELEVE_LE)}${reprises3a("fr")}`,
     titre: "Taux des comptes 3a",
     texte: "Nous relevons le taux de chaque banque sur sa propre page, avec ses conditions. La liste va du taux le plus élevé au plus bas, et aucune banque ne paie pour y figurer.",
     cta: "Voir les taux",

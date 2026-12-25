@@ -182,15 +182,20 @@ t("relevés 3a : dernier contrôle, date par banque, changements tirés de l'his
 t("frais 3a : le résumé des frais de sortie suit le libellé du tarif", () => {
   const frais = lire("../src/data/frais-3a.json");
   for (const [id, f] of Object.entries(frais.comptes) as [string, Fr.FraisCompte & { extrait: string }][]) {
-    if (!f.transfert_chf) continue;
+    if (f.transfert_chf === null) continue;
+    const transfert = /transf/i.test(f.extrait), cloture = /cl[ôo]ture|lib[ée]ration|saldierung|aufl[öo]sung|r[ée]siliation|retrait|solde de compte/i.test(f.extrait);
+    /* Chaque frais chiffré (gratuit compris) dit ce que le tarif nomme, sauf si le tarif nomme les deux. */
+    if (!(transfert && cloture)) assert.ok(f.sortie, `${id} : frais de sortie ${f.transfert_chf} CHF sans « sortie » alors que le tarif ne nomme pas transfert et clôture`);
     for (const en of [false, true]) {
       const r = Fr.resumeFraisCompte(f, en);
-      const transfert = /transf/i.test(f.extrait), cloture = /cl[ôo]ture|lib[ée]ration|saldierung|r[ée]siliation|retrait/i.test(f.extrait);
+      if (f.transfert_chf === 0 && !transfert) assert.ok(!/transfert (?:ou clôture )?gratuit|free transfer/i.test(r), `${id} : « ${r} » dit le transfert gratuit sans que le tarif le dise`);
       if (!transfert) assert.ok(!/transfert \d|transfert ou|transfer \w*\s*(CHF|or)|or closure/i.test(r) || /non nommé|not named/.test(r), `${id} : « ${r} » nomme un transfert absent du tarif`);
       if (!cloture) assert.ok(!/cl[ôo]ture|closure/i.test(r), `${id} : « ${r} » nomme une clôture absente du tarif`);
       if (f.gratuit_retraite) assert.ok(/retraite|retirement/.test(r), `${id} : exception de la retraite absente du résumé`);
     }
   }
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture gratuite, transfert non nommé au tarif.");
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }, true), "Free account, free closure, transfer not named in the price list.");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 120, sortie: "cloture", gratuit_retraite: true, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture 120\u00A0CHF (gratuite à l’âge de la retraite), transfert non nommé au tarif.");
 });
 

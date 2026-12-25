@@ -17,6 +17,7 @@
   "postfinance": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Retrait pour le logement : 200 CHF.",
    "note_en": "Withdrawal for home ownership: CHF 200.",
    "url": "https://www.postfinance.ch/fr/particuliers/prevoyance/compte-prevoyance-3a.html",
@@ -29,6 +30,7 @@
   "raiffeisen": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Préavis de 31 jours pour un retrait, sinon 2 % sur la part qui dépasse la limite.",
    "note_en": "31 days’ notice for a withdrawal, otherwise 2% on the amount above the limit.",
    "url": "https://www.raiffeisen.ch/content/dam/www/rch/pdf/privatkunden/vorsorgen-und-absichern/konditionenuebersicht/vorsorge-konditionenuebersicht-fr.pdf",
@@ -116,6 +118,7 @@
   "migros": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite.",
    "note_en": "Free closure.",
    "url": "https://www.migrosbank.ch/fr/personnes-privees/prevoyance/pilier-3a/compte-3a.html",
@@ -128,6 +131,7 @@
   "cler": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite. Retrait pour le logement financé ailleurs : 200 CHF.",
    "note_en": "Free closure. Withdrawal for a home financed elsewhere: CHF 200.",
    "url": "https://www.cler.ch/fr/vorsorgen-und-nachlass/vorsorgemoeglichkeiten/compte-de-prevoyance-3",
@@ -140,6 +144,7 @@
   "valiant": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite. Préavis de 31 jours, sinon 2 % du montant versé.",
    "note_en": "Free closure. 31 days’ notice, otherwise 2% of the amount paid out.",
    "url": "https://www.valiant.ch/en/privatkunden/vorsorgen-transfer3a",
@@ -152,6 +157,7 @@
   "bas": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Clôture gratuite.",
    "note_en": "Free closure.",
    "url": "https://www.abs.ch/gebuehrentarif",
@@ -164,6 +170,7 @@
   "wir": {
    "tenue_chf": 0,
    "transfert_chf": 0,
+   "sortie": "cloture",
    "note_fr": "Solde de compte gratuit. Retrait pour le logement financé ailleurs : 300 CHF.",
    "note_en": "Free account closure. Withdrawal for a home financed elsewhere: CHF 300.",
    "url": "https://www.wir.ch/fileadmin/user_upload/Dokumente/Informationen/zinsen-konditionen-bank-wir-fr.pdf",

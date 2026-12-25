@@ -46,6 +46,16 @@ export const dateCh = (iso: string) => iso.split("-").reverse().join(".");
 export const tauxFr = (t: number) => `${t.toFixed(2).replace(".", ",")} %`;
 export const tauxEn = (t: number) => `${t.toFixed(2)}%`;
 
+/* Comptes dont le taux n'a pas été relu au dernier relevé (page illisible ce lundi-là) : le relevé reprend leur dernier taux
+   lu, avec sa date. Tout résumé qui donne la date du relevé la complète par reprises3a, pour ne jamais dire lues à cette
+   date des banques qui ne l'ont pas été (tests/donnees.test.mts, tests/html-faits.test.mts règle E). */
+export const COMPTES_REPRIS_3A: Compte3a[] = COMPTES_3A.filter((c) => c.lu_le < RELEVE_LE);
+export function reprises3a(l: "fr" | "en"): string {
+  if (!COMPTES_REPRIS_3A.length) return "";
+  const x = COMPTES_REPRIS_3A.map((c) => (l === "fr" ? `${c.banque} : taux lu le ${dateCh(c.lu_le)}, repris depuis` : `${c.banque}: rate last read on ${dateCh(c.lu_le)}, carried forward since`));
+  return ` (${x.join(l === "fr" ? " ; " : "; ")})`;
+}
+
 /* Phrase sur les changements de taux, tirée de l'historique : vraie quel que soit le nombre de relevés. */
 export function phraseChangements3a(l: "fr" | "en"): string {
   if (E.premier === E.dernier) return l === "fr" ? `Premier relevé le ${dateCh(E.premier)}.` : `First survey on ${dateCh(E.premier)}.`;

@@ -9,23 +9,29 @@
 //  E. Fraîcheur des taux 3a : la page des taux affiche la date du dernier relevé de l'historique (relevé du lundi, même
 //     sans changement) et la reprend dans le Dataset (dateModified, fin de temporalCoverage) ; dateModified de la page et
 //     du Dataset ≥ lecture de frais la plus récente ; aucune date de frais affichée seule quand des comptes ont été lus à une
-//     autre date.
+//     autre date ; dateModified du Dataset = max(dernier relevé, lecture de frais), temporalCoverage = premier/ce max ;
+//     tout résumé qui donne la date du relevé (accueil, outils, page, llms.txt) nomme chaque compte repris d'un relevé
+//     antérieur, avec sa date de lecture.
 //  F. Confidentialité : sur les pages des outils dont une demande de rappel reprend une partie du profil (et sur l'accueil,
 //     la page des outils, les guides qui les présentent, llms.txt), toute phrase qui dit que les saisies ne nous parviennent
-//     pas dit aussi, dans la même phrase ou la suivante, ce que transmet une demande de rappel.
+//     pas dit aussi, dans la même phrase ou la suivante, ce que transmet une demande de rappel (l'exception doit nommer le
+//     rappel) ; les deux pages de confidentialité ont au moins une telle phrase reconnue.
 //  G. Subsides : Genève, une phrase qui dit que le subside ne dépend pas de la prime dit aussi qu'il est plafonné à la prime
 //     effective ; Fribourg, le résumé des limites donne la limite propre à la personne seule avec enfant (données).
-//  H. Frontaliers : la réserve sur les chiffres français provisoires (taux, abattement, date de vérification) figure avant
-//     le premier champ du simulateur et dans la ligne du simulateur de llms.txt ; aucune phrase ne dit que le choix engage
+//  H. Frontaliers : la réserve sur les chiffres français provisoires figure avant le premier champ du simulateur et dans la
+//     ligne du simulateur de llms.txt, avec le taux, l'abattement et la date de vérification du moteur ; aucune phrase ne dit que le choix engage
 //     tout le foyer sans dire qu'il vaut pour la famille à charge (un conjoint frontalier a son propre droit d'option).
 //  I. 3e pilier : le plafond sans caisse de pension (36 864 CHF en 2027) n'apparaît jamais sans sa condition de 20 % du
 //     revenu (descriptions, réponses JSON-LD, résumés de llms.txt) ; la carte « Économie d'impôt 3a » de l'accueil donne le
 //     plafond de l'année fiscale des barèmes du calculateur, avec cette année.
-//  J. Comparateur : la réponse « jusqu'à quand résilier » (visible et JSON-LD) donne le changement au 1er juillet et sa
-//     condition (CONDITION_JUILLET) quand il précède le prochain 1er janvier ; le premier champ du comparateur précède la
-//     phrase de confidentialité et le partage ; la source des primes (priminfo.admin.ch) est un lien visible.
-//  K. Sources à côté des chiffres : l'exemple chiffré du foyer frontalier cite le fichier Prämien_EU de l'OFSP et sa date ;
-//     le cartouche de l'accueil lie priminfo.admin.ch et Fedlex.
+//  J. Comparateur : la réponse « jusqu'à quand résilier » (visible et JSON-LD) est celle que calcule lib/delais-textes.ts
+//     pour le jour du test, avec ses dates et la condition du 1er juillet ; le premier champ du comparateur précède la
+//     phrase de confidentialité et le partage ; la ligne de source lie la page de priminfo.admin.ch (pas seulement un fichier).
+//  K. Sources à côté des chiffres : l'exemple chiffré du foyer frontalier cite le fichier Prämien_EU de l'OFSP à la date des
+//     données ; l'accueil lie priminfo.admin.ch, et l'encadré saisonnier la source de son état (LAMal art. 7, AFC circ. 18a).
+//  L. Nombres : aucune page française n'écrit un montant avec une virgule de milliers (« 7,373 CHF »).
+//  M. Droit d'option : toute réponse autonome sur le délai de 3 mois pour choisir LAMal ou assurance française dit à qui il
+//     s'applique (ressortissants suisses, de l'UE ou de l'AELE).
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -33,6 +39,10 @@ import { join, relative } from 'node:path';
 import * as C from '../src/lib/couverture.ts';
 import { CONDITION_JUILLET, aujourdhuiZurich, calendrierLamal } from '../src/lib/engines/delais.ts';
 import { HUBS, filleDe } from '../src/lib/nav.ts';
+import { textesDelais } from '../src/lib/delais-textes.ts';
+import { dateTexte } from '../src/lib/dates.ts';
+import { PASS, TAUX, PROVISOIRE, PROVISOIRE_VERIFIE_LE } from '../src/lib/engines/frontaliers.ts';
+import { calculerSaison, SOURCE_SAISON } from '../src/components/site/saison.ts';
 
 const OUT = process.env.HTML_OUT ?? join(import.meta.dirname, '..', 'out');
 if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.html absent, lancer npm run build d'abord`); process.exit(1); }
@@ -40,8 +50,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur', RK = 'K. sources des chiffres';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ, RK];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur', RK = 'K. sources des chiffres', RL = 'L. nombres en français', RM = 'M. droit d’option';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ, RK, RL, RM];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -180,7 +190,10 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   const lireJson = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
   const H3 = lireJson('../src/data/taux-3a-historique.json');
   const FR3 = lireJson('../src/data/frais-3a.json');
-  const dernier: string = H3.releves.map((r: { date: string }) => r.date).sort().pop();
+  const tri = [...H3.releves].sort((a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date));
+  const dernier: string = tri[tri.length - 1].date, premier: string = tri[0].date;
+  /* Comptes repris : taux non relu au dernier relevé (lu_le antérieur), à signaler partout où la date du relevé est donnée. */
+  const repris = (tri[tri.length - 1].comptes as { id: string; banque: string; lu_le?: string | null }[]).filter((c) => c.lu_le && c.lu_le < dernier);
   const fraisMax: string = [FR3.verifie_le, ...Object.values(FR3.comptes).map((f) => (f as { lu_le: string }).lu_le)].sort().pop()!;
   const dch = (iso: string) => iso.split('-').reverse().join('.');
   for (const url of ['/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/']) {
@@ -190,34 +203,48 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     parcourir(p.ld, (n) => { if (n['@type'] === 'Dataset') ds = n; if (n['@type'] === 'WebPage') wp = n; });
     if (!ds) { ko(RE, url, 'Dataset absent'); continue; }
     const d = ds as Noeud;
-    if (String(d.dateModified) < dernier || String(d.dateModified) < fraisMax) ko(RE, url, `Dataset dateModified ${d.dateModified} < ${dernier} (taux) ou ${fraisMax} (frais)`);
-    if (!String(d.temporalCoverage).endsWith(String(d.dateModified))) ko(RE, url, `temporalCoverage ${d.temporalCoverage} ne finit pas à ${d.dateModified}`);
-    if (wp && String((wp as Noeud).dateModified) < fraisMax) ko(RE, url, `WebPage dateModified < ${fraisMax}`);
+    const attendu = dernier > fraisMax ? dernier : fraisMax;
+    if (d.dateModified !== attendu) ko(RE, url, `Dataset dateModified ${d.dateModified}, attendu ${attendu} (max du dernier relevé ${dernier} et de la lecture de frais ${fraisMax})`);
+    if (d.temporalCoverage !== `${premier}/${attendu}`) ko(RE, url, `temporalCoverage ${d.temporalCoverage}, attendu ${premier}/${attendu}`);
+    const wpMod = wp ? String((wp as Noeud).dateModified ?? '') : '';
+    if (!/^\d{4}-\d\d-\d\d/.test(wpMod) || wpMod.slice(0, 10) < attendu) ko(RE, url, `WebPage dateModified « ${wpMod} » absente ou < ${attendu}`);
     const autres = Object.values(FR3.comptes).some((f) => (f as { lu_le: string }).lu_le !== FR3.verifie_le);
     if (autres) for (const m of p.texte.matchAll(/(?:[Ff]rais|[Ff]ees)[^.]{0,80}?(?:lu(?:es|s)?|read) (?:le|on) (\d\d\.\d\d\.\d{4})(?! \()/g))
       if (m[1] === dch(FR3.verifie_le) && !/titres|securities/.test(m[0])) ko(RE, url, `date de frais affichée seule alors que des comptes ont été lus à une autre date : « ${m[0]} »`);
+  }
+  /* Résumés qui donnent la date du relevé : chaque compte repris y figure avec la date de sa dernière lecture. */
+  const resumes: [string, string][] = ['/', '/en/', '/outils/', '/en/tools/', '/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/'].map((u) => [u, pages.get(u)?.texte ?? '']);
+  const llms3 = existsSync(join(OUT, 'llms.txt')) ? readFileSync(join(OUT, 'llms.txt'), 'utf8').split('\n').filter((x) => /taux-3a\/\)|interest-rates\/\)|^Dates|^Data dates/.test(x) && !/libre-passage|vested/.test(x)) : [];
+  if (llms3.length < 2) ko(RE, '/llms.txt', `${llms3.length} ligne(s) de taux 3a lues : contrôle vide ?`);
+  for (const x of llms3) resumes.push(['/llms.txt', x]);
+  for (const [url, txt] of resumes) {
+    if (!txt.includes(dch(dernier))) continue;
+    for (const c of repris) if (!txt.includes(c.banque) || !txt.includes(dch(c.lu_le!))) ko(RE, url, `date du relevé ${dch(dernier)} sans le taux repris de ${c.banque} (lu le ${dch(c.lu_le!)})`);
   }
 }
 
 /* ---------- F. Confidentialité et demande de rappel ---------- */
 {
-  const DENI = /ne nous parvien|ne les re[çc]oivent pas|ne recevons (?:ni|pas|rien|aucun)|ne (?:nous )?(?:est|sont) pas (?:envoy|transmis)|n['’]est envoy|aucune donnée saisie|do(?:es)? not reach us|never reach us|not sent to (?:us|our)|we receive (?:neither|none|nothing)|we do not receive/i;
-  const EXCEPTION = /rappel|call[- ]?back|sauf |except|unless|only if|que si/i;
+  const DENI = /ne nous parvien|ne les re[çc]oivent pas|ne recevons (?:ni|pas|rien|aucun)|ne (?:nous )?(?:est|sont) pas (?:envoy|transmis)|n['’]est envoy|aucune donnée saisie|do(?:es)? not reach us|never reach us|not sent to (?:us|our)|we receive (?:neither|none|nothing)|we do not receive|servers do not receive|nos serveurs ne (?:le |la |les )?reçoivent/i;
+  /* L'exception nomme la demande de rappel : un « sauf si vous imprimez » ou « unless you print » ne suffit pas. */
+  const EXCEPTION = /rappel|call[- ]?back/i;
   const URLS = ['/', '/en/', '/outils/', '/en/tools/', '/assurance-maladie/comparateur/', '/en/health-insurance/compare/', '/simulateur-frontalier/',
     '/en/cross-border-calculator/', '/frontaliers/', '/en/cross-border-workers/', '/methodologie/', '/en/methodology/', '/confidentialite/', '/en/privacy/'];
   const sources: [string, string][] = URLS.map((u) => [u, pages.get(u)?.texte ?? '']);
   for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f)) sources.push(['/' + nom, readFileSync(f, 'utf8')]); }
   let vues = 0;
+  const parUrl = new Map<string, number>();
   for (const [url, txt] of sources) {
     if (!txt) { ko(RF, url, 'page absente de out/'); continue; }
     const phrases = txt.split(/(?<=[.!?])\s+/);
     phrases.forEach((ph, i) => {
       if (!DENI.test(ph)) return;
-      vues++;
+      vues++; parUrl.set(url, (parUrl.get(url) ?? 0) + 1);
       if (!EXCEPTION.test(ph) && !EXCEPTION.test(phrases[i + 1] ?? '')) ko(RF, url, `promesse sans la demande de rappel : « ${ph.slice(0, 160)} »`);
     });
   }
   if (vues < 8) ko(RF, '-', `${vues} phrases de confidentialité lues : contrôle vide ?`);
+  for (const u of ['/confidentialite/', '/en/privacy/']) if (!parUrl.get(u)) ko(RF, u, 'aucune phrase sur ce qui reste dans le navigateur : formulation non reconnue ?');
 }
 
 /* ---------- G. Subsides ---------- */
@@ -237,19 +264,23 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
 
 /* ---------- H. Frontaliers ---------- */
 {
-  const ENG = /(?:PROVISOIRE_VERIFIE_LE = ")(\d{4})-(\d\d)-(\d\d)/.exec(readFileSync(new URL('../src/lib/engines/frontaliers.ts', import.meta.url), 'utf8'));
-  const verif = ENG ? `${Number(ENG[3])} ` : '';
+  /* Valeurs attendues, tirées du moteur : taux, abattement (25 % du PASS), date de vérification, en toutes lettres. */
+  const AN = 2027;
+  const verif = new Date(`${PROVISOIRE_VERIFIE_LE}T00:00`);
+  const tx = Math.round(TAUX[AN] * 1000) / 10, ab = Math.round(0.25 * PASS[AN]);
+  const ATT = {
+    fr: [`taux de ${tx} % et l’abattement de ${String(ab).replace(/\B(?=(\d{3})+$)/g, ' ')} €`, `provisoires au ${dateTexte(verif, 'fr')}`],
+    en: [`${tx}% rate and the €${String(ab).replace(/\B(?=(\d{3})+$)/g, ',')} allowance`, `provisional as of ${dateTexte(verif, 'en')}`],
+  };
+  const prov = (PROVISOIRE[AN] ?? []).length > 0;
   for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
     const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
     const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));
-    const re = l === 'fr' ? /taux de \d+ % et l’abattement de [\d ]+ € [^.]*provisoires au (\d+) / : /\d+% rate and the €[\d,]+ allowance [^.]*provisional as of (?:\w+ )?(\d+) /;
-    const m = re.exec(avant);
-    if (!m) ko(RH, url, 'réserve sur les chiffres français provisoires absente avant le premier champ du simulateur');
-    else if (verif && `${m[1]} ` !== verif) ko(RH, url, `date de vérification affichée ${m[1]}, moteur ${verif}`);
+    if (prov) for (const a of ATT[l]) if (!avant.includes(a)) ko(RH, url, `réserve provisoire avant le premier champ : « ${a} » attendu (moteur)`);
   }
   const llms = existsSync(join(OUT, 'llms.txt')) ? readFileSync(join(OUT, 'llms.txt'), 'utf8') : '';
   const ligne = llms.split('\n').find((x) => x.includes('/simulateur-frontalier/)')) ?? '';
-  if (!/provisoires/.test(ligne)) ko(RH, '/llms.txt', 'ligne du simulateur sans la réserve sur les chiffres provisoires');
+  if (prov) for (const a of ATT.fr) if (!norm(ligne).includes(a)) ko(RH, '/llms.txt', `ligne du simulateur : « ${a} » attendu (moteur)`);
   const TOUT = /engage tout (?:le|votre) foyer|vaut pour votre foyer|binds (?:the|your) whole household|covers your household/i;
   const NUANCE = /à charge|dependent|propre droit|own option/i;
   const sources: [string, string][] = [...pages.values()].filter((p) => !p.noindex).map((p) => [p.url, [p.texte, p.description, ...chaines(p.ld)].join(' \n ')]);
@@ -287,26 +318,84 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   for (const [url, l] of [['/assurance-maladie/comparateur/', 'fr'], ['/en/health-insurance/compare/', 'en']] as const) {
     const p = pages.get(url); if (!p) { ko(RJ, url, 'page absente de out/'); continue; }
     const r = reponses(p).filter((x) => /résilier|cancel/i.test(x.q));
+    /* La réponse reprend mot pour mot celle que calcule lib/delais-textes.ts pour le jour du test (dates de changement et
+       de réception comprises), dans le JSON-LD et dans le texte visible. */
+    const calc = norm(textesDelais(AUJ, l).faq.a.replace(/\*\*/g, ''));
+    const dates = [dateTexte(cal.janvier.debut, l), dateTexte(cal.janvier.dl, l), ...(julAvant ? [dateTexte(cal.juillet.debut, l), dateTexte(cal.juillet.dl, l)] : [])];
     if (r.length !== 1) { ko(RJ, url, `${r.length} réponse(s) sur la résiliation`); }
-    else if (julAvant && !r[0].a.toLowerCase().includes(CONDITION_JUILLET[l].avec.toLowerCase())) ko(RJ, url, 'réponse sur la résiliation sans le changement au 1er juillet et sa condition');
-    else if (julAvant && !p.texte.toLowerCase().includes(CONDITION_JUILLET[l].avec.toLowerCase())) ko(RJ, url, 'changement au 1er juillet absent du texte visible');
+    else {
+      if (!r[0].a.includes(calc)) ko(RJ, url, 'réponse JSON-LD sur la résiliation différente du calcul des délais');
+      for (const d of dates) if (!r[0].a.includes(d)) ko(RJ, url, `réponse JSON-LD sans la date ${d}`);
+      if (julAvant && !r[0].a.toLowerCase().includes(CONDITION_JUILLET[l].avec.toLowerCase())) ko(RJ, url, 'réponse sur la résiliation sans le changement au 1er juillet et sa condition');
+    }
+    if (!p.texte.includes(calc)) ko(RJ, url, 'réponse visible sur la résiliation différente du calcul des délais');
     const champ = p.body.search(/<input\b/i), prive = p.body.search(/class="prive"/), partage = p.body.search(/class="partage"/);
     if (champ < 0 || (prive >= 0 && prive < champ) || (partage >= 0 && partage < champ)) ko(RJ, url, 'le premier champ ne précède pas la confidentialité et le partage');
-    if (![...p.hrefs].some((h) => /^https:\/\/www\.priminfo\.admin\.ch\//.test(h))) ko(RJ, url, 'aucun lien visible vers priminfo.admin.ch');
+    /* Source des primes : un lien vers une page de priminfo.admin.ch (pas seulement un fichier téléchargé), dans la ligne de source. */
+    const src = [...p.body.matchAll(/<p class="src"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]).join(' ');
+    const pagesPrim = [...src.matchAll(/href="(https:\/\/www\.priminfo\.admin\.ch\/[^"]*)"/g)].map((m) => m[1]).filter((h) => !/\/downloads\/|\.xlsx$/.test(h));
+    const ATT_PRIM = l === 'fr' ? 'https://www.priminfo.admin.ch/fr/praemien' : 'https://www.priminfo.admin.ch/';
+    if (!pagesPrim.includes(ATT_PRIM)) ko(RJ, url, `ligne de source sans le lien vers ${ATT_PRIM}`);
   }
 }
 
 /* ---------- K. Sources des chiffres ---------- */
+const UE = JSON.parse(readFileSync(new URL('../src/data/primes-eu-fr-2027.json', import.meta.url), 'utf8'));
+const MU = /mise à jour du (\d\d)\.(\d\d)\.(\d{4})/.exec(UE.source);
+const DATE_UE = MU ? `${MU[3]}-${MU[2]}-${MU[1]}` : '';
+if (!DATE_UE) ko(RK, '-', 'date de mise à jour absente de primes-eu-fr-2027.json');
 for (const [url, fourchette] of FOYER.map(([u, f]) => [u, f] as const)) {
   const p = pages.get(url); if (!p) continue;
   const m = fourchette.exec(p.texte); if (!m) continue;
   const autour = p.texte.slice(m.index, m.index + 700);
-  if (!/Prämien_EU (?:du|file of) \d{1,2} /.test(autour)) ko(RK, url, 'exemple du foyer sans la source datée (fichier Prämien_EU de l’OFSP)');
+  const l = url.startsWith('/en/') ? 'en' : 'fr';
+  const att = `Prämien_EU ${l === 'fr' ? 'du' : 'file of'} ${dateTexte(new Date(`${DATE_UE}T00:00`), l)}`;
+  if (!autour.includes(att)) ko(RK, url, `exemple du foyer sans la source datée « ${att} » (src/data/primes-eu-fr-2027.json)`);
 }
 for (const url of ['/', '/en/']) {
   const p = pages.get(url); if (!p) continue;
   if (![...p.hrefs].some((h) => h.startsWith('https://www.priminfo.admin.ch/'))) ko(RK, url, 'aucun lien vers priminfo.admin.ch');
-  if (![...p.hrefs].some((h) => h.startsWith('https://www.fedlex.admin.ch/'))) ko(RK, url, 'aucun lien vers Fedlex');
+  /* Encadré saisonnier : sa source suit son état (LAMal en automne, circulaire 18a de l'AFC en décembre). */
+  const etat = calculerSaison(AUJ);
+  const saison = /<p class="saison"[^>]*>([\s\S]*?)<\/p>/.exec(p.body)?.[1] ?? '';
+  const liens = [...saison.matchAll(/href="([^"]*)"/g)].map((m) => decode(m[1]));
+  if (etat.mode === 'masque') { if (saison) ko(RK, url, 'encadré saisonnier affiché hors saison'); }
+  else {
+    if (!liens.includes(SOURCE_SAISON[etat.mode])) ko(RK, url, `encadré saisonnier (${etat.mode}) sans sa source ${SOURCE_SAISON[etat.mode]}`);
+    const autre = SOURCE_SAISON[etat.mode === 'lamal' ? 'pilier' : 'lamal'];
+    if (liens.includes(autre) || p.body.includes(`href="${autre.replace(/&/g, '&amp;')}"`)) ko(RK, url, `source de l'autre saison (${autre}) sur l'accueil`);
+  }
+}
+
+/* ---------- L. Nombres en français ---------- */
+/* Pages françaises : jamais de virgule comme séparateur de milliers devant une unité (« 7,373 CHF » se lit 7 francs). */
+{
+  const VIRG = /\b\d{1,3},\d{3}(?!\d)\s?(?:CHF|francs|€|EUR)/;
+  for (const p of pages.values()) {
+    if (p.noindex || p.url.startsWith('/en/')) continue;
+    for (const t of [p.description, p.texte, ...chaines(p.ld).map((x) => norm(decode(x)))]) { const m = VIRG.exec(t); if (m) ko(RL, p.url, `séparateur de milliers anglais : « ${m[0]} »`); }
+  }
+}
+
+/* ---------- M. Droit d'option ---------- */
+/* Toute réponse autonome (réponses JSON-LD, situations de l'accueil, descriptions) qui donne le délai de 3 mois pour choisir
+   entre la LAMal et l'assurance française dit à qui il s'applique (ressortissants suisses, de l'UE ou de l'AELE, OFSP). */
+{
+  const DELAI = /(?:3|trois|three) (?:mois|months)/i, CHOIX = /choisir|choose|choice|choix/i, ASSU = /fran[çc]ais|French/;
+  const QUI = /UE|AELE|\bEU\b|EFTA|ressortissant|national/;
+  let vus = 0;
+  for (const p of pages.values()) {
+    if (p.noindex) continue;
+    const autonomes = [...reponses(p).map((x) => x.a)];
+    if (p.url === '/' || p.url === '/en/') autonomes.push(...[...p.body.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((m) => texte(m[1])), p.description);
+    else autonomes.push(p.description);
+    for (const a of autonomes) for (const ph of a.split(/(?<=[.!?])\s+/)) {
+      if (!(DELAI.test(ph) && CHOIX.test(ph) && ASSU.test(ph) && /LAMal/.test(ph))) continue;
+      vus++;
+      if (!QUI.test(ph)) ko(RM, p.url, `délai du droit d’option sans dire à qui il s’applique : « ${ph.slice(0, 160)} »`);
+    }
+  }
+  if (vus < 2) ko(RM, '-', `${vus} réponse(s) sur le droit d’option lues : contrôle vide ?`);
 }
 
 /* ---------- Bilan ---------- */

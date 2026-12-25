@@ -20,7 +20,7 @@ import { FaqAccueil } from "@/components/site/faq-accueil";
 import type { QuestionFaq } from "@/components/site/guide-page";
 import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, tauxEn } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a, tauxEn } from "@/lib/taux3a";
 import { OUTILS_EN } from "@/lib/nav";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -144,7 +144,7 @@ const OUTILS_3A: OutilLigne[] = [
   {
     href: "/en/pillar-3a/interest-rates/",
     chiffre: `${TAUX_MIN.toFixed(2)} to ${tauxEn(TAUX_MAX)}`,
-    legende: `pillar 3a account rates at ${COMPTES_3A.length} banks, read on ${dateCh(RELEVE_LE)}`,
+    legende: `pillar 3a account rates at ${COMPTES_3A.length} banks, read on ${dateCh(RELEVE_LE)}${reprises3a("en")}`,
     titre: "Pillar 3a interest rates",
     texte: "We read each bank's rate on its own page, with its conditions. The list runs from the highest rate to the lowest, and no bank pays to be listed.",
     cta: "See the rates",

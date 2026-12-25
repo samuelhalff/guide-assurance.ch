@@ -1,7 +1,7 @@
 ---
 slug: /frontaliers/
 title: "Frontaliers : LAMal ou assurance maladie française ?"
-description: "Un frontalier France-Suisse a 3 mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix, en principe irrévocable, vaut aussi pour la famille à charge."
+description: "Frontalier France-Suisse ressortissant suisse ou de l’UE/AELE, vous avez 3 mois pour choisir entre la LAMal et l’assurance française. Un choix en principe irrévocable."
 h1: "Frontaliers en Suisse romande : LAMal ou assurance maladie française ?"
 rubrique: situations
 updated: 2026-12-25
@@ -10,7 +10,7 @@ landing:
   sujet: frontaliers
   objet: "votre assurance de frontalier"
   service: "Assurance maladie des frontaliers (droit d’option)"
-  reponse: "Vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française. Ce choix est en principe irrévocable et vaut aussi pour les membres de votre famille à charge ; un conjoint lui-même frontalier a son propre droit d’option."
+  reponse: "Ressortissant suisse ou d’un pays de l’UE ou de l’AELE, vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française (droit d’option) ; ressortissant d’un autre pays, vous n’avez pas ce droit d’option et n’êtes assuré en Suisse que si vous le demandez (OFSP). Ce choix est en principe irrévocable et vaut aussi pour les membres de votre famille à charge ; un conjoint lui-même frontalier a son propre droit d’option."
   demandeTitre: "De quoi avez-vous besoin pour simuler ?"
   varieTitre: "Qu’est-ce qui pèse dans le choix ?"
   demande:
@@ -81,7 +81,7 @@ Les primes LAMal des résidents de l’UE diffèrent de celles des résidents su
 
 Selon un calcul de Guide Assurance, un foyer de quatre personnes vivant en France paie entre 6 452 et 26 857 CHF par an de primes LAMal 2027, selon l’assureur choisi. Le foyer de cet exemple : un frontalier salarié, assuré sans couverture accidents, son conjoint sans activité professionnelle et deux enfants de 9 et 12 ans, assurés avec accidents ({{SOURCE_EXEMPLE_FOYER}}).
 
-Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, la prime LAMal 2027 chez chacun des 13 assureurs proposés aux résidents en France, triés par prime du foyer, et la cotisation Urssaf estimée pour votre revenu. {{PRIVE_OUTILS}}
+Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, la prime LAMal 2027 chez chacun des 13 assureurs proposés aux résidents en France, triés par prime du foyer, et la cotisation Urssaf estimée pour votre revenu. {{PRIVE_FRONTALIER}}
 
 ## Ce qui se compare
 

@@ -13,7 +13,7 @@ import { DICT, dateLongue, type Locale } from "@/lib/i18n";
 import { HUB_OUTILS, outils, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import { ROUTES_IDEES, cheminBarometre } from "@/lib/pages-idees";
 import { META as CAISSES_META, chiffresCles } from "@/lib/caisses-lamal";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a } from "@/lib/taux3a";
 import { COMPTES_LP, RELEVE_LE as RELEVE_LP, TAUX_MAX as LP_MAX, TAUX_MIN as LP_MIN } from "@/lib/tauxlp";
 import { CANTONS_BAROMETRE, DATE_OFSP, DONNEES as BAROMETRE } from "@/lib/barometre";
 import { groupes } from "@/lib/chiffres-cles";
@@ -115,7 +115,7 @@ function lignes(l: Locale) {
           href: o.taux3a,
           titre: "Taux des comptes 3a",
           chiffre: `${nb(TAUX_MIN, 2)} à ${pct(TAUX_MAX, l, 2)}`,
-          legende: `d’intérêt sur un compte 3a, selon la banque. ${COMPTES_3A.length} banques comparées, taux relevés le ${dateCh(RELEVE_LE)}.`,
+          legende: `d’intérêt sur un compte 3a, selon la banque. ${COMPTES_3A.length} banques comparées, taux relevés le ${dateCh(RELEVE_LE)}${reprises3a("fr")}.`,
           texte: "Chaque taux est relevé sur la page de la banque, avec ses conditions, et la liste va du plus élevé au plus bas.",
           cta: "Voir les taux",
         },
@@ -213,7 +213,7 @@ function lignes(l: Locale) {
           href: o.taux3a,
           titre: "Pillar 3a interest rates",
           chiffre: `${nb(TAUX_MIN, 2)} to ${pct(TAUX_MAX, l, 2)}`,
-          legende: `interest on a pillar 3a account, depending on the bank. ${COMPTES_3A.length} banks compared, rates read on ${dateCh(RELEVE_LE)}.`,
+          legende: `interest on a pillar 3a account, depending on the bank. ${COMPTES_3A.length} banks compared, rates read on ${dateCh(RELEVE_LE)}${reprises3a("en")}.`,
           texte: "Each rate is read on the bank’s own page, with its conditions, and the list runs from highest to lowest.",
           cta: "See rates",
         },
