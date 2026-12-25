@@ -129,21 +129,24 @@ export function comparerFoyer(data: DonneesPrimes, f: FoyerPersonnes) {
 
 /* ===== Saisie du simulateur (texte brut des champs) =====
    Un champ vide n'est jamais un zéro : « 0 » est un revenu nul déclaré, « » un revenu pas encore donné.
-   Séparateurs de milliers admis : espaces et apostrophes (60 000, 60'000, 60’000). Décimales : une virgule ou un point
-   suivi d'un ou deux chiffres (30000,50 ; 30'000.50). Une saisie ambiguë (60.000, 1,234,567) est refusée, jamais devinée. */
+   Formats admis, et eux seuls : chiffres, groupes de milliers séparés par une espace ou une apostrophe (60 000, 60'000,
+   60’000), puis une virgule ou un point et une ou deux décimales (30000,50 ; 30'000.50). Toute autre saisie (60.000,
+   30000-50, 30 000 + 500, 1,234,567, CHF 55000) est refusée telle quelle, jamais réinterprétée. */
+const RE_MONTANT = /^(?:\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/;
 export function lireMontant(s: string): number | null {
-  const brut = String(s).replace(/[\s\u00a0\u202f'\u2019]/g, '');
-  const m = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(brut);
+  const brut = String(s).trim();
+  const m = RE_MONTANT.exec(brut);
   if (!m) return null;
-  const v = parseFloat(m[2] ? `${m[1]}.${m[2]}` : m[1]);
+  const v = parseFloat(brut.replace(/[ \u00a0\u202f'\u2019]/g, '').replace(',', '.'));
   return Number.isFinite(v) ? v : null;
 }
-/* Filtre de frappe du champ revenu : garde chiffres, espaces, apostrophes, virgule et point, pour que lireMontant
-   juge la saisie d'origine (un séparateur décimal retiré changerait 30000,50 en 3000050). */
-export const filtrerMontant = (s: string) => String(s).replace(/[^\d\s\u00a0\u202f'\u2019.,]/g, '').slice(0, 14);
-/* Taux de change : francs pour un euro, strictement positif (bornes larges : 0,5 à 2). */
+/* Saisie du champ revenu : gardée telle quelle (seule la longueur est bornée), pour que lireMontant juge l'original. */
+export const filtrerMontant = (s: string) => String(s).slice(0, 20);
+/* Taux de change : francs pour un euro, règle propre (un chiffre, puis jusqu'à quatre décimales après une virgule ou un
+   point : 0,93 ; 0.9351), bornes larges 0,5 à 2. */
 export function lireTaux(s: string): number | null {
-  const v = lireMontant(s);
+  const m = /^\d(?:[.,]\d{1,4})?$/.exec(String(s).trim());
+  const v = m ? parseFloat(m[0].replace(',', '.')) : null;
   return v !== null && v >= 0.5 && v <= 2 ? v : null;
 }
 export type SaisiePersonne = { id: number; enfant: boolean; naissance: string; situation: Situation; revenu: string; moinsDe8h: boolean };

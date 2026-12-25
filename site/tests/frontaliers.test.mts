@@ -153,8 +153,13 @@ t('revenu avec espaces et apostrophes', () => {
   const saisie = (x: string) => F.lireMontant(F.filtrerMontant(x));
   assert.strictEqual(saisie('30000,50'), 30000.5); assert.strictEqual(saisie('30000.50'), 30000.5);
   assert.strictEqual(saisie("30'000.50"), 30000.5); assert.strictEqual(saisie('30’000,5'), 30000.5); assert.strictEqual(saisie('30 000,50'), 30000.5);
-  assert.strictEqual(saisie('55000'), 55000); assert.strictEqual(saisie('CHF 55000'), 55000);
-  assert.strictEqual(saisie('60.000'), null); assert.strictEqual(saisie('1,234,567'), null); assert.strictEqual(saisie('30000,'), null);
+  assert.strictEqual(saisie('55000'), 55000); assert.strictEqual(saisie(' 55000 '), 55000);
+  /* Formats non admis : refusés tels quels, jamais des chiffres recollés. */
+  for (const x of ['CHF 55000', '60.000', '1,234,567', '30000,', '30000-50', '30 000 + 500', '3 0000', '30000,505', '-500', '5e4', '30’00'])
+    assert.strictEqual(saisie(x), null, x);
+  /* Taux de change : règle propre, jusqu'à quatre décimales, 0,5 à 2. */
+  for (const [x, v] of [['0.93', 0.93], ['0,935', 0.935], ['1.025', 1.025], ['0.9351', 0.9351], ['1', 1]] as const) assert.strictEqual(F.lireTaux(x), v, x);
+  for (const x of ['0.4', '2.5', '0.93512', '0..9', '0,9-3', '']) assert.strictEqual(F.lireTaux(x), null, x);
 });
 t('taux de change vide ou invalide : jamais 1, aucun résultat', () => {
   for (const tx of ['', '.', '0', '0.0', '15', 'x']) {
