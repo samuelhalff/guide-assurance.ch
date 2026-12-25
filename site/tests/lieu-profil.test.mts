@@ -140,8 +140,10 @@ t("lecture du lien : valeurs invalides ignorées", () => {
 t("liens des pages par région : chaque lien rouvre sa région", () => {
   for (const r of REGIONS) {
     const h = P.lireHashProfil(hashComparateur(r, PROFILS[0]));
-    const res = P.resoudreLieu(NPA, h.npa!, h.cle);
-    assert.ok(res.etat === "trouve" && res.lieu.canton === r.canton && res.lieu.region === r.region, `${r.cle} ${h.npa}`);
+    assert.strictEqual(h.npa, undefined, `${r.cle} : le lien ne donne pas de NPA pour le visiteur`);
+    const res = P.resoudreLieu(NPA, h.q!, h.cle);
+    assert.ok(res.etat === "trouve" && res.lieu.canton === r.canton && res.lieu.region === r.region, `${r.cle} ${h.q}`);
+    assert.strictEqual(P.npaDuVisiteur(res.lieu), undefined, `${r.cle} : NPA déduit`);
   }
 });
 
