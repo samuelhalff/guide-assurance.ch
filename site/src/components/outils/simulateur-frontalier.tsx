@@ -18,6 +18,7 @@ import { Alert } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { INSECABLE as NB, ESPACE_FINE as T } from "@/lib/nombres";
+import { BarreFlottante } from "@/components/demande/barre-demande";
 
 /* Simulateur frontalier : le foyer se décrit personne par personne, comme dans le comparateur de primes
    (comparateur-primes.tsx). Calcul : src/lib/engines/frontaliers.ts (comparerFoyer). Résultat instantané, sans bouton.
@@ -115,7 +116,6 @@ const TXT = {
     source:
       "Sources : OFSP, primes 2027 des assurés résidant en France (Prämien_EU), opendata.swiss, mise à jour du 29.09.2026 ; Urssaf, cotisation maladie des frontaliers (page mise à jour le 24.09.2026). Franchise de 300 CHF, la seule possible pour un résident en France (art. 101a OAMal). Une seule prime par assureur pour toute la France : le département de résidence ne change pas le calcul.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal dès ${ch}`,
-    voirResultat: "Voir le résultat",
   },
   en: {
     ctaHaut: "Get help with my choice",
@@ -191,7 +191,6 @@ const TXT = {
     source:
       "Sources: FOPH (OFSP), 2027 premiums for insured persons living in France (Prämien_EU), opendata.swiss, update of 29.09.2026; Urssaf, health contribution for cross-border workers (page updated on 24.09.2026). Deductible of CHF 300, the only one possible for a resident of France (art. 101a OAMal). Each insurer has a single premium for the whole of France, so your département does not change the calculation.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal from ${ch}`,
-    voirResultat: "See the result",
   },
 };
 
@@ -501,13 +500,15 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
         </section>
       </div>
 
+      {/* Barre du bas : règle commune (BarreFlottante : fermeture, cachée près d'un champ ou au focus). Nom accessible
+          = texte visible (pas d'aria-label). */}
       {c ? (
-        <div className="barre-demande barre-frontalier" data-visible={barre || undefined} aria-hidden={!barre} inert={!barre}>
-          <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} aria-label={t.voirResultat}>
+        <BarreFlottante locale={locale} visible={barre} className="barre-frontalier">
+          <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             {t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))}
           </Button>
           {offreRappel ? <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a> : null}
-        </div>
+        </BarreFlottante>
       ) : null}
     </>
   );

@@ -312,6 +312,18 @@ else {
   if (!regles.some((r) => /\.barre-demande\[data-visible\]/.test(r.sel) && /scroll-padding-bottom/.test(r.decl))) ko(R8, 'CSS', 'barre du bas : pas de marge de défilement (un élément focalisé peut passer dessous)');
 }
 
+/* Barres du bas : toutes passent par BarreFlottante (src/components/demande/barre-demande.tsx : fermeture, cachée près
+   d'un champ et au focus, hauteur commune) ; aucune barre faite à la main, aucune hauteur propre. */
+{
+  const srcDir = join(import.meta.dirname, '..', 'src');
+  const tsx = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tsx(join(d, e.name)) : e.name.endsWith('.tsx') ? [join(d, e.name)] : []));
+  for (const f of tsx(srcDir)) {
+    if (f.endsWith('barre-demande.tsx')) continue;
+    if (/className=["{`][^>]*\bbarre-demande\b/.test(readFileSync(f, 'utf8'))) ko(R8, relative(srcDir, f), 'barre du bas faite à la main (utiliser BarreFlottante)');
+  }
+  for (const r of regles) if (/--barre-h\s*:/.test(r.decl) && !/^:root$/.test(r.sel)) ko(R8, 'CSS', `hauteur de barre propre (${r.sel})`);
+}
+
 /* ---------- 9. Rappel sous condition (src/lib/eligibilite-rappel.ts) ----------
    Un lien vers le formulaire d'une porte dont le public habite surtout en France (frontaliers) n'apparaît jamais avant la
    phrase qui dit la condition de résidence. Adresses du formulaire : DEMANDE et RAPPEL de src/lib/demande.ts
