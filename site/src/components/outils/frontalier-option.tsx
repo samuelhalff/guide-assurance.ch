@@ -1,4 +1,6 @@
-import type { Locale } from "@/lib/i18n";
+import { dateLongue, type Locale } from "@/lib/i18n";
+import { DATE_PRIMES_UE } from "@/lib/primes-ue";
+import { DATE_PRIMES_UE_FR } from "@/lib/frontalier-reserve";
 import { Card, CardContent } from "@/components/ui/card";
 import { ESPACE_FINE as T } from "@/lib/nombres";
 
@@ -8,6 +10,10 @@ import { ESPACE_FINE as T } from "@/lib/nombres";
 export const SOURCES_OPTION = {
   ofsp: "https://www.bag.admin.ch/fr/assurance-maladie-travailleurs-frontaliers-en-suisse",
   cleiss: "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html",
+  primes: "https://opendata.swiss/fr/dataset/health-insurance-premiums",
+  rapport: "https://www.priminfo.admin.ch/downloads/gesamtbericht_eu-2027.pdf",
+  franchise: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_101a",
+  participation: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_103",
   oamal: "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_2",
   urssaf: "https://www.urssaf.fr/accueil/particulier/travailleur-frontalier-suisse/travail-suisse-declarer-revenus.html",
   ge: "https://www.ge.ch/assurance-maladie-frontaliers-residant-france",
@@ -26,6 +32,10 @@ const TXT = {
     ] as [string, string][],
     sourcesTitre: "Sources officielles",
     sources: [
+      [`OFSP, fichier Prämien_EU mis à jour le ${dateLongue(DATE_PRIMES_UE_FR, "fr")}`, SOURCES_OPTION.primes],
+      [`OFSP, primes 2027 pour la France vérifiées dans le rapport le ${dateLongue(DATE_PRIMES_UE, "fr")} (PDF)`, SOURCES_OPTION.rapport],
+      ["OAMal, art. 101a (franchise), Fedlex", SOURCES_OPTION.franchise],
+      ["OAMal, art. 103 (participation aux coûts), Fedlex", SOURCES_OPTION.participation],
       ["OFSP, assurance maladie des frontaliers", SOURCES_OPTION.ofsp],
       ["CLEISS, droit d’option des frontaliers France-Suisse", SOURCES_OPTION.cleiss],
       ["État de Genève, assurance maladie des frontaliers résidant en France (page mise à jour le 10.11.2026)", SOURCES_OPTION.ge],
@@ -52,6 +62,10 @@ const TXT = {
     ] as [string, string][],
     sourcesTitre: "Official sources",
     sources: [
+      [`FOPH, Prämien_EU file updated on ${dateLongue(DATE_PRIMES_UE_FR, "en")}`, SOURCES_OPTION.primes],
+      [`FOPH, 2027 premiums for France checked against the report on ${dateLongue(DATE_PRIMES_UE, "en")} (PDF)`, SOURCES_OPTION.rapport],
+      ["OAMal, art. 101a (deductible), Fedlex", SOURCES_OPTION.franchise],
+      ["OAMal, art. 103 (cost sharing), Fedlex", SOURCES_OPTION.participation],
       ["FOPH (OFSP), health insurance for cross-border workers", SOURCES_OPTION.ofsp],
       ["CLEISS, right of option for France-Switzerland cross-border workers", SOURCES_OPTION.cleiss],
       ["State of Geneva, health insurance for cross-border workers living in France (page updated on 10.11.2026)", SOURCES_OPTION.ge],
@@ -67,6 +81,8 @@ const TXT = {
     ] as [string, string][],
   },
 };
+
+export const citationsFrontalier = (locale: Locale) => TXT[locale].sources.map(([, url]) => url);
 
 export function FrontalierOption({ locale }: { locale: Locale }) {
   const t = TXT[locale];

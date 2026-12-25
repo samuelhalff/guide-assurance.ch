@@ -5,12 +5,10 @@ import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { Subsides } from "@/components/outils/subsides";
-import { CtaOffres } from "@/components/outils/cta-offres";
 import { Alert } from "@/components/ui/alert";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DONNEES as D, CANTONS, type Canton } from "@/lib/engines/subsides";
 import { NOMS, TRANSPARENCE_VD } from "@/lib/subsides";
-import { lienDemande } from "@/lib/demande";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
@@ -35,12 +33,12 @@ const TEXTE = {
     titre: `Subsides assurance maladie 2027 par canton romand`,
     description: `Subsides d’assurance maladie 2027 à Genève, Vaud, Fribourg, Neuchâtel et Jura${N}: limites de revenu officielles, montants mensuels et prime après subside.`,
     h1: `Subsides d’assurance maladie 2027${N}: montants et limites de revenu par canton`,
-    intro: `Chaque canton romand fixe ses propres limites de revenu et ses montants de subside. Cette page reprend les barèmes officiels 2027 de Genève, Vaud, Fribourg, Neuchâtel et du Jura, lus dans les textes des offices cantonaux le ${LE}, et estime votre subside et la prime qui reste à votre charge. Le Valais n’a pas encore publié son barème 2027 : aucun montant n’est donné pour lui.`,
+    intro: `Estimez votre subside et votre prime nette à Genève, Vaud, Fribourg, Neuchâtel ou dans le Jura. Barèmes officiels 2027 lus le ${LE}. Le barème 2027 du Valais n’était pas encore publié à cette date.`,
     miettes: [{ name: "Accueil", href: "/" }, { name: "Assurance maladie", href: "/assurance-maladie/" }, { name: "Subsides 2027" }] as Miette[],
     appli: "Subsides d’assurance maladie 2027",
     partage: "Limites de revenu et montants officiels des subsides d’assurance maladie 2027 en Suisse romande, avec une estimation.",
     hBaremes: `Les barèmes officiels 2027, canton par canton`,
-    baremesIntro: `Chaque tableau reprend le barème publié par le canton, sans arrondi ni correction. La source et la date de lecture sont indiquées sous chacun. Le revenu déterminant n’a pas la même définition d’un canton à l’autre : on ne peut pas comparer les limites telles quelles.`,
+    baremesIntro: `Chaque canton fixe ses limites de revenu et ses montants de subside. Chaque tableau reprend le barème publié par le canton, sans arrondi ni correction. La source et la date de lecture sont indiquées sous chacun. Le revenu déterminant n’a pas la même définition d’un canton à l’autre : on ne peut pas comparer les limites telles quelles.`,
     source: "Source",
     lu: (d: string) => `relevé le ${d}`,
     liens: `Pour aller plus loin`,
@@ -55,12 +53,12 @@ const TEXTE = {
     titre: `Health insurance subsidies 2027 by Swiss canton`,
     description: `2027 health insurance subsidies in Geneva, Vaud, Fribourg, Neuchâtel and Jura: official income limits, monthly amounts and your premium after subsidy.`,
     h1: `2027 health insurance subsidies: amounts and income limits by canton`,
-    intro: `Each French-speaking canton sets its own income limits and subsidy amounts. This page reproduces the official 2027 scales of Geneva, Vaud, Fribourg, Neuchâtel and Jura, read in the cantonal offices’ texts on ${LE_EN}, and estimates your subsidy and the premium left to pay. Valais has not yet published its 2027 scale, so no amount is given for it.`,
+    intro: `Estimate your subsidy and net premium in Geneva, Vaud, Fribourg, Neuchâtel or Jura. Official 2027 scales checked on ${LE_EN}. Valais had yet to publish its 2027 scale on that date.`,
     miettes: [{ name: "Home", href: "/en/" }, { name: "Health insurance", href: "/en/health-insurance/" }, { name: "2027 subsidies" }] as Miette[],
     appli: "2027 health insurance subsidies",
     partage: "Official income limits and amounts of the 2027 health insurance subsidies in French-speaking Switzerland, with an estimate.",
     hBaremes: `The official 2027 scales, canton by canton`,
-    baremesIntro: `Each table reproduces the scale published by the canton, without rounding or correction. The source and the date it was read are given under each one. The determining income is not defined the same way in every canton, so the limits cannot be compared as they stand.`,
+    baremesIntro: `Each canton sets its own income limits and subsidy amounts. Each table reproduces the scale published by the canton, without rounding or correction. The source and the date it was read are given under each one. The determining income is not defined the same way in every canton, so the limits cannot be compared as they stand.`,
     source: "Source",
     lu: (d: string) => `read on ${d}`,
     liens: `Going further`,
@@ -307,13 +305,14 @@ function SectionCanton({ c, l }: { c: Canton; l: Locale }) {
       {c === "VD" ? <p>{TRANSPARENCE_VD[l]}</p> : null}
       {c === "VD" ? <RduVaud l={l} /> : null}
       {TABLES[c](l).map((tab) => <Tableau key={tab.cap} {...tab} />)}
-      <p className="source-outil">{fr ? `Le barème vient des textes officiels suivants, lus le ${LE}.` : `The scale comes from the following official texts, read on ${LE_EN}.`}</p>
+      <p className="source-outil">{c === "VS" ? (fr ? `Informations vérifiées le ${LE}.` : `Information checked on ${LE_EN}.`) : fr ? `Le barème vient des textes officiels suivants, lus le ${LE}.` : `The scale comes from the following official texts, read on ${LE_EN}.`}</p>
       <ul className="liens-source">
         {k.sources.slice(0, 2).map((s) => (
           <li key={s.url}><a className="lien-tap" href={s.url} rel="noopener">{s.titre}</a></li>
         ))}
         <li><a className="lien-tap" href={k.autorite.url} rel="noopener">{k.autorite.nom}</a></li>
       </ul>
+      <a className="lien-tap" href="#baremes">{fr ? "Retour à la liste des cantons" : "Back to the canton list"}</a>
     </section>
   );
 }
@@ -391,13 +390,13 @@ export function PageSubsides({ locale }: { locale: Locale }) {
           <Breadcrumbs items={t.miettes} locale={locale} />
           <h1>{t.h1}</h1>
           <p className="intro">{t.intro}</p>
-          <div data-cta-subsides>
-            <CtaOffres locale={locale} href={lienDemande(locale, "sante")} />
-          </div>
-          <PartagerOutil path={t.path} title={t.appli} text={t.partage} locale={locale} />
           <Subsides locale={locale} />
+          <PartagerOutil path={t.path} title={t.appli} text={t.partage} locale={locale} />
           <h2 className="titre-section-3a" id="baremes">{t.hBaremes}</h2>
           <p className="intro-section-3a">{t.baremesIntro}</p>
+          <nav className="index-outil" aria-labelledby="baremes">
+            {CANTONS.map((c) => <a key={c} href={`#${c.toLowerCase()}`}>{NOMS[c][locale]}</a>)}
+          </nav>
           {CANTONS.map((c) => <SectionCanton key={c} c={c} l={locale} />)}
           <h2 className="titre-section-3a">{t.liens}</h2>
           {lien(o.comparateur, fr ? "Comparer les primes 2027 selon votre NPA" : "Compare 2027 premiums for your postcode", fr ? "Le subside se déduit de la prime : la prime la plus basse de votre région dépend de votre franchise et de votre modèle." : "The subsidy comes off the premium: the lowest premium in your region depends on your deductible and model.")}

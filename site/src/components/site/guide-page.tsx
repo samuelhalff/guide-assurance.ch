@@ -11,7 +11,6 @@ import type { Rubrique } from "@/lib/nav";
 import { DICT, dateLongue, type Locale } from "@/lib/i18n";
 import type { Porte } from "@shared/demande/portes-cles";
 import { CtaDemande } from "@/components/demande/cta-demande";
-import { BarreDemande } from "@/components/demande/barre-demande";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { LandingTete } from "@/components/site/landing-tete";
 import { jsonLdAccueil } from "@/lib/jsonld-accueil";
@@ -73,7 +72,7 @@ export function GuidePage({
   noteFooter?: string;
   locale?: Locale;
   altPath?: string;
-  /** Porte du formulaire de demande : appel en fin d'article et barre collante (mobile). */
+  /** Porte du formulaire de demande : appel en fin d’article. */
   porte?: Porte;
   /** Page produit en landing : bloc de tête (lib/landing.ts), Service et WebApplication en JSON-LD, rappel en fin de page. */
   landing?: Landing;
@@ -244,7 +243,6 @@ export function GuidePage({
         ) : null}
       </main>
       <SiteFooter note={noteFooter} locale={locale} altPath={altPath} />
-      {porte ? <BarreDemande locale={locale} porte={porte} /> : landing ? <BarreDemande locale={locale} rappelSujet={landing.sujet} /> : null}
     </div>
   );
 }

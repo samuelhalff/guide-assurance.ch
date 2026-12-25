@@ -25,7 +25,7 @@ const NB = " ";
 const T = {
   fr: {
     h1: "On vous rappelle",
-    chapo: "Laissez votre nom et votre numéro. Un conseiller d’un courtier partenaire vous appellera pour faire le point sur votre situation.",
+    chapo: "Laissez votre nom et votre numéro pour faire le point sur votre situation.",
     nom: "Prénom et nom",
     sujetQ: `C’est à quel sujet${NB}?`,
     creneauQ: `Quand préférez-vous être appelé${NB}?`,
@@ -49,7 +49,7 @@ const T = {
   },
   en: {
     h1: "We’ll call you back",
-    chapo: "Leave your name and number. An adviser from a partner broker will call you to go through your situation with you.",
+    chapo: "Leave your name and number to discuss your situation.",
     nom: "First and last name",
     sujetQ: "What is it about?",
     creneauQ: "When would you prefer us to call?",
@@ -216,7 +216,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
 
         <section aria-labelledby="titre-ecran">
           <h1 id="titre-ecran">{t.h1}</h1>
-          <p className="chapo-rappel">{t.chapo}</p>
+          <p className="chapo-rappel">{t.chapo} {TEXTE_CTA[locale].rassurance}</p>
 
           <div className="champ">
             <label htmlFor="nom">{t.nom}</label>
@@ -282,7 +282,6 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
               {envoi ? t.envoi : t.envoyer}
             </Button>
           </div>
-          <p className="rassurance">{TEXTE_CTA[locale].rassurance}</p>
           <p className="vers-complet">
             {t.complet} <a href={DEMANDE[locale]}>{t.completLien}</a>
           </p>

@@ -26,8 +26,8 @@ export const listeChampsProfil = (locale: "fr" | "en") => joindre(CHAMPS_PROFIL_
 
 /* Phrase de confidentialité du comparateur : vraie dans les deux cas (calcul seul, ou demande de rappel). */
 export const PHRASE_PRIVEE_COMPARATEUR = {
-  fr: `Le calcul se fait dans votre navigateur : nous ne recevons ni votre NPA ni votre âge. Ils ne nous parviennent que si vous demandez à être rappelé, et la demande transmet alors, avec votre nom et votre numéro, ${listeChampsProfil("fr")}.`,
-  en: `The calculation runs in your browser: we receive neither your postcode nor your age. We only receive them if you ask for a call back; the request then sends, with your name and number, ${listeChampsProfil("en")}.`,
+  fr: `Le calcul se fait dans votre navigateur : nous ne recevons ni votre NPA ni votre âge. Ils ne nous parviennent que si vous demandez à être rappelé au sujet des offres pour ce profil. La demande transmet, avec votre nom et votre numéro, ${listeChampsProfil("fr")}.`,
+  en: `The calculation runs in your browser: we receive neither your postcode nor your age. We only receive them if you ask for a call back with offers for this profile. The request includes your name and number, along with ${listeChampsProfil("en")}.`,
 } as const;
 
 /* Simulateur frontalier : ce que reprend une demande de rappel faite depuis le simulateur (préremplissage du formulaire,
@@ -40,8 +40,8 @@ const LIBELLES_FRONTALIER: Record<"fr" | "en", Record<(typeof CHAMPS_PROFIL_FRON
 export const listeChampsFrontalier = (locale: "fr" | "en") => joindre(CHAMPS_PROFIL_FRONTALIER.map((c) => LIBELLES_FRONTALIER[locale][c]), locale === "fr" ? "et" : "and");
 
 export const PHRASE_PRIVEE_FRONTALIER = {
-  fr: `Le calcul se fait dans votre navigateur : ce que vous saisissez ne nous parvient pas. Si vous habitez en Suisse et demandez à être rappelé (nos conseillers ne rappellent que les personnes qui habitent en Suisse), la demande transmet, avec votre nom et votre numéro, ${listeChampsFrontalier("fr")}, jamais vos revenus.`,
-  en: `The calculation runs in your browser: what you enter does not reach us. If you live in Switzerland and ask for a call back (our advisers only call back people who live in Switzerland), the request sends, with your name and number, ${listeChampsFrontalier("en")}, never your income.`,
+  fr: `Le calcul se fait dans votre navigateur : ce que vous saisissez ne nous parvient pas. Seule une demande de rappel, réservée aux personnes qui habitent en Suisse, transmet, avec votre nom et votre numéro, ${listeChampsFrontalier("fr")}, jamais vos revenus.`,
+  en: `The calculation runs in your browser: what you enter does not reach us. If you request a call back (Swiss residents only), we receive, with your name and number, ${listeChampsFrontalier("en")}, never your income.`,
 } as const;
 
 /* Phrase commune à tous les outils (accueil, page des outils, guides, llms.txt) : vraie pour chacun, y compris ceux dont une

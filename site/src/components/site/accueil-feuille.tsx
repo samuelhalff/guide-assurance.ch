@@ -88,6 +88,7 @@ export function AccueilFeuille({ cartes, saisonInitiale, locale = "fr" }: { cart
           <span>
             {TEXTE_RAPPEL[locale].accueilQ}{" "}
             <LienRappel locale={locale} emplacement="accueil">{TEXTE_RAPPEL[locale].accueilLien}</LienRappel>
+            {locale === "fr" ? " gratuitement et sans engagement. Votre demande va à un seul courtier partenaire." : " free of charge, with no obligation. Your request goes to one partner broker."}
           </span>
         </p>
         <Saison initial={saisonInitiale} locale={locale} />
@@ -108,13 +109,13 @@ export type Situation = "frontaliers" | "arrivee" | "prevoyance" | "entreprises"
 type Option = { value: Situation; label: string; detail: string; href: string };
 const SITUATIONS: Record<Locale, Option[]> = {
   fr: [
-    { value: "frontaliers", label: "Je vis en France, je travaille en Suisse", detail: "Ressortissant suisse ou de l’UE, vous avez trois mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix est en principe définitif et vaut aussi pour la famille à charge ; un conjoint frontalier a son propre droit d’option. Autres nationalités, dont l’AELE et le Royaume-Uni : règles particulières (OFSP).", href: "/frontaliers/" },
+    { value: "frontaliers", label: "Je vis en France, je travaille en Suisse", detail: "Si vous êtes suisse ou ressortissant de l’UE, vous avez trois mois pour choisir entre la LAMal et l’assurance française. Ce choix en principe définitif couvre les proches à charge. Un conjoint frontalier choisit pour lui-même. Autres nationalités, dont AELE et Royaume-Uni : règles particulières (OFSP).", href: "/frontaliers/" },
     { value: "arrivee", label: "Je viens d’arriver en Suisse", detail: "Vous avez trois mois pour vous affilier à une caisse maladie, et la couverture remonte au jour de votre arrivée.", href: "/nouveaux-arrivants/" },
     { value: "prevoyance", label: "Je prépare mon 3e pilier", detail: "En 2027, vous pouvez verser jusqu’à 7\u202f373 francs sur votre 3a si vous avez une caisse de pension.", href: "/3e-pilier/" },
     { value: "entreprises", label: "J’assure mon entreprise", detail: "L’assurance accidents (LAA) est obligatoire pour tout le personnel, la LPP au-delà de 23\u00a0040\u00a0francs de salaire annuel.", href: "/entreprises/" },
   ],
   en: [
-    { value: "frontaliers", label: "I live in France, I work in Switzerland", detail: "As a Swiss or EU national, you have three months to choose between LAMal and French health insurance. The choice is in principle final and also covers dependent family members; a spouse who is also a cross-border worker has their own option right. Other nationalities, including EFTA and the UK: specific rules (FOPH).", href: "/en/cross-border-workers/" },
+    { value: "frontaliers", label: "I live in France, I work in Switzerland", detail: "Swiss and EU nationals have three months to choose between LAMal and French insurance. The choice is generally final and covers dependants. A cross-border spouse chooses separately. Special rules apply to other nationalities, including EFTA and UK nationals (FOPH).", href: "/en/cross-border-workers/" },
     { value: "arrivee", label: "I’ve just arrived in Switzerland", detail: "You have three months to join a health insurer, and your cover goes back to the day you arrived.", href: "/en/moving-to-switzerland/" },
     { value: "prevoyance", label: "I’m planning my pillar 3a", detail: "In 2027 you can pay up to CHF 7,373 into pillar 3a if you have a pension fund.", href: "/en/pillar-3a/" },
     { value: "entreprises", label: "I’m insuring my business", detail: "LAA accident cover is compulsory for all staff, and LPP pension above an annual salary of CHF\u00a023,040.", href: "/en/business/" },

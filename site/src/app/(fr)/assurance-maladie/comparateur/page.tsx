@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
+import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { ComparateurPrimes } from "@/components/outils/comparateur-primes";
@@ -106,11 +107,11 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} />
           <h1>Comparer les primes de l’assurance maladie 2027</h1>
-          <p className="intro">
-            À partir de votre NPA, de votre année de naissance et de votre franchise, l’outil affiche les primes 2027 des offres de votre région, triées de la plus basse à la plus haute. Les prestations de base étant identiques d’un assureur à l’autre, c’est à vous d’apprécier ce que vaut l’écart de prime.
-          </p>
+          <p className="intro">Indiquez votre NPA, votre année de naissance et votre franchise. Les primes de votre région s’affichent par ordre croissant.</p>
           <ComparateurPrimes donneesDu={DATE_PRIMES} />
           {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
+          <SuitePrimes locale="fr" emplacement="comparateur" />
+          <p className="note-outil">Les prestations de base sont identiques d’une caisse à l’autre. À vous de juger si les conditions du modèle justifient l’écart de prime.</p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />

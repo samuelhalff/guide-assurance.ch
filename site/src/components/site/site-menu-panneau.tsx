@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/site/theme-toggle";
 import { nav, type Rubrique } from "@/lib/nav";
 import { DICT, type Locale } from "@/lib/i18n";
 
-/* Panneau latéral du menu mobile (≤ 820 px), 340 px au plus : chargé après l'affichage de la page par site-menu.tsx
+/* Panneau latéral du menu mobile (≤ 820 px), 340 px au plus : chargé à la demande par site-menu.tsx
    (voir là). Base UI Dialog piège le focus, Échap ferme ; le focus revient au bouton Menu (finalFocus, le bouton n'étant pas un
    SheetTrigger). */
 export function SiteMenuPanneau({ current, locale = "fr", ouvert, onOuvert, retour }: { current?: Rubrique; locale?: Locale; ouvert: boolean; onOuvert: (o: boolean) => void; retour: RefObject<HTMLButtonElement | null> }) {

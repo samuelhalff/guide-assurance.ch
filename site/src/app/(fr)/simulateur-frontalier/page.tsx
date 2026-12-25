@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { SimulateurFrontalier } from "@/components/outils/simulateur-frontalier";
-import { FrontalierOption } from "@/components/outils/frontalier-option";
+import { citationsFrontalier, FrontalierOption } from "@/components/outils/frontalier-option";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { FaqSections, faqOutilLd, type FaqOutil } from "@/components/site/faq-sections";
@@ -24,7 +24,7 @@ const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
 const SOURCES = "les chiffres officiels de l’Urssaf et de l’OFSP. Le taux et l’abattement français pour 2027 restent provisoires.";
 const DESCRIPTION =
-  `Calculez dans votre navigateur la cotisation Urssaf et les primes LAMal 2027 de votre foyer avec ${SOURCES}`;
+  "LAMal et cotisation 2027 dans votre navigateur, selon les chiffres officiels de l’Urssaf et de l’OFSP. Taux et abattement français provisoires.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH });
 
@@ -72,13 +72,7 @@ const LD = graph(
     dateModified: DATE_PAGE.simulateur,
     breadcrumb: { "@id": `${URL_}#breadcrumb` },
     mainEntity: { "@id": `${URL_}#outil` },
-    citation: [
-      "https://www.urssaf.fr/accueil/particulier/travailleur-frontalier-suisse/travail-suisse-declarer-revenus.html",
-      "https://www.bag.admin.ch/fr/assurance-maladie-travailleurs-frontaliers-en-suisse",
-      "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html",
-      "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_101a",
-      "https://opendata.swiss/fr/dataset/health-insurance-premiums",
-    ],
+    citation: citationsFrontalier("fr"),
   },
   {
     "@type": "WebApplication",
@@ -103,20 +97,15 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
-          <p className="intro">
-            Si vous vivez en France et travaillez à Genève ou dans le canton de Vaud, décrivez votre foyer personne par personne : le simulateur affiche côte à côte ce qu’il paierait en 2027 avec la LAMal et avec l’assurance maladie française, d’après les chiffres officiels de l’Urssaf et de l’OFSP. Le choix est en principe définitif.
-          </p>
-          <p className="prive">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
-            </svg>
-            {PHRASE_PRIVEE_FRONTALIER.fr}
-          </p>
-          <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
-          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
+          <p className="intro">Vous vivez en France et travaillez à Genève ou dans le canton de Vaud ? Comparez les coûts de votre foyer en 2027 selon les chiffres officiels de l’Urssaf et de l’OFSP. Le choix est en principe définitif.</p>
+          <details className="confidentialite-outil">
+            <summary>Calcul dans votre navigateur · Quelles données sont transmises ?</summary>
+            <p className="prive">{PHRASE_PRIVEE_FRONTALIER.fr}</p>
+          </details>
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier />
+          <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
+          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
           <FrontalierOption locale="fr" />
         </div>
 

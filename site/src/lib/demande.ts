@@ -12,7 +12,7 @@ export const RAPPEL = { fr: "/demande/rappel/", en: "/en/request/call-back/" } a
 export const lienDemande = (locale: "fr" | "en", porte: Porte) => `${DEMANDE[locale]}${porte}/`;
 
 /* Portes d'offre directe (ménage et RC, protection juridique, auto) : leurs guides mènent au formulaire de la porte
-   en haut de page, après l'introduction et en fin de page, avec la barre collante sur mobile. */
+   en haut de page, après l'introduction et en fin de page. */
 export const PORTES_OFFRE = ["menage-rc", "protection-juridique", "auto"] as const satisfies readonly Porte[];
 export const estPorteOffre = (p: Porte | undefined): p is (typeof PORTES_OFFRE)[number] => (PORTES_OFFRE as readonly string[]).includes(p ?? "");
 
@@ -71,13 +71,13 @@ export function effacerPreremplissage() {
 
 export const TEXTE_CTA = {
   fr: {
-    bouton: "Comparer avec un conseiller",
-    rassurance: "C’est gratuit et sans engagement, et un seul conseiller vous appelle.",
+    bouton: "Demander un rappel",
+    rassurance: "Rappel gratuit et sans engagement, réservé aux personnes qui habitent en Suisse. Un seul courtier partenaire reçoit votre demande. Un de ses conseillers vous rappelle.",
     fermer: "Masquer",
   },
   en: {
-    bouton: "Compare with an adviser",
-    rassurance: "It is free and without commitment, and only one adviser calls you.",
+    bouton: "Request a call back",
+    rassurance: "Free call back for Swiss residents only, with no obligation. Your request goes to one partner broker. An adviser will call you back.",
     fermer: "Hide",
   },
 } as const;
@@ -88,20 +88,20 @@ export const TEXTE_RAPPEL = {
   fr: {
     tete: "Être rappelé",
     teteCourt: "Rappel",
-    accueilQ: `Pas envie de tout lire${NNBSP}?`,
+    accueilQ: `Vous habitez en Suisse${NNBSP}?`,
     accueilLien: "Un conseiller vous rappelle",
-    guideQ: `Pas le temps de lire${NNBSP}?`,
-    guideLien: "Demandez un rappel",
-    guideSuite: ", votre nom et votre numéro suffisent.",
+    guideQ: `Vous préférez laisser votre numéro${NNBSP}?`,
+    guideLien: "Utilisez le formulaire court",
+    guideSuite: " avec votre nom et votre numéro.",
   },
   en: {
     tete: "Call me back",
     teteCourt: "Call back",
-    accueilQ: "Rather not read it all?",
+    accueilQ: "Do you live in Switzerland?",
     accueilLien: "An adviser will call you back",
-    guideQ: "No time to read?",
-    guideLien: "Ask for a call back",
-    guideSuite: ", your name and number are enough.",
+    guideQ: "Prefer to leave your number?",
+    guideLien: "Use the short form",
+    guideSuite: " with your name and number.",
   },
 } as const;
 

@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
+import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { ComparateurPrimes } from "@/components/outils/comparateur-primes";
@@ -106,11 +107,11 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Compare 2027 health insurance premiums</h1>
-          <p className="intro">
-            From your postcode, year of birth and deductible, the tool lists the 2027 premiums of the offers in your region, sorted from the lowest to the highest. Basic benefits are identical from one insurer to the next, so it is up to you to judge what the difference in premium is worth.
-          </p>
+          <p className="intro">Enter your postcode, year of birth and deductible to see premiums in your region, lowest first.</p>
           <ComparateurPrimes locale="en" donneesDu={DATE_PRIMES} />
           {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
+          <SuitePrimes locale="en" emplacement="comparateur" />
+          <p className="note-outil">Basic benefits are the same with every insurer. Consider whether the model’s terms justify the difference in premium.</p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />

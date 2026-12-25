@@ -77,9 +77,9 @@ const TXT = {
     verifier: `Indiquez une année de naissance entre ${ANNEE - 120} et ${ANNEE}.`,
     enFrancs: (tx: string) => `Payé en francs${T}? Divisez le montant par ${tx}, le taux de change retenu plus bas.`,
     classe: { adulte: "tarif adulte en 2027", jeune: "tarif jeune adulte (19 à 25 ans) en 2027", enfant: "tarif enfant (18 ans ou moins) en 2027" } as Record<F.Classe, string>,
-    change: "Taux de change",
+    change: "Taux de change indicatif",
     changeLabel: "1 euro vaut (en francs)",
-    changeAide: "Taux retenu au 22.11.2026, que vous pouvez changer. Chaque montant reste aussi donné dans sa monnaie d’origine.",
+    changeAide: "Hypothèse de calcul du 22.11.2026. Vous pouvez saisir votre propre taux. Chaque montant reste aussi donné dans sa monnaie d’origine.",
     resultat: "Ce que paierait votre foyer en 2027",
     france: "Assurance maladie française",
     lamal: "LAMal",
@@ -114,7 +114,7 @@ const TXT = {
     thMois: "CHF / mois",
     thAn: "CHF / an",
     source:
-      "Sources : OFSP, primes 2027 des assurés résidant en France (Prämien_EU), opendata.swiss, mise à jour du 29.09.2026 ; Urssaf, cotisation maladie des frontaliers (page mise à jour le 24.09.2026). Franchise de 300 CHF, la seule possible pour un résident en France (art. 101a OAMal). Une seule prime par assureur pour toute la France : le département de résidence ne change pas le calcul.",
+      "Sources : OFSP, primes 2027 des assurés résidant en France (Prämien_EU), opendata.swiss, mise à jour du 29.09.2026 ; Urssaf, cotisation maladie des frontaliers (page mise à jour le 24.09.2026). Franchise de 300 CHF pour les adultes et jeunes adultes, de 0 CHF pour les enfants (art. 101a et 103 OAMal). Une seule prime par assureur pour toute la France : le département de résidence ne change pas le calcul.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal dès ${ch}`,
   },
   en: {
@@ -152,9 +152,9 @@ const TXT = {
     verifier: `Enter a year of birth between ${ANNEE - 120} and ${ANNEE}.`,
     enFrancs: (tx: string) => `Paid in francs? Divide the amount by ${tx}, the exchange rate used below.`,
     classe: { adulte: "adult rate in 2027", jeune: "young adult rate (19 to 25) in 2027", enfant: "child rate (18 or under) in 2027" } as Record<F.Classe, string>,
-    change: "Exchange rate",
+    change: "Assumed exchange rate",
     changeLabel: "1 euro is worth (in francs)",
-    changeAide: "Rate assumed on 22.11.2026, which you can change. Each amount is also shown in its original currency.",
+    changeAide: "Calculation assumption dated 22.11.2026. You can enter your own rate. Each amount is also shown in its original currency.",
     resultat: "What your household would pay in 2027",
     france: "French health insurance",
     lamal: "LAMal",
@@ -189,7 +189,7 @@ const TXT = {
     thMois: "CHF / month",
     thAn: "CHF / year",
     source:
-      "Sources: FOPH (OFSP), 2027 premiums for insured persons living in France (Prämien_EU), opendata.swiss, update of 29.09.2026; Urssaf, health contribution for cross-border workers (page updated on 24.09.2026). Deductible of CHF 300, the only one possible for a resident of France (art. 101a OAMal). Each insurer has a single premium for the whole of France, so your département does not change the calculation.",
+      "Sources: FOPH (OFSP), 2027 premiums for insured persons living in France (Prämien_EU), opendata.swiss, update of 29.09.2026; Urssaf, health contribution for cross-border workers (page updated on 24.09.2026). Deductible of CHF 300 for adults and young adults, CHF 0 for children (art. 101a and 103 OAMal). Each insurer has a single premium for the whole of France, so your département does not change the calculation.",
     barre: (fr: string, ch: string) => `France ≈ ${fr} · LAMal from ${ch}`,
   },
 };
@@ -229,6 +229,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   const offreRappel = !rappelSousCondition("frontaliers");
   const [etape, setEtape] = useState<"ouvert" | "fait">("ouvert");
   const [personnes, setPersonnes] = useState<PersonneUI[]>([{ id: 1, enfant: false, naissance: "", situation: "suisse", revenu: "", moinsDe8h: false }]);
+  const exemple = F.cotisationFR(60000, 2027);
   const [tx, setTx] = useState("0.93");
   /* Années quittées (blur) : l'erreur d'année s'affiche après la saisie, jamais pendant les premiers chiffres. */
   const [quittes, setQuittes] = useState<number[]>([]);
@@ -446,6 +447,19 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           <div aria-live="polite">
             {c ? <Alert variant="info" className="verdict">{verdict}</Alert> : <p className="attente">{commence && manques.length ? t.aCompleter(manques) : t.attente}</p>}
           </div>
+          {!c ? (
+            <Card size="sm">
+              <CardContent>
+                <h3>{isEn ? "Example for one cross-border worker" : "Exemple pour un frontalier"}</h3>
+                <p>{isEn
+                  ? `With €60,000 of 2025 income, the estimated 2027 Urssaf contribution is ${eur(exemple.annuelle)} a year. The rate and allowance are provisional.`
+                  : `Pour 60 000 € de revenus en 2025, la cotisation Urssaf 2027 est estimée à ${eur(exemple.annuelle)} par an. Le taux et l’abattement sont provisoires.`}</p>
+                <p className="note-outil">{isEn
+                  ? "The comparison shows your household’s annual LAMal premiums in francs alongside its French contribution in euros and francs."
+                  : "Vous verrez les primes LAMal annuelles de votre foyer en francs et sa cotisation française en euros et en francs."}</p>
+              </CardContent>
+            </Card>
+          ) : null}
           {c ? (
             <>
               <div ref={ctaRef}>

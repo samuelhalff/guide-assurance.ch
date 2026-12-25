@@ -1,6 +1,5 @@
 "use client";
-import "@/app/styles/assistant.css";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { LogoSilhouette } from "@/components/site/logo";
 import { Turnstile } from "@/components/demande/turnstile";
@@ -32,63 +31,35 @@ const MAX = 600;
 const MARQUE_OFFRE = "\n[[rappel]]";
 
 /* Assistant conversationnel (docs/agent-spec.md, decisions.md §8 ter).
-   Bouton rond en bas à droite, visible après le premier écran (il ne couvre ni le bouton principal ni le
-   bouquetin) ; panneau plein écran sur mobile, fenêtre de 420 px sur ordinateur. La conversation reste dans
-   l'onglet ; le serveur ne l'enregistre pas. Mesure : trois événements PostHog sans contenu. */
-export function Assistant({ locale = "fr" }: { locale?: "fr" | "en" }) {
+   La conversation reste dans l’onglet. Le serveur ne l’enregistre pas. */
+export function Assistant({ locale, ouvert, onOuvert, retour }: {
+  locale: "fr" | "en";
+  ouvert: boolean;
+  onOuvert: (o: boolean) => void;
+  retour: RefObject<HTMLButtonElement | null>;
+}) {
   const t = TEXTE_ASSISTANT[locale];
-  const [ouvert, setOuvert] = useState(false);
-  const [boutonVisible, setBoutonVisible] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [session, setSession] = useState<string | undefined>();
+  /* Monté côté client à la première ouverture. Lire avant la première sauvegarde, y compris en mode strict. */
+  const [initial] = useState(lireFil);
+  const [messages, setMessages] = useState<Message[]>(() => initial.messages.filter((m) => m.content || m.erreur));
+  const [session, setSession] = useState(initial.session);
   const [saisie, setSaisie] = useState("");
   const [enCours, setEnCours] = useState(false);
   const jeton = useRef<string | null>(null);
   const resetTurnstile = useRef<(() => void) | null>(null);
   const fil = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLTextAreaElement>(null);
-  const charge = useRef(false);
   /* Blocs envoyés depuis l'ouverture du panneau : ils gardent leur message de succès (sinon, une ligne courte). */
   const [envoyesIci, setEnvoyesIci] = useState<number[]>([]);
 
-  /* Conversation de l'onglet (retour d'une page de guide). */
   useEffect(() => {
-    const f = lireFil();
-    setMessages(f.messages.filter((m) => m.content || m.erreur));
-    setSession(f.session);
-    charge.current = true;
-    if (window.location.hash === "#assistant") setOuvert(true);
-  }, []);
-  useEffect(() => {
-    if (charge.current && !enCours) ecrireFil({ messages, session });
+    if (!enCours) ecrireFil({ messages, session });
   }, [messages, session, enCours]);
-
-  /* Ordinateur (900 px et plus) : le bouton est visible dès l'arrivée, Sam le veut sans défilement (23.11.2026).
-     Mobile : il apparaît après 60 % du premier écran, ou tout de suite sur une page courte, pour ne pas couvrir le haut de page. */
-  useEffect(() => {
-    const placer = () => {
-      const large = window.matchMedia("(min-width: 900px)").matches;
-      const court = document.documentElement.scrollHeight <= window.innerHeight * 1.4;
-      setBoutonVisible(large || court || window.scrollY > window.innerHeight * 0.6);
-    };
-    placer();
-    window.addEventListener("scroll", placer, { passive: true });
-    window.addEventListener("resize", placer);
-    return () => {
-      window.removeEventListener("scroll", placer);
-      window.removeEventListener("resize", placer);
-    };
-  }, []);
 
   useEffect(() => {
     const el = fil.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, ouvert]);
-
-  const changerOuvert = (o: boolean) => {
-    setOuvert(o);
-    if (o) suivre("assistant_ouvert");
-  };
 
   const surJeton = useCallback((v: string | null) => {
     jeton.current = v;
@@ -200,21 +171,10 @@ export function Assistant({ locale = "fr" }: { locale?: "fr" | "en" }) {
   };
 
   return (
-    <DialogPrimitive.Root open={ouvert} onOpenChange={changerOuvert}>
-      <DialogPrimitive.Trigger
-        className="assistant-bouton"
-        data-visible={(boutonVisible && !ouvert) || undefined}
-        aria-label={t.ouvrir}
-      >
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M8.5 9h7M8.5 12h4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <span className="assistant-bouton-lib">{t.bouton}</span>
-      </DialogPrimitive.Trigger>
+    <DialogPrimitive.Root open={ouvert} onOpenChange={onOuvert}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="assistant-fond" />
-        <DialogPrimitive.Popup className="assistant-panneau ph-no-capture" data-ph-mask>
+        <DialogPrimitive.Popup finalFocus={retour} className="assistant-panneau ph-no-capture" data-ph-mask>
           <header className="assistant-tete">
             <span className="assistant-tuile" aria-hidden="true">
               <LogoSilhouette />

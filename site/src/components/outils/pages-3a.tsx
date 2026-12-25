@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/site/json-ld";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { Taux3a, Titres3a } from "@/components/outils/taux-3a";
 import { CtaDemande } from "@/components/demande/cta-demande";
-import { BarreDemande } from "@/components/demande/barre-demande";
 import { FRAIS_COMPTES, FRAIS_DERNIERE_LECTURE, FRAIS_PREMIERE_LECTURE, TITRES_3A } from "@/lib/frais3a";
 import { OUTILS_3A_ASSURANCE } from "@/lib/nav";
 import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, phraseChangements3a, reprises3a, tauxEn, tauxFr } from "@/lib/taux3a";
@@ -28,7 +27,7 @@ const TAUX = {
     path: OUTILS.taux3a,
     alt: OUTILS_EN.taux3a,
     titre: `Taux et frais 3a en 2026${N}: ${NB} comptes et ${NT} offres en titres`,
-    description: `Taux et frais des comptes 3a de ${NB} banques, puis frais et part en actions de ${NT} solutions 3a en titres, relevés sur les pages des fournisseurs. Aucun ne paie sa place.`,
+    description: `Taux et frais 3a de ${NB} banques, frais et part en actions de ${NT} solutions en titres. Sources directes. Aucun fournisseur ne paie sa place.`,
     h1: "Taux et frais du 3e pilier",
     intro: `Au ${RELEVE}, date de notre dernier relevé du lundi${reprises3a("fr")}, les comptes 3a des ${NB} banques relevées rapportent entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an, et ${GRATUITS} d’entre eux n’ont pas de frais de tenue. ${phraseChangements3a("fr")} Les solutions 3a en titres, qui ne versent pas d’intérêt, sont présentées à part avec leurs frais. Chaque chiffre a été lu sur la page du fournisseur, avec sa date.`,
     hComptes: "Comptes 3a : taux d’intérêt et frais",
@@ -44,7 +43,7 @@ const TAUX = {
     lienImpotTexte: "Le calculateur l’estime avec les barèmes 2026 pour Genève, Vaud, le Valais, Fribourg, Neuchâtel, le Jura et le Jura bernois.",
     faq: [
       {
-        q: `Combien rapporte un compte 3a en 2026${N}?`,
+        q: `Quels taux les comptes 3a affichent-ils au ${RELEVE}${N}?`,
         a: `Entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an selon nos relevés du ${RELEVE}${reprises3a("fr")} ; la moitié des ${NB} comptes rapporte ${tauxFr(mediane)} ou moins. Sur un avoir de 10 000 CHF, l’écart entre le taux le plus bas et le plus élevé représente ${nfFr.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} CHF d’intérêts par an. L’économie d’impôt du versement pèse en général bien plus que les intérêts.`,
       },
       {
@@ -57,7 +56,7 @@ const TAUX = {
       },
       {
         q: `Peut-on changer de banque pour son 3a${N}?`,
-        a: "Oui, en demandant le transfert direct de l’avoir à la nouvelle fondation 3a. Le retrait en espèces n’est possible que dans les cas prévus par l’art. 3 OPP 3 (retraite, achat du logement, départ définitif, début d’une activité à son compte, invalidité). Certaines banques facturent le transfert, ce qu’indique la colonne des conditions.",
+        a: "Oui, en demandant le transfert direct de l’avoir à la nouvelle fondation 3a. Le retrait en espèces n’est possible que dans les cas prévus par l’art. 3 OPP 3 (retraite, achat du logement, départ définitif, début d’une activité à son compte, invalidité). Même si la tenue du compte est gratuite, la banque peut facturer le transfert. Consultez la rubrique « Frais » de chaque compte.",
       },
       {
         q: `Pourquoi les solutions 3a en titres sont-elles présentées à part${N}?`,
@@ -79,7 +78,7 @@ const TAUX = {
     path: OUTILS_EN.taux3a,
     alt: OUTILS.taux3a,
     titre: `Pillar 3a rates and fees 2026: ${NB} accounts, ${NT} securities offers`,
-    description: `Rates and fees of ${NB} pillar 3a bank accounts, then fees and equity share of ${NT} 3a securities solutions, read on the providers’ own pages. No provider pays to be listed.`,
+    description: `3a rates and fees at ${NB} banks, plus fees and equity shares for ${NT} securities plans. Data from providers’ own pages. No provider pays to be listed.`,
     h1: "Pillar 3a rates and fees",
     intro: `On ${RELEVE}, the date of our latest Monday survey${reprises3a("en")}, the pillar 3a accounts of the ${NB} banks surveyed pay between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year, and ${GRATUITS} of them have no account fee. ${phraseChangements3a("en")} Pillar 3a securities solutions, which pay no interest, are shown separately with their fees. Each figure was read on the provider’s own page, with its date.`,
     hComptes: "Pillar 3a accounts: interest rates and fees",
@@ -95,7 +94,7 @@ const TAUX = {
     lienImpotTexte: "The calculator estimates it with the 2026 tax scales for Geneva, Vaud, Valais, Fribourg, Neuchâtel, Jura and the Bernese Jura.",
     faq: [
       {
-        q: "How much does a pillar 3a account pay in 2026?",
+        q: `What rates did pillar 3a accounts offer on ${RELEVE}?`,
         a: `Between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year in our survey of ${RELEVE}${reprises3a("en")}; half of the ${NB} accounts pay ${tauxEn(mediane)} or less. On a CHF 10,000 balance, the gap between the lowest and the highest rate is CHF ${nfEn.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} of interest a year. The tax saving on the payment usually weighs far more than the interest.`,
       },
       {
@@ -108,7 +107,7 @@ const TAUX = {
       },
       {
         q: "Can you move your 3a to another bank?",
-        a: "Yes, by asking for a direct transfer of the balance to the new 3a foundation. A cash withdrawal is only possible in the cases listed in art. 3 OPP 3 (retirement, buying your home, leaving Switzerland for good, becoming self-employed, disability). Some banks charge for the transfer, as the conditions column shows.",
+        a: "Yes, by asking for a direct transfer of the balance to the new 3a foundation. A cash withdrawal is only possible in the cases listed in art. 3 OPP 3 (retirement, buying your home, leaving Switzerland for good, becoming self-employed, disability). Even if there is no account fee, the bank may charge for the transfer. Check “Fees” for each account.",
       },
       {
         q: "Why are 3a securities solutions shown separately?",
@@ -180,10 +179,10 @@ export function PageTaux3a({ locale }: { locale: Locale }) {
           <Breadcrumbs items={t.miettes} locale={locale} />
           <h1>{t.h1}</h1>
           <p className="intro">{t.intro}</p>
-          <div className="cta-haut-3a">
-            <CtaDemande locale={locale} porte="prevoyance" emplacement="outil3a" />
-          </div>
-          <PartagerOutil path={t.path} title={t.appli} text={t.partage} locale={locale} />
+          <nav className="index-outil" aria-label={locale === "fr" ? "Comparatifs 3a" : "Pillar 3a comparisons"}>
+            <a href="#comptes">{locale === "fr" ? "Comptes bancaires" : "Bank accounts"}</a>
+            <a href="#titres">{locale === "fr" ? "Solutions en titres" : "Securities plans"}</a>
+          </nav>
           <h2 className="titre-section-3a" id="comptes">{t.hComptes}</h2>
           <div className="outil-taux">
             <Taux3a locale={locale} />
@@ -193,6 +192,7 @@ export function PageTaux3a({ locale }: { locale: Locale }) {
           <div className="outil-taux">
             <Titres3a locale={locale} />
           </div>
+          <PartagerOutil path={t.path} title={t.appli} text={t.partage} locale={locale} />
           <div className="cta-bas-3a">
             <CtaDemande locale={locale} porte="prevoyance" emplacement="outil3a" />
           </div>
@@ -215,7 +215,6 @@ export function PageTaux3a({ locale }: { locale: Locale }) {
         </div>
         <Faqs faq={t.faq} maj={t.maj} />
       </main>
-      <BarreDemande locale={locale} porte="prevoyance" />
       <SiteFooter note={t.footer} locale={locale} altPath={t.alt} />
     </div>
   );

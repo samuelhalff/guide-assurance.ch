@@ -8,6 +8,13 @@ import { readFileSync } from "node:fs";
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChampRevenu, ResumeBarre } from "../src/components/outils/simulateur-frontalier.tsx";
+import { FormulaireDemande } from "../src/components/demande/formulaire-demande.tsx";
+import { Subsides } from "../src/components/outils/subsides.tsx";
+import { SuitePrimes } from "../src/components/site/suite-primes.tsx";
+import { FrontalierOption, citationsFrontalier } from "../src/components/outils/frontalier-option.tsx";
+import { BandeConfiance } from "../src/components/site/bande-confiance.tsx";
+import { outils } from "../src/lib/nav.ts";
+import { RAPPEL, TEXTE_CTA } from "../src/lib/demande.ts";
 import { FormulaireRappel } from "../src/components/demande/formulaire-rappel.tsx";
 import { CaptureRappel } from "../src/components/demande/capture-rappel.tsx";
 import { OffreComparateur, validationNpa } from "../src/components/outils/offre-comparateur.tsx";
@@ -92,5 +99,38 @@ t("lettre de résiliation : option de la condition du 1er juillet (FR, EN)", () 
     assert.doesNotMatch(html, /Franchise de 300 francs et libre choix|Deductible of CHF 300 and free choice/);
   }
 });
+
+for (const locale of ["fr", "en"] as const) {
+  t(`${locale} : conditions du rappel avant les choix et les coordonnées`, () => {
+    const texte = TEXTE_CTA[locale].rassurance;
+    assert.match(texte, locale === "fr" ? /gratuit.*sans engagement.*Suisse.*Un seul courtier partenaire/ : /Free.*Swiss residents only.*no obligation.*one partner broker/);
+    for (const porte of [undefined, "sante", "frontaliers"] as const) {
+      const html = rendu(h(FormulaireDemande, { locale, porte }));
+      assert.ok(html.indexOf(texte) >= 0 && html.indexOf(texte) < html.indexOf("<fieldset"));
+    }
+    const court = rendu(h(FormulaireRappel, { locale }));
+    assert.ok(court.indexOf(texte) >= 0 && court.indexOf(texte) < court.indexOf('id="nom"'));
+  });
+
+  t(`${locale} : comparaison, prime nette et barème avant tout appel commercial`, () => {
+    const suite = rendu(h(SuitePrimes, { locale, emplacement: "comparateur" }));
+    assert.ok(suite.includes(`href="${outils(locale).subsides}"`));
+    assert.ok(suite.includes(`href="${RAPPEL[locale]}"`));
+    const outil = rendu(h(Subsides, { locale }));
+    assert.match(outil, /href="#ge"/);
+    assert.doesNotMatch(outil, /cta-demande|barre-demande/);
+    const bande = rendu(h(BandeConfiance, { locale, signaux: ["offres"] }));
+    assert.doesNotMatch(bande, /class="sr"/);
+    assert.match(bande, locale === "fr" ? /régions de primes.*avec accident/ : /premium regions.*with accident cover/);
+  });
+
+  t(`${locale} : les références du simulateur figurent dans les sources visibles`, () => {
+    const html = rendu(h(FrontalierOption, { locale }));
+    const urls = citationsFrontalier(locale);
+    for (const fragment of ["#art_2", "#art_101a", "opendata.swiss", "gesamtbericht_eu-2027.pdf"])
+      assert.ok(urls.some((u) => u.includes(fragment)), fragment);
+    for (const url of urls) assert.ok(html.includes(`href="${url}"`), url);
+  });
+}
 
 console.log(`composants : ${n} tests OK`);

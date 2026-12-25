@@ -26,7 +26,7 @@ import { ChampTelephone, verifierTelephone } from "@/components/demande/champ-te
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
 import { anneeNaissanceValide, dureeOuverture, emailValide, envoyerDemande, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
-import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, estPorte, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, effacerPreremplissage, estPorte, lirePreremplissage } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -486,6 +486,10 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
 
         {ecran === 1 ? (
           <section aria-labelledby="titre-ecran">
+            <p className="aide">
+              {TEXTE_CTA[locale].rassurance}{" "}
+              {locale === "fr" ? "Indiquez votre besoin, puis votre lieu de résidence et vos coordonnées." : "Tell us what you need, then where you live and how to reach you."}
+            </p>
             {!porteFixee ? (
               <fieldset className={erreurs.porte ? "groupe-invalide" : undefined} aria-describedby={erreurs.porte ? "err-porte" : undefined}>
                 <legend>
@@ -511,8 +515,6 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
                     <h2>{typo(def.besoin.question[locale], locale)}</h2>
                   )}
                 </legend>
-                {/* Porte dont le public habite surtout en France : la condition de résidence dès le premier écran (lib/demande.ts). */}
-                {rappelSousCondition(porte ?? undefined) ? <p className="aide">{TEXTE_RESIDENCE[locale].condition}</p> : null}
                 <p className="aide" id="aide-besoin">{def.besoinUnique ? t.unSeul : t.plusieurs}</p>
                 {def.besoinUnique ? (
                   <ChoixBoutons

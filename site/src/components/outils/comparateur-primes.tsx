@@ -49,7 +49,7 @@ const ANNEE_MAX = (() => { let a = P.ANNEE; while (P.anneeValide(a + 1)) a++; re
 const TXT = {
   fr: {
     lieu: "NPA ou localité",
-    lieuAide: "Votre domicile. La prime dépend de la région de prime de votre commune.",
+    lieuAide: "Votre commune détermine votre région de primes.",
     lieuPh: "ex. 1201 ou Lausanne",
     inconnu: "Ce lieu ne fait pas partie des régions couvertes (Genève, Vaud, Valais, Fribourg, Neuchâtel, Jura et Jura bernois). Pour le reste de la Suisse, les primes figurent sur priminfo.admin.ch.",
     plusieurs: `Ce NPA couvre plusieurs régions de prime. Votre commune${T}:`,
@@ -65,7 +65,7 @@ const TXT = {
     ajouter: "Ajouter une personne",
     retirer: "Retirer",
     accidentCase: "Assurance accidents",
-    accidentInfo: `Cochée d'office pour les enfants et dès 65${NB}ans. Inutile si vous travaillez au moins 8${NB}heures par semaine chez le même employeur, car son assurance accidents (LAA) vous couvre déjà.`,
+    accidentInfo: `Présélectionnée pour les enfants et dès 65${NB}ans. Dès 8${NB}h par semaine chez le même employeur, son assurance accidents (LAA) vous couvre déjà.`,
     voir: "Voir les primes",
     voirN: (n: number) => (n > 1 ? `Voir les ${n} offres` : "Voir l’offre"),
     enDirect: "Les primes se mettent à jour à chaque changement.",
@@ -83,7 +83,7 @@ const TXT = {
     pers: (k: number, cl: string, f: number) => `Personne ${k}, ${cl}, franchise ${nfFr(f)}`,
     franchise: "Franchise, en CHF par an",
     franchiseCourt: "Franchise (CHF)",
-    franchiseAide: "Ce que vous payez vous-même chaque année avant que l’assurance rembourse.",
+    franchiseAide: "À votre charge avant remboursement.",
     accident: "Couverture accident",
     avec: "Avec accident",
     sans: "Sans accident",
@@ -179,7 +179,7 @@ const TXT = {
   },
   en: {
     lieu: "Postcode or town",
-    lieuAide: "Your home. The premium depends on the premium region of your municipality.",
+    lieuAide: "Your home municipality determines your premium region.",
     lieuPh: "e.g. 1201 or Lausanne",
     inconnu: "Place not found in the regions covered: Geneva, Vaud, Valais, Fribourg, Neuchâtel, Jura and the Bernese Jura. Elsewhere, see priminfo.admin.ch.",
     plusieurs: "This postcode covers several premium regions. Your municipality:",
@@ -195,7 +195,7 @@ const TXT = {
     ajouter: "Add a person",
     retirer: "Remove",
     accidentCase: "Accident insurance",
-    accidentInfo: "Ticked by default for children and from age 65. Not needed if you work at least 8 hours a week for the same employer, because their accident insurance (LAA) already covers you.",
+    accidentInfo: "Ticked by default for children and from age 65. If you work at least 8 hours a week for one employer, their accident insurance (LAA) already covers you.",
     voir: "See the premiums",
     voirN: (n: number) => (n > 1 ? `See the ${n} offers` : "See the offer"),
     enDirect: "Premiums update as soon as you change an answer.",
@@ -213,7 +213,7 @@ const TXT = {
     pers: (k: number, cl: string, f: number) => `Person ${k}, ${cl}, deductible ${nfEn(f)}`,
     franchise: "Deductible (franchise), CHF per year",
     franchiseCourt: "Deductible (CHF)",
-    franchiseAide: "What you pay yourself each year before the insurer starts to reimburse.",
+    franchiseAide: "You pay this before reimbursement.",
     accident: "Accident cover",
     avec: "With accident",
     sans: "No accident",
@@ -770,7 +770,7 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
             {p.erreur ? (
               <Alert variant="attention" className="provisoire" id={`cp-cl-${p.id}`} role="status">{p.erreur}</Alert>
             ) : (
-              <p className="note-outil classe" id={`cp-cl-${p.id}`} role="status">{p.cl ? t.classe[p.cl] : NB}</p>
+              <p className="note-outil classe" hidden={!p.cl} id={`cp-cl-${p.id}`} role="status">{p.cl ? t.classe[p.cl] : null}</p>
             )}
             <Case checked={p.accident} onChange={(c) => maj(p.id, { accident: c })}>
               {t.accidentCase}<small>{t.accidentInfo}</small>

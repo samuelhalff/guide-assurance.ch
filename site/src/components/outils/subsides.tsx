@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import * as S from "@/lib/engines/subsides";
 import { DEMARCHE, LIMITES_OUTIL, NOMS, REVENU, TRANSPARENCE_VD, primesOfsp } from "@/lib/subsides";
 import { suivre } from "@/lib/analytics";
-import { lienDemande } from "@/lib/demande";
+import { lienDemande, TEXTE_CTA } from "@/lib/demande";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
 import type { Locale } from "@/lib/i18n";
-import { BarreOffres, CtaOffres } from "@/components/outils/cta-offres";
+import { CtaOffres } from "@/components/outils/cta-offres";
 import { Choix } from "@/components/outils/choix";
 import { Depliable } from "@/components/controle-depliable";
 import { Interrupteur } from "@/components/controle-interrupteur";
@@ -91,7 +91,7 @@ const TXT = {
       VD: [["1", "Région 1 : Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Région 2 : Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "District de la Sarine (région 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine ou Veveyse (région 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Recevoir des offres",
+    ctaCanton: "Vous souhaitez discuter de votre prime avec un conseiller ?",
     pasEnvoye: "Aucune de ces valeurs n’est transmise.",
   },
   en: {
@@ -162,7 +162,7 @@ const TXT = {
       VD: [["1", "Region 1: Lausanne, Ouest lausannois, Nyon, La Côte, Lavaux, Riviera"], ["2", "Region 2: Chablais, Pays-d’Enhaut, Oron, Cossonay, Broye, Vully, Gros-de-Vaud, Jura, Nord vaudois"]],
       FR: [["1", "Sarine district (region 1)"], ["2", "Broye, Glâne, Gruyère, Lac, Singine or Veveyse (region 2)"]],
     } as Record<string, [string, string][]>,
-    ctaCanton: "Get quotes",
+    ctaCanton: "Want to discuss your premium with an adviser?",
     pasEnvoye: "None of these values is sent.",
   },
 } as const;
@@ -355,7 +355,6 @@ export function Subsides({ locale }: { locale: Locale }) {
   const [vAutre, setVAutre] = useState("");
   const [vCom, setVCom] = useState("");
   const [vFrais, setVFrais] = useState("");
-  const [ctaVisible, setCtaVisible] = useState(true);
   const utilise = useRef(false);
   const f = (x: number, d = 0) => nombre(x, d, locale);
 
@@ -416,23 +415,6 @@ export function Subsides({ locale }: { locale: Locale }) {
   const cats = { adulte: t.adulte, jeuneAdulte: t.jeune, enfant: t.enfant };
   const vd = canton === "VD";
 
-  const ctaPresent = calculable && r != null;
-  /* Barre collante (mobile) : visible quand aucun bouton « Recevoir des offres » de la page n'est à l'écran. */
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll("[data-cta-subsides]"));
-    if (!els.length || typeof IntersectionObserver === "undefined") return;
-    const vus = new Set<Element>();
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        if (e.isIntersecting) vus.add(e.target);
-        else vus.delete(e.target);
-      }
-      setCtaVisible(vus.size > 0);
-    });
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [ctaPresent]);
-
   const ligne = r ? (
     <div className="s-ligne">
       <p>{!r.calcule ? t.horsPerimetre[r.raison] : r.exclu ? t.excluFortuneVd(S.seuilFortuneVD(menage)) : r.droit ? t.ligneSubside(f(r.subsideMensuel)) : t.aucun}</p>
@@ -452,6 +434,9 @@ export function Subsides({ locale }: { locale: Locale }) {
               <fieldset>
                 <legend id="s-canton-libelle">{t.canton}</legend>
                 <Choix id="s-canton" labelledBy="s-canton-libelle" name="canton" value={canton} options={cantons} onChange={(v) => { setCanton(v); toucher(); }} />
+                <a className="lien-tap" href={`#${canton.toLowerCase()}`}>
+                  {locale === "fr" ? (calculable ? "Voir le barème" : "Voir les informations") : (calculable ? "View scale" : "View information")} · {NOMS[canton][locale]}
+                </a>
               </fieldset>
               {calculable ? (
                 <>
@@ -686,10 +671,8 @@ export function Subsides({ locale }: { locale: Locale }) {
                   {vd ? <p className="base">{TRANSPARENCE_VD[locale]}</p> : null}
                 </>
               ) : null}
-              {r ? (
-                <div data-cta-subsides>
-                  <CtaOffres locale={locale} href={href} pleine />
-                </div>
+              {r?.calcule ? (
+                <CtaOffres locale={locale} href={href} libelle={TEXTE_CTA[locale].bouton} note={`${t.ctaCanton} ${TEXTE_CTA[locale].rassurance}`} pleine />
               ) : null}
             </CardContent>
           </Card>
@@ -712,7 +695,6 @@ export function Subsides({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
-      <BarreOffres locale={locale} href={href} visible={!ctaVisible} />
     </>
   );
 }

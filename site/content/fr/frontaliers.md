@@ -1,7 +1,7 @@
 ---
 slug: /frontaliers/
 title: "Frontaliers : LAMal ou assurance maladie française ?"
-description: "Frontalier France-Suisse ressortissant suisse ou de l’UE, vous avez 3 mois pour choisir entre la LAMal et l’assurance française. Un choix en principe irrévocable."
+description: "Frontaliers suisses ou de l’UE vivant en France, vous avez 3 mois pour choisir entre LAMal et assurance française. Choix en principe définitif."
 h1: "Frontaliers en Suisse romande : LAMal ou assurance maladie française ?"
 rubrique: situations
 updated: 2026-12-25
@@ -81,7 +81,7 @@ Les primes LAMal des résidents de l’UE diffèrent de celles des résidents su
 
 Selon un calcul de Guide Assurance, un foyer de quatre personnes vivant en France paie entre 6 452 et 26 857 CHF par an de primes LAMal 2027, selon l’assureur choisi. Le foyer de cet exemple : un frontalier salarié, assuré sans couverture accidents, son conjoint sans activité professionnelle et deux enfants de 9 et 12 ans, assurés avec accidents ({{SOURCE_EXEMPLE_FOYER}}).
 
-Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, la prime LAMal 2027 chez chacun des 13 assureurs proposés aux résidents en France, triés par prime du foyer, et la cotisation Urssaf estimée pour votre revenu. {{PRIVE_FRONTALIER}}
+Le [simulateur frontalier](/simulateur-frontalier/) calcule, pour votre foyer, la prime LAMal 2027 chez chacun des [13 assureurs proposés aux résidents en France](https://www.priminfo.admin.ch/downloads/gesamtbericht_eu-2027.pdf) (OFSP, PDF lu le 24.11.2026), triés par prime du foyer, et la cotisation Urssaf estimée pour votre revenu. {{PRIVE_FRONTALIER}}
 
 ## Ce qui se compare
 

@@ -6,8 +6,6 @@ import { ESPACE_FINE as N } from "./nombres.ts";
 
 export const TEXTE_ASSISTANT = {
   fr: {
-    ouvrir: "Poser une question à l’assistant",
-    bouton: `Une question${N}?`,
     titre: "Assistant Guide Assurance",
     sousTitre: "Réponses tirées de nos guides et des textes de loi",
     fermer: "Fermer l’assistant",
@@ -51,8 +49,6 @@ export const TEXTE_ASSISTANT = {
     },
   },
   en: {
-    ouvrir: "Ask the assistant a question",
-    bouton: "A question?",
     titre: "Guide Assurance assistant",
     sousTitre: "Answers drawn from our guides and the law",
     fermer: "Close the assistant",

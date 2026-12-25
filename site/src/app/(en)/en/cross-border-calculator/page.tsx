@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { PartagerOutil } from "@/components/site/partager-outil";
 import { SimulateurFrontalier } from "@/components/outils/simulateur-frontalier";
-import { FrontalierOption } from "@/components/outils/frontalier-option";
+import { citationsFrontalier, FrontalierOption } from "@/components/outils/frontalier-option";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { FaqSections, faqOutilLd, type FaqOutil } from "@/components/site/faq-sections";
@@ -25,7 +25,7 @@ const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
 const SOURCES = "official Urssaf and FOPH figures. The French rate and allowance for 2027 are still provisional.";
 const DESCRIPTION =
-  `Calculate your household’s Urssaf contribution and 2027 LAMal premiums in your browser using ${SOURCES}`;
+  "Compare 2027 LAMal and French costs in your browser using official Urssaf and FOPH figures. The French rate and allowance are provisional.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH, locale: "en", frPath: OUTILS.simulateur });
 
@@ -73,13 +73,7 @@ const LD = graph(
     dateModified: DATE_PAGE.simulateur,
     breadcrumb: { "@id": `${URL_}#breadcrumb` },
     mainEntity: { "@id": `${URL_}#outil` },
-    citation: [
-      "https://www.urssaf.fr/accueil/particulier/travailleur-frontalier-suisse/travail-suisse-declarer-revenus.html",
-      "https://www.bag.admin.ch/fr/assurance-maladie-travailleurs-frontaliers-en-suisse",
-      "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html",
-      "https://www.fedlex.admin.ch/eli/cc/1995/3867_3867_3867/fr#art_101a",
-      "https://opendata.swiss/fr/dataset/health-insurance-premiums",
-    ],
+    citation: citationsFrontalier("en"),
   },
   {
     "@type": "WebApplication",
@@ -104,16 +98,13 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
-          <p className="intro">
-            If you live in France and work in Geneva or in the canton of Vaud, describe your household person by person: the calculator shows side by side what it would pay in 2027 under LAMal and under French health insurance, using the official figures from Urssaf and the FOPH (OFSP, Federal Office of Public Health). In principle, the choice is final.
-          </p>
-          <p className="prive">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
-            </svg>
-            {PHRASE_PRIVEE_FRONTALIER.en}
-          </p>
+          <p className="intro">Live in France and work in Geneva or Vaud? Compare your household’s 2027 costs using official figures from Urssaf and the FOPH. In principle, the choice is final.</p>
+          <details className="confidentialite-outil">
+            <summary>Calculated in your browser · What data is shared?</summary>
+            <p className="prive">{PHRASE_PRIVEE_FRONTALIER.en}</p>
+          </details>
+          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
+          <SimulateurFrontalier locale="en" />
           <BandeConfiance locale="en" signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil
             locale="en"
@@ -121,8 +112,6 @@ export default function Page() {
             title="Cross-border worker: LAMal or French insurance?"
             text={`Compare Swiss LAMal and French health insurance for a cross-border household using ${SOURCES}`}
           />
-          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
-          <SimulateurFrontalier locale="en" />
           <FrontalierOption locale="en" />
         </div>
 

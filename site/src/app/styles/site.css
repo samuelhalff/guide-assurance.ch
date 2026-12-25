@@ -21,6 +21,13 @@
   .sans-marge { margin: 0; }
   .page-outil, .page-guide { --wrap-max: 1180px; font-size: 18px; }
 
+  .suite-primes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--s5);
+    margin-block: var(--s5); padding: var(--s5); border-radius: var(--r); background: var(--sentier-teinte);
+  }
+  .suite-primes a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+  .suite-primes p { margin: 0; font: 16px/1.4 var(--narrow); color: var(--encre); }
+
   .wrap { max-width: var(--wrap-max); margin: 0 auto; padding-inline: var(--s5); }
   /* En-tête et pied de page : même largeur (1280 px) sur toutes les pages, accueil compris ; seul le contenu des pages outil et guide se resserre à 1180 px. */
   .tete .wrap, .marge .wrap { max-width: 1280px; }

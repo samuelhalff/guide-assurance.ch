@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DATE_PRIMES } from "@/lib/date-primes";
 import { sourceExempleFoyer } from "@/lib/frontalier-reserve";
 import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
 import { nombre } from "@/lib/nombres";
@@ -15,6 +16,7 @@ import { textesDelais } from "@/lib/delais-textes";
 import { pageMetadata } from "@/lib/metadata";
 import { jsonLdAccueil } from "@/lib/jsonld-accueil";
 import { ORG_ID, WEBSITE_ID, faqLd } from "@/lib/jsonld";
+import { SuitePrimes } from "@/components/site/suite-primes";
 import { BandeConfiance } from "@/components/site/bande-confiance";
 import { FaqAccueil } from "@/components/site/faq-accueil";
 import type { QuestionFaq } from "@/components/site/guide-page";
@@ -49,7 +51,7 @@ const FAQ: QuestionFaq[] = [
   },
   {
     q: "What happens when I ask for a call-back?",
-    a: "Your request goes to a single partner insurance broker in French-speaking Switzerland, with your express consent. One of its advisers calls you at the time you chose, if you gave one, to go over your situation. Nothing binds you until you have signed.",
+    a: "Free call backs are available to Swiss residents only. Your request goes to a single partner insurance broker in French-speaking Switzerland, with your express consent. One of its advisers calls you at the time you chose, if you gave one, to go over your situation. Nothing binds you until you have signed.",
   },
   {
     q: "Which cantons does the site cover?",
@@ -115,10 +117,18 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS_EN.comparateur,
     chiffre: "611.70 to 915.70",
-    legende: "CHF a month · 106 offers for an adult in Geneva, CHF 300 deductible, with accident cover, all models, 2027 premiums",
+    legende: `CHF a month · 106 offers for an adult in Geneva, CHF 300 deductible, with accident cover, all models, 2027 premiums · FOPH, checked on ${dateCh(DATE_PRIMES)}`,
     titre: "Compare 2027 LAMal premiums",
     texte: "The law sets the basic benefits, which are identical from one insurer to the next. The list shows the offers in your region sorted by premium, for your age, deductible and model.",
     cta: "See the premiums",
+  },
+  {
+    href: OUTILS_EN.subsides,
+    chiffre: "Net premium",
+    legende: "Monthly premium after the cantonal subsidy",
+    titre: "Estimate my subsidy and net premium",
+    texte: "Enter your income and the premium you found. The 2027 estimate covers Geneva, Vaud, Fribourg, Neuchâtel and Jura. For Valais, see the cantonal information.",
+    cta: "Estimate my subsidy",
   },
   {
     href: OUTILS_EN.simulateur,
@@ -182,45 +192,47 @@ export default function Home() {
         <BandeConfiance locale="en" />
 
         <section className="passage" id="passage" aria-labelledby="passage-titre">
-          <div className="wrap grille">
-            <div>
-              <h2 className="titre" id="passage-titre">{DELAIS.titre}</h2>
-              <p className="texte">
-                {DELAIS.texte} For basic insurance, the new insurer must accept you, whatever your health.
-              </p>
-              <p className="texte">
-                Supplementary insurance (LCA, Insurance Contract Act) works differently. Because the new insurer can refuse you on health grounds, it is safer to wait for its written acceptance before you cancel. The law lets you cancel for the end of the third year of the contract, then of each year, with three months’ notice (art. 35a LCA).
-              </p>
-              <p className="texte">
-                Our <a href={OUTILS_EN.lettre}>cancellation letter tool</a> works out the deadline for your contract, and your data stays on your device.
-              </p>
-              <div className="echeances">
-                <Alert variant="attention" className="echeance">
-                  <div className="date">{DELAIS.echeance.date}<span className="an">{DELAIS.echeance.an}</span></div>
-                  <div className="quoi">{DELAIS.echeance.quoi}</div>
-                </Alert>
-                <Alert variant="attention" className="echeance">
-                  <div className="date">30.09<span className="an">.{LCA.getFullYear()}</span></div>
-                  <div className="quoi">Supplementary insurance (LCA): common deadline, check it in your contract</div>
-                </Alert>
-              </div>
+          <div className="wrap">
+            <h2 className="titre" id="passage-titre">{DELAIS.titre}</h2>
+            <div className="echeances">
+              <Alert variant="attention" className="echeance">
+                <div className="date">{DELAIS.echeance.date}<span className="an">{DELAIS.echeance.an}</span></div>
+                <div className="quoi">{DELAIS.echeance.quoi}</div>
+              </Alert>
+              <Alert variant="attention" className="echeance">
+                <div className="date">30.09<span className="an">.{LCA.getFullYear()}</span></div>
+                <div className="quoi">Supplementary insurance (LCA): common deadline, check it in your contract</div>
+              </Alert>
             </div>
-            <figure className="extrait document">
-              <p className="source">Sample clause based on common wording, without copying a specific contract</p>
-              <p className="clause">
-                <b>Cancellation.</b> The policyholder may cancel the contract for the end of a calendar year, <mark>subject to three months’ notice</mark>. Any new insurance application may be subject to a health assessment.
-              </p>
-              <figcaption className="note">
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle className="i-fond" cx="12" cy="12" r="10.5" strokeWidth="1.8" />
-                  <path className="i-trait" d="M12 10.5v6" strokeWidth="2.2" strokeLinecap="round" />
-                  <circle className="i-point" cx="12" cy="7.3" r="1.4" />
-                </svg>
-                <span>
-                  <b>What it means</b>Your letter must arrive by 30 September at the latest. Since the new insurer can refuse you on health grounds, it is safer to wait for its written confirmation before sending it.
-                </span>
-              </figcaption>
-            </figure>
+            <div className="grille">
+              <div>
+                <p className="texte">
+                  {DELAIS.texte} For basic insurance, the new insurer must accept you, whatever your health.
+                </p>
+                <p className="texte">
+                  Supplementary insurance (LCA, Insurance Contract Act) works differently. Because the new insurer can refuse you on health grounds, it is safer to wait for its written acceptance before you cancel. The law lets you cancel for the end of the third year of the contract, then of each year, with three months’ notice (art. 35a LCA).
+                </p>
+                <p className="texte">
+                  Our <a href={OUTILS_EN.lettre}>cancellation letter tool</a> works out the deadline for your contract, and your data stays on your device.
+                </p>
+              </div>
+              <figure className="extrait document">
+                <p className="source"><strong>Sample cancellation clause for supplementary insurance (LCA)</strong><br />Based on common wording, without copying a specific contract.</p>
+                <p className="clause">
+                  <b>Cancellation.</b> The policyholder may cancel the contract for the end of a calendar year, <mark>subject to three months’ notice</mark>. Any new insurance application may be subject to a health assessment.
+                </p>
+                <figcaption className="note">
+                  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle className="i-fond" cx="12" cy="12" r="10.5" strokeWidth="1.8" />
+                    <path className="i-trait" d="M12 10.5v6" strokeWidth="2.2" strokeLinecap="round" />
+                    <circle className="i-point" cx="12" cy="7.3" r="1.4" />
+                  </svg>
+                  <span>
+                    <b>What it means</b>In this example, your letter must arrive by 30 September. Since the new insurer can refuse you on health grounds, it is safer to wait for its written confirmation before sending it.
+                  </span>
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </section>
 
@@ -252,7 +264,13 @@ export default function Home() {
               </li>
             </ol>
             <p className="texte reperes">
-              For this year’s figures, see the <Link href="/en/key-figures-2027/">key figures for 2027</Link>, the <Link href="/en/health-insurance/premium-barometer/">premium barometer</Link> by canton and <Link href="/en/health-insurance/premiums/regions/">premiums by region</Link>. For pillar 3a, the <Link href="/en/pillar-3a/interest-rates/history/">3a rate history</Link> follows every Monday survey and the <Link href="/en/pillar-3a/tax-savings/municipalities/">tax saving by municipality</Link> compares every municipality in French-speaking Switzerland, and <Link href="/en/vested-benefits/interest-rates/">vested benefits rates</Link> are read the same way as 3a rates. The <Link href="/en/news/">news</Link> reports new official figures with their sources, and <Link href="/en/renewal-reminders/">renewal reminders</Link> put the deadlines in your calendar.
+              For this year’s figures, see the <Link href="/en/key-figures-2027/">key figures for 2027</Link>, the <Link href="/en/health-insurance/premium-barometer/">premium barometer</Link> by canton and <Link href="/en/health-insurance/premiums/regions/">premiums by region</Link>.
+            </p>
+            <p className="texte reperes">
+              For pillar 3a, the <Link href="/en/pillar-3a/interest-rates/history/">3a rate history</Link> follows every Monday survey and the <Link href="/en/pillar-3a/tax-savings/municipalities/">tax saving by municipality</Link> compares every municipality in French-speaking Switzerland, and <Link href="/en/vested-benefits/interest-rates/">vested benefits rates</Link> are read the same way as 3a rates.
+            </p>
+            <p className="texte reperes">
+              The <Link href="/en/news/">news</Link> reports new official figures with their sources, and <Link href="/en/renewal-reminders/">renewal reminders</Link> put the deadlines in your calendar.
             </p>
           </div>
         </section>
@@ -261,7 +279,7 @@ export default function Home() {
           <div className="wrap">
             <h2 className="titre" id="primes-titre">How much does basic health insurance cost in 2027 in French-speaking Switzerland?</h2>
             <p className="texte">
-              In 2027, the average premium for an adult ranges from CHF 460.90 per month in Valais to CHF 610.60 in Geneva. The Swiss average is CHF 487.60, up 4.9% (FOPH, Federal Office of Public Health, premiums published on 29.09.2026).
+              In 2027, the average adult premium across all deductibles and models ranges from CHF 460.90 per month in Valais to CHF 610.60 in Geneva. The Swiss average is CHF 487.60, up 4.9% (FOPH, Federal Office of Public Health, premiums published on 29.09.2026).
             </p>
             <p className="texte">
               According to Guide Assurance calculations on the FOPH tables, the standard premium for an adult varies by 24 to 32% between the lowest and the highest premium in the same canton (CHF 300 deductible, with accident cover, all premium regions of the canton). The choice of insurer matters almost as much as the canton.
@@ -329,6 +347,7 @@ export default function Home() {
             <p className="note-donnees">
               The average includes all deductibles and all models, which is why it is lower; it is an FOPH estimate. The “Standard” column gives the median of the insurers in the canton (standard model, with accident cover), then the lowest and the highest; Guide Assurance calculated it from the FOPH premium tables of 22.10.2026, rounded to 10 centimes. Premiums for each insurer are in our comparison tool and on priminfo.admin.ch.
             </p>
+            <SuitePrimes locale="en" emplacement="accueil" />
           </div>
         </section>
 

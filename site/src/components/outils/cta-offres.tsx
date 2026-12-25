@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
+import { TEXTE_CTA } from "@/lib/demande";
 import { cn } from "cn";
 import { buttonVariants } from "@/components/ui/button";
 import { BarreFlottante } from "@/components/demande/barre-demande";
@@ -9,8 +10,8 @@ import { BarreFlottante } from "@/components/demande/barre-demande";
    porte de la demande (adresse construite par DEMANDE_PORTE, src/lib/demande-porte.ts).
    BarreOffres : version collante du bas d'écran (mobile seulement, styles .barre-demande), affichée quand `visible`. */
 export const TEXTE_OFFRES = {
-  fr: { bouton: "Recevoir des offres", rassurance: "C’est gratuit et sans engagement, et un seul conseiller vous contacte." },
-  en: { bouton: "Get quotes", rassurance: "It is free and without commitment, and only one adviser contacts you." },
+  fr: { bouton: "Recevoir des offres", rassurance: TEXTE_CTA.fr.rassurance },
+  en: { bouton: "Get quotes", rassurance: TEXTE_CTA.en.rassurance },
 } as const;
 
 const FLECHE = (

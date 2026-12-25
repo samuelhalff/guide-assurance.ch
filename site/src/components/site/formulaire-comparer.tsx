@@ -90,6 +90,11 @@ export function FormulaireComparer({
 
   return (
     <form className="comparer ph-sensitive" data-ph-mask action={cible} method="get" onSubmit={envoyer} noValidate aria-label={t.form}>
+      <noscript>
+        <p className="comparer-defaut">{locale === "fr"
+          ? "Sans JavaScript, vos saisies ne sont pas transmises. Consultez les primes repères ou activez JavaScript et saisissez vos données dans le comparateur."
+          : "Without JavaScript your entries are not passed on. View the reference premiums or enable JavaScript and enter your details in the comparison tool."}</p>
+      </noscript>
       <div className="comparer-champs">
         <div className="champ">
           <label htmlFor={`${idBase}-lieu`}>{t.lieu}</label>

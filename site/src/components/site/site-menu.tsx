@@ -1,14 +1,13 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type ComponentType, type RefObject } from "react";
+import { useCallback, useRef, useState, type ComponentType, type RefObject } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { apresChargement } from "@/lib/charge-differee";
 import { DICT, type Locale } from "@/lib/i18n";
 import type { Rubrique } from "@/lib/nav";
 
 type Panneau = ComponentType<{ current?: Rubrique; locale?: Locale; ouvert: boolean; onOuvert: (o: boolean) => void; retour: RefObject<HTMLButtonElement | null> }>;
 
 /* Menu mobile (≤ 820 px). Le bouton est dans le HTML initial et réagit tout de suite ; le panneau (Base UI Dialog,
-   piège à focus, positionnement : une vingtaine de Ko compressés) se charge une fois la page affichée, ou dès que
+   piège à focus, positionnement : une vingtaine de Ko compressés) se charge dès que
    le doigt ou le pointeur approche du bouton. Un appui avant la fin du chargement ouvre le panneau dès son arrivée. */
 export function SiteMenu({ current, locale = "fr" }: { current?: Rubrique; locale?: Locale }) {
   const [ouvert, setOuvert] = useState(false);
@@ -20,7 +19,6 @@ export function SiteMenu({ current, locale = "fr" }: { current?: Rubrique; local
   const charger = useCallback(() => {
     void import("@/components/site/site-menu-panneau").then((m) => setPanneau(() => m.SiteMenuPanneau));
   }, []);
-  useEffect(() => apresChargement(charger), [charger]);
   return (
     <>
       <span className="menu-btn">
