@@ -1,4 +1,5 @@
 import "@/app/styles/actualites.css";
+import { FaqListe } from "@/components/site/faq-liste";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -171,12 +172,7 @@ export function PageActualite({ a, apercu = false }: { a: Article; apercu?: bool
         {a.faq.length ? (
           <section className="wrap guide-faq" aria-labelledby="faq-titre">
             <h2 id="faq-titre">{d.faq}</h2>
-            {a.faq.map((f) => (
-              <section key={f.q}>
-                <h3>{f.q}</h3>
-                <p>{f.a}</p>
-              </section>
-            ))}
+            <FaqListe faq={a.faq} />
           </section>
         ) : null}
         <section id="sources" className="wrap actu-sources" aria-labelledby="sources-titre">

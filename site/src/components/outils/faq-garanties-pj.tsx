@@ -16,7 +16,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "Que couvre une assurance protection juridique ?",
       a: [
         "L’assureur prend en charge les frais d’un litige, ou le traite lui-même avec son service juridique (art. 161 OS). Il paie en général les honoraires d’avocat, les frais de justice et d’expertise et les dépens dus à la partie adverse, jusqu’au plafond prévu par cas.",
-        "Les domaines couverts dépendent du contrat. Une protection juridique privée vise la vie courante : travail, bail, achats, litiges avec une assurance. Une protection juridique circulation vous suit comme conducteur ou détenteur d’un véhicule : accident, retrait de permis, achat ou réparation du véhicule.",
+        "Les domaines couverts dépendent du contrat : une protection juridique privée vise la vie courante (travail, bail, achats, litiges avec une assurance), une protection juridique circulation vous suit comme conducteur ou détenteur d’un véhicule (accident, retrait de permis, achat ou réparation du véhicule).",
       ],
       src: <>Texte : <a href={OS_161}>art. 161 OS (Fedlex)</a>.</>,
     },
@@ -31,7 +31,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "Peut-on choisir son avocat ?",
       a: [
         "Oui, dans deux cas fixés par la loi : quand un avocat doit intervenir dans une procédure judiciaire ou administrative, et en cas de conflit d’intérêts. L’assureur peut refuser l’avocat choisi ; vous pouvez alors en proposer trois autres, et il doit en accepter un (art. 167 OS).",
-        "En dehors de ces cas, l’assureur traite souvent le dossier lui-même ou désigne un avocat. Le TCS, par exemple, passe d’abord par un avocat du réseau d’Assista.",
+        "En dehors de ces cas, l’assureur traite souvent le dossier lui-même ou désigne un avocat (le TCS, par exemple, passe d’abord par un avocat du réseau d’Assista).",
       ],
       src: <>Texte : <a href={OS_URL}>art. 167 OS (Fedlex)</a>.</>,
     },
@@ -45,7 +45,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
     {
       q: "Pourquoi les primes ne sont-elles pas affichées ?",
       a: [
-        "La page décrit ce que disent les conditions générales, sans juger quel contrat est le meilleur. Les primes dépendent de votre situation et de la variante choisie, et les assureurs ne publient pas de tarif complet. Les contrats sont listés par ordre alphabétique, sans note ni classement.",
+        "Parce que les primes dépendent de votre situation et de la variante choisie, et que les assureurs ne publient pas de tarif complet. La page décrit ce que disent les conditions générales, contrats listés par ordre alphabétique, sans note ni classement.",
         "Pour connaître le prix d’un contrat qui correspond à vos besoins, vous pouvez demander des offres : un conseiller d’un courtier partenaire vous recontacte, gratuitement.",
       ],
     },
@@ -53,7 +53,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "Pourquoi certains assureurs ne figurent-ils pas dans le tableau ?",
       a: [
         "Seuls figurent les contrats dont nous avons pu télécharger et lire les conditions générales le 23 novembre 2026. Celles de Groupe Mutuel, Baloise, Emmental et Simpego n’étaient pas accessibles en ligne. Celles de Protekta (Mobilière) et de Dextra n’étaient publiques que dans une ancienne édition ou une édition réservée à un distributeur.",
-        "La marque n’est pas toujours l’assureur : les contrats Helvetia et smile sont assurés par Coop Protection Juridique, ceux de Generali par Fortuna, ceux du TCS par Assista, et Zurich vend les contrats d’Orion. Le tableau indique l’assureur de chaque contrat.",
+        "La marque n’est pas toujours l’assureur : les contrats Helvetia et smile sont assurés par Coop Protection Juridique, ceux de Generali par Fortuna, ceux du TCS par Assista, et Zurich vend les contrats d’Orion ; le tableau indique l’assureur de chaque contrat.",
       ],
     },
   ],
@@ -62,7 +62,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "What does legal protection insurance cover?",
       a: [
         "The insurer pays the costs of a dispute, or handles it itself through its legal department (art. 161 OS). It usually pays lawyer’s fees, court and expert costs and the costs awarded to the other side, up to the limit per case.",
-        "The areas covered depend on the policy. Private legal protection covers everyday life: employment, tenancy, purchases, disputes with an insurer. Traffic legal protection covers you as the driver or keeper of a vehicle: accidents, licence withdrawal, buying or repairing the vehicle.",
+        "The areas covered depend on the policy: private legal protection covers everyday life (employment, tenancy, purchases, disputes with an insurer), traffic legal protection covers you as the driver or keeper of a vehicle (accidents, licence withdrawal, buying or repairing the vehicle).",
       ],
       src: <>Text: <a href={OS_161}>art. 161 OS (Fedlex)</a>.</>,
     },
@@ -77,7 +77,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "Can you choose your own lawyer?",
       a: [
         "Yes, in two cases set by law: when a lawyer is needed for court or administrative proceedings, and in a conflict of interest. The insurer may refuse the lawyer you chose; you can then propose three others, and it must accept one of them (art. 167 OS).",
-        "Outside these cases, the insurer often handles the case itself or appoints a lawyer. TCS, for example, first uses a lawyer from Assista’s network.",
+        "Outside these cases, the insurer often handles the case itself or appoints a lawyer (TCS, for example, first uses a lawyer from Assista’s network).",
       ],
       src: <>Text: <a href={OS_URL}>art. 167 OS (Fedlex)</a>.</>,
     },
@@ -91,7 +91,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
     {
       q: "Why are premiums not shown?",
       a: [
-        "This page describes what the general terms say, without judging which policy is best. Premiums depend on your situation and the variant chosen, and insurers do not publish full price lists. Policies are listed in alphabetical order, with no score or ranking.",
+        "Because premiums depend on your situation and the variant chosen, and insurers do not publish full price lists. This page describes what the general terms say, with policies in alphabetical order and no score or ranking.",
         "To find out the price of a policy that fits your needs, you can ask for quotes: an adviser from a partner broker gets back to you, free of charge.",
       ],
     },
@@ -99,7 +99,7 @@ export const FAQ_PJ: Record<Locale, FaqOutil[]> = {
       q: "Why are some insurers missing from the table?",
       a: [
         "The table only includes policies whose general terms we could download and read on 23 November 2026. Those of Groupe Mutuel, Baloise, Emmental and Simpego were not available online. Those of Protekta (Mobiliar) and Dextra were only public in an older edition or an edition for one distributor.",
-        "The brand is not always the insurer: Helvetia and smile policies are underwritten by Coop Legal Protection, Generali’s by Fortuna, TCS’s by Assista, and Zurich sells Orion’s policies. The table shows the insurer of each policy.",
+        "The brand is not always the insurer: Helvetia and smile policies are underwritten by Coop Legal Protection, Generali’s by Fortuna, TCS’s by Assista, and Zurich sells Orion’s policies; the table shows the insurer of each policy.",
       ],
     },
   ],

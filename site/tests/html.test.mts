@@ -190,13 +190,13 @@ for (const p of pages.values()) {
 }
 
 /* ---------- 4. FAQPage : texte visible exact ---------- */
-// Rendu (faq-sections.tsx, guide-page.tsx) : <section><h2|h3>question</h2|h3><p>réponse</p>…[<p class="src">sources</p>]</section>
+// Rendu (faq-liste.tsx) : <details><summary><h2|h3>question</h2|h3>…</summary><div><p>réponse</p>…[<p class="src">sources</p>]</div></details>
 type Bloc = { q: string; a: string };
 function blocsFaq(body: string): Bloc[] {
   const blocs: Bloc[] = [];
   for (const m of body.matchAll(/<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
     const suite = body.slice(m.index! + m[0].length);
-    const fin = suite.search(/<h[1-6]\b|<\/section>|<section\b/i);
+    const fin = suite.search(/<h[1-6]\b|<\/section>|<section\b|<\/details>|<details\b/i);
     const zone = fin < 0 ? suite : suite.slice(0, fin);
     const ps = [...zone.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)].filter((x) => !/class="[^"]*\bsrc\b/.test(x[1])).map((x) => texte(x[2]));
     blocs.push({ q: texte(m[2]), a: ps.join(' ') });
@@ -209,6 +209,8 @@ for (const p of pages.values()) {
   parcourir(p.ld, (n) => { if ([n['@type']].flat().includes('FAQPage')) faqs.push(n); });
   if (!faqs.length) continue;
   const blocs = blocsFaq(p.body);
+  /* Accordéon unique (faq-liste.tsx) : chaque question visible est le titre d'un <summary> natif. */
+  if (!/<details class="faq-item"><summary class="faq-question"><h[23]>/.test(p.body)) ko(R4, p.url, 'FAQ hors accordéon commun (faq-liste.tsx)');
   for (const faq of faqs) for (const q of [faq.mainEntity].flat() as Noeud[]) {
     nbQuestions++;
     const nom = norm(String(q?.name ?? '')), rep = norm(String((q?.acceptedAnswer as Noeud)?.text ?? ''));

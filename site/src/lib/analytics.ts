@@ -2,7 +2,7 @@
    connaissance du risque RGPD pour l'UE : partout, la mesure est accordée d'office (signaux publicitaires refusés tant qu'il n'y a pas de publicité, 24.11.2026) ; ignorer le
    bandeau vaut acceptation, seul « Refuser » change cela. Un choix enregistré l'emporte toujours. GTM (GTM_ID) porte les
    balises Google ; il se charge d'office et respecte l'état de consentement. PostHog (EU) : persistant et avec
-   enregistrement de session sauf refus ; en mémoire, sans enregistrement, après un refus.
+   enregistrement de session sauf refus ; après un refus (règle du 25.12.2026), PostHog ne se charge pas et cesse d'envoyer s'il l'était.
    Jamais de valeur saisie, jamais de contenu de l'assistant, jamais d'enregistrement sur le formulaire de demande. */
 import { apresChargement, chargerApresAffichage } from "@/lib/charge-differee";
 export { apresChargement };
@@ -96,6 +96,9 @@ type PH = {
   get_session_id: () => string;
   register_for_session: (p: Props) => void;
   unregister_for_session: (k: string) => void;
+  opt_out_capturing: () => void;
+  opt_in_capturing: (o?: { captureEventName?: string | false }) => void;
+  has_opted_out_capturing: () => boolean;
 };
 type W = { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
 
@@ -151,6 +154,9 @@ export function suivre(e: Evenement, p0?: Props, avantDepart = false) {
   if (!MESURE_ACTIVE || typeof window === "undefined") return;
   const p = proprietesConversion(e, p0, lireAttribution());
   if (avantDepart) memoriserIdentite();
+  /* Refus : aucun événement, ni vers PostHog ni en file (règle du 25.12.2026). */
+  const refuse = lireChoix() === "non";
+  if (refuse) return;
   /* avantDepart : la page va changer, l'événement part tout de suite par sendBeacon. */
   if (ph) ph.capture(e, p, avantDepart ? { transport: "sendBeacon", send_instantly: true } : undefined);
   /* Appareil interne : PostHog ne démarre pas, rien n'est mis en attente (rien à rejouer après la levée de la marque). */
@@ -335,6 +341,7 @@ export function ecrireChoix(c: "oui" | "non") {
        refus ; effacés, jamais envoyés, même après une acceptation ultérieure. */
     oublierFile();
     for (const k of ["canal", "ai_source"]) ph?.unregister_for_session(k);
+    couperPostHog();
     if (action === "recharger") window.location.reload();
   } else memoriserAttribution();
 }
@@ -362,6 +369,11 @@ export function appareilInterne(): boolean {
 
 export async function demarrerPostHog(persistant: boolean) {
   if (!POSTHOG_TOKEN || typeof window === "undefined" || appareilInterne()) return;
+  /* Règle de Sam du 25.12.2026 : après « Refuser », rien ne se charge ; PostHog déjà chargé sur la page cesse d'envoyer. */
+  if (lireChoix() === "non") {
+    couperPostHog();
+    return;
+  }
   persistanceVoulue = persistant;
   /* Un seul chargement même si le visiteur choisit pendant qu'il est en cours ; le dernier choix l'emporte. */
   if (!chargement) chargement = initPostHog(persistant);
@@ -370,6 +382,16 @@ export async function demarrerPostHog(persistant: boolean) {
 }
 
 const replayVoulu = (persistant: boolean) => modeSite && persistant && replayAutorise(window.location.pathname);
+
+/* Refus : PostHog (s'il est chargé) arrête toute capture et l'enregistrement ; la file est effacée par ecrireChoix. */
+function couperPostHog() {
+  file.length = 0;
+  if (!ph) return;
+  ph.stopSessionRecording();
+  ph.set_config({ persistence: "memory" });
+  persistanceAppliquee = false;
+  ph.opt_out_capturing();
+}
 
 async function appliquer(persistant: boolean) {
   const p = ph as PH;
@@ -439,6 +461,9 @@ async function initPostHog(persistant: boolean) {
     ...(!site && identite.distinctID ? { bootstrap: { distinctID: identite.distinctID, isIdentifiedID: false, ...(identite.sessionID ? { sessionID: identite.sessionID } : {}) } } : {}),
   });
   ph = posthog as unknown as PH;
+  /* Refus pendant le chargement : rien ne part. Acceptation après un ancien refus (page rechargée) : capture rétablie. */
+  if (lireChoix() === "non") return couperPostHog();
+  if (ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
   if (site && persistant) memoriserIdentite();
   /* Canal et source IA sur tous les événements de la session (pages vues comprises), pour les tunnels par canal. */
   const a = lireAttribution();

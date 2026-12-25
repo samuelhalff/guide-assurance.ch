@@ -1,4 +1,5 @@
 import { PHRASE_PRIVEE_COMPARATEUR } from "@/lib/champs-transmis";
+import { FaqListe } from "@/components/site/faq-liste";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -34,11 +35,11 @@ const FAQ = [
   },
   {
     q: `Pourquoi la prime dépend-elle de mon NPA${N}?`,
-    a: "Les primes sont fixées par canton et, dans certains cantons, par région de prime. Vaud, le Valais et Fribourg en ont plusieurs ; Genève, Neuchâtel et le Jura une seule. Pour le canton de Berne, seul le Jura bernois est couvert ici. La commune de domicile fait foi. Lorsqu’un NPA couvre plusieurs régions, l’outil vous demande de choisir la vôtre.",
+    a: "Parce que les primes sont fixées par canton et, dans certains cantons (Vaud, Valais, Fribourg), par région de prime ; Genève, Neuchâtel et le Jura n’en ont qu’une, et pour Berne seul le Jura bernois est couvert ici. C’est la commune de domicile qui fait foi. Lorsqu’un NPA couvre plusieurs régions, l’outil vous demande de choisir la vôtre.",
   },
   {
     q: `Que veulent dire les modèles PRAXIS, TEL_DIG, PHARM et FLEX${N}?`,
-    a: "Ce sont les catégories de modèles que l’OFSP utilise dès 2027. Avec PRAXIS, le premier contact est un cabinet désigné (médecin de famille ou centre HMO). Avec TEL_DIG, vous passez d’abord par un appel ou une application, et avec PHARM, par une pharmacie partenaire. FLEX laisse le choix entre plusieurs premiers contacts. Le modèle standard garde le libre choix du médecin.",
+    a: "Ce sont les catégories de modèles de l’OFSP dès 2027 : le premier contact est un cabinet désigné avec PRAXIS (médecin de famille ou centre HMO), un appel ou une application avec TEL_DIG, une pharmacie partenaire avec PHARM. FLEX laisse le choix entre plusieurs premiers contacts. Le modèle standard garde le libre choix du médecin.",
   },
   {
     q: DELAIS.faq.q,
@@ -126,13 +127,7 @@ export default function Page() {
         </div>
 
         <div className="wrap faq">
-          {FAQ.map((f) => (
-            <section key={f.q}>
-              <h2>{f.q}</h2>
-              <p>{f.a}</p>
-              {"src" in f && f.src ? <p className="src">{f.src}</p> : null}
-            </section>
-          ))}
+          <FaqListe faq={FAQ} niveau={2} />
           <p className="maj">Mis à jour le {dateLongue(DATE_PAGE.comparateur, "fr")}. Données : OFSP, primes 2027 et régions de primes 2027.</p>
         </div>
       </main>

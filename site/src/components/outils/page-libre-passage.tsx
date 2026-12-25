@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site/site-header";
+import { FaqListe } from "@/components/site/faq-liste";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
@@ -407,12 +408,7 @@ export function PageLibrePassage({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="wrap faq">
-          {t.faq.map((f) => (
-            <section key={f.q}>
-              <h2>{f.q}</h2>
-              <p>{f.a}</p>
-            </section>
-          ))}
+          <FaqListe faq={t.faq} niveau={2} />
           <p className="maj">{t.maj}</p>
         </div>
       </main>

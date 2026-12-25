@@ -1,4 +1,5 @@
 import { FRAIS_COMPTES, TITRES_3A, TITRES_LUS_LE, fraisComptesLus } from "@/lib/frais3a";
+import { FaqListe } from "@/components/site/faq-liste";
 import * as I from "@/lib/engines/impot3a";
 import { COMPTES_3A, RELEVE_LE, dateCh } from "@/lib/taux3a";
 import { nombre as formaterNombre } from "@/lib/nombres";
@@ -29,12 +30,7 @@ export type Faq = { q: string; a: string };
 export function Faqs({ faq, maj }: { faq: Faq[]; maj: string }) {
   return (
     <div className="wrap faq">
-      {faq.map((f) => (
-        <section key={f.q}>
-          <h2>{f.q}</h2>
-          <p>{f.a}</p>
-        </section>
-      ))}
+      <FaqListe faq={faq} niveau={2} />
       <p className="maj">{maj}</p>
     </div>
   );

@@ -14,7 +14,7 @@ faq:
   - q: "Did the SNB's December 2026 decision affect pillar 3a account rates?"
     a: "The SNB's decision on December 10, 2026, left the policy rate unchanged at 0%. Pillar 3a account rates published by banks remained stable in weekly surveys up to December 7, 2026. Rates still range from 0.05% to 0.65%, depending on the institution and account terms."
   - q: "What is the SNB policy rate after the December 2026 decision?"
-    a: "Following the decision on December 10, 2026, the Swiss National Bank's policy rate remains at 0%. Sight deposits held by banks at the SNB are remunerated at this rate up to a certain threshold, with any excess subject to a rate 25 basis points below the policy rate."
+    a: "0%, unchanged after the decision of 10 December 2026. Sight deposits held by banks at the SNB are remunerated at this rate up to a certain threshold, with any excess subject to a rate 25 basis points below the policy rate."
   - q: "How is inflation evolving in Switzerland according to the SNB?"
     a: "Swiss inflation rose from 0.8% in August to 1.4% in November 2026. The SNB forecasts annual average inflation of 0.7% for 2026 and 0.9% for both 2027 and 2028. These projections assume the policy rate stays at 0% throughout the forecast period."
   - q: "What are the economic prospects for Switzerland in 2027?"

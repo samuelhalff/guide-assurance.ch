@@ -60,20 +60,3 @@ export function avisAffichables(a: Avis, urlEnv: string | undefined): AvisValide
   return { source: a.source, url, note: a.note, nombre: a.nombre, date: a.date };
 }
 
-/* Nœud JSON-LD de la note, rattaché à l'organisation ; null sans avis affichables (même seuil). */
-export function avisJsonLd(v: AvisValides | null, orgId: string) {
-  if (!v || v.nombre < NOMBRE_MIN_AVIS) return null;
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": orgId,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: v.note,
-      bestRating: 5,
-      worstRating: 1,
-      ratingCount: v.nombre,
-      url: v.url,
-    },
-  };
-}

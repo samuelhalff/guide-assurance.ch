@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site/site-header";
+import { FaqListe } from "@/components/site/faq-liste";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
@@ -234,12 +235,7 @@ export function GuidePage({
         {faq.length ? (
           <section className="wrap guide-faq" aria-labelledby="faq-titre">
             <h2 id="faq-titre">{t.faq}</h2>
-            {faq.map((f) => (
-              <section key={f.q}>
-                <h3>{f.q}</h3>
-                <p>{f.a}</p>
-              </section>
-            ))}
+            <FaqListe faq={faq} />
           </section>
         ) : null}
       </main>

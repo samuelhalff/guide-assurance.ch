@@ -48,7 +48,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "Comment l’Urssaf calcule-t-elle la cotisation ?",
-    a: ["Le simulateur applique le taux Urssaf 2026 de 8 % à vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027). Par exemple, pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", ...(RESERVE ? [RESERVE] : [])],
+    a: ["Le simulateur applique le taux Urssaf 2026 de 8 % à vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027) : pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", ...(RESERVE ? [RESERVE] : [])],
     src: <>Source : Urssaf, « Travail en Suisse : déclarer vos revenus ».</>,
   },
   {

@@ -71,7 +71,7 @@ const T = {
         q: `Comment calculer la somme d’assurance de son ménage${N}?`,
         a: [
           "Il faut estimer ce que coûterait le rachat à neuf de tout ce que vous possédez chez vous, cave et grenier compris : meubles, électroménager, vaisselle, linge, vêtements, appareils, vélos et objets de loisirs. La somme inscrite au contrat doit atteindre ce montant.",
-          `Pour aller vite, des assureurs publient des méthodes par pièces et par personnes. Baloise donne une grille pour un standard moyen, à multiplier par 0,7 ou 1,3 selon l’équipement ; Zurich, une formule dans sa feuille d’inventaire. Les deux conseillent d’ajouter une réserve de 10${N}% pour les achats futurs.`,
+          `Pour aller vite, des assureurs publient des méthodes par pièces et par personnes. Baloise donne une grille pour un standard moyen, à multiplier par 0,7 ou 1,3 selon l’équipement, Zurich une formule dans sa feuille d’inventaire, et les deux conseillent d’ajouter une réserve de 10${N}% pour les achats futurs.`,
         ],
         src: <>Sources : <a href={SRC.baloiseFr}>Baloise, détermination de la somme assurée relative au mobilier de ménage</a> ; <a href={SRC.zurich}>Zurich, feuille d’inventaire ZH56108f (05.2024)</a> ; <a href={SRC.css}>CSS, règle de 1 000 CHF par m² (05.07.2022)</a>.</>,
       },
@@ -86,7 +86,7 @@ const T = {
       {
         q: `La règle proportionnelle s’applique-t-elle à tous les sinistres${N}?`,
         a: [
-          `Pas toujours, car la loi permet au contrat d’y renoncer. Zurich ne l’applique pas aux sinistres de 10${N}% de la somme au plus, jusqu’à 30${N}000 CHF (CGA 05/2026, art. 14). La CSS y renonce jusqu’à 20${N}000 CHF (CGA 02.2024, art. 22). Ces renonciations ne valent pas pour l’assurance obligatoire des dommages naturels.`,
+          `Pas toujours, car la loi permet au contrat d’y renoncer. Zurich ne l’applique pas aux sinistres de 10${N}% de la somme au plus, jusqu’à 30${N}000 CHF (CGA 05/2026, art. 14) et la CSS y renonce jusqu’à 20${N}000 CHF (CGA 02.2024, art. 22). Ces renonciations ne valent pas pour l’assurance obligatoire des dommages naturels.`,
           "Pour un gros sinistre, comme un incendie ou un dégât d’eau qui touche tout l’appartement, une somme trop basse réduit donc l’indemnité dans presque tous les contrats.",
         ],
         src: <>Sources : <a href={SRC.cgaZurich}>Zurich, CGA assurance habitation, éd. 05/2026</a> ; <a href={SRC.cgaCss}>CSS, CGA assurance inventaire du ménage, éd. 02.2024</a>.</>,
@@ -102,7 +102,7 @@ const T = {
         q: `Les bijoux et l’argent liquide sont-ils couverts${N}?`,
         a: [
           `En partie seulement. Chez Zurich et à la CSS, les bijoux volés sont remboursés jusqu’à 20${N}% de la somme d’assurance et 30${N}000 CHF au plus, et l’argent liquide jusqu’à 5${N}000 CHF, rien en cas de vol simple. Une formule d’entrée de gamme comme Minima de la Mobilière s’arrête à 1${N}000 CHF pour chacun.`,
-          "Des bijoux ou des montres de valeur se déclarent donc à part, ou s’assurent avec une assurance des objets de valeur. Le calculateur les compte séparément pour cette raison.",
+          "Des bijoux ou des montres de valeur se déclarent donc à part, ou s’assurent avec une assurance des objets de valeur ; le calculateur les compte séparément.",
         ],
         src: <>Sources : <a href={SRC.cgaZurich}>Zurich, CGA 05/2026, art. 113</a> ; <a href={SRC.cgaCss}>CSS, CGA 02.2024, art. 19 et 23</a> ; <a href={SRC.cgaMobiliere}>Mobilière, CGA Minima 04.2025</a>.</>,
       },
@@ -142,7 +142,7 @@ const T = {
         q: "How do you work out the sum insured for household contents?",
         a: [
           "You estimate what it would cost to buy new everything you own at home, cellar and attic included: furniture, appliances, crockery, linen, clothes, devices, bikes and leisure items. The sum in the policy should reach that amount.",
-          "For a quick answer, some insurers publish methods based on rooms and people. Baloise provides a grid for a medium standard, multiplied by 0.7 or 1.3 depending on how you are furnished; Zurich provides a formula in its inventory sheet. Both recommend adding a 10% reserve for future purchases.",
+          "For a quick answer, some insurers publish methods based on rooms and people. Baloise provides a grid for a medium standard, multiplied by 0.7 or 1.3 depending on how you are furnished; Zurich provides a formula in its inventory sheet, and both recommend adding a 10% reserve for future purchases.",
         ],
         src: <>Sources: <a href={SRC.baloiseDe}>Baloise, Ermittlung der Versicherungssumme für den Hausrat (ed. 3.23)</a>; <a href={SRC.zurich}>Zurich, inventory sheet ZH56108f (05.2024)</a>; <a href={SRC.css}>CSS, CHF 1,000 per m² rule (05.07.2022)</a>.</>,
       },
@@ -157,7 +157,7 @@ const T = {
       {
         q: "Does the proportional rule apply to every claim?",
         a: [
-          "Not always, because the law lets the policy waive it. Zurich does not apply it to claims of up to 10% of the sum insured, capped at CHF 30,000 (general terms 05/2026, art. 14). CSS waives it up to CHF 20,000 (general terms 02.2024, art. 22). These waivers do not apply to the compulsory natural hazards cover.",
+          "Not always, because the law lets the policy waive it. Zurich does not apply it to claims of up to 10% of the sum insured, capped at CHF 30,000 (general terms 05/2026, art. 14), and CSS waives it up to CHF 20,000 (general terms 02.2024, art. 22). These waivers do not apply to the compulsory natural hazards cover.",
           "For a large claim, such as a fire or water damage affecting the whole flat, a sum that is too low therefore cuts the payment under almost every policy.",
         ],
         src: <>Sources: <a href={SRC.cgaZurich}>Zurich, home insurance general terms, ed. 05/2026</a>; <a href={SRC.cgaCss}>CSS, household contents general terms, ed. 02.2024</a>.</>,
@@ -173,7 +173,7 @@ const T = {
         q: "Are jewellery and cash covered?",
         a: [
           "Only in part. At Zurich and CSS, stolen jewellery is paid up to 20% of the sum insured and at most CHF 30,000, and cash up to CHF 5,000, with nothing for simple theft. An entry-level product such as Mobiliar’s Minima stops at CHF 1,000 for each.",
-          "Valuable jewellery or watches are therefore declared separately or insured under a valuables policy. That is why the calculator counts them separately.",
+          "Valuable jewellery or watches are therefore declared separately or insured under a valuables policy; the calculator counts them separately.",
         ],
         src: <>Sources: <a href={SRC.cgaZurich}>Zurich, general terms 05/2026, art. 113</a>; <a href={SRC.cgaCss}>CSS, general terms 02.2024, art. 19 and 23</a>; <a href={SRC.cgaMobiliere}>Mobiliar, Minima general terms 04.2025</a>.</>,
       },
