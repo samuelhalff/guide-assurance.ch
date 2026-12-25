@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -36,7 +37,7 @@ export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESC
 const FAQ: QuestionFaq[] = [
   {
     q: `Les outils de Guide Assurance sont-ils gratuits${N}?`,
-    a: "Oui, et ils fonctionnent sans inscription ni publicité. Les calculs se font dans votre navigateur, si bien que les montants saisis ne nous parviennent pas.",
+    a: `Oui, et ils fonctionnent sans inscription ni publicité. ${PHRASE_PRIVEE_OUTILS.fr}`,
   },
   {
     q: `D’où viennent les primes maladie 2027 du comparateur${N}?`,
@@ -224,7 +225,7 @@ export default function Accueil() {
         <section className="outils" id="outils" aria-labelledby="outils-titre">
           <div className="wrap">
             <h2 className="titre" id="outils-titre">Quels outils utiliser avant de changer d’assurance{N}?</h2>
-            <p className="texte">Les outils ci-dessous sont gratuits et sans inscription. Le calcul se fait sur votre appareil et vos chiffres ne nous parviennent pas.</p>
+            <p className="texte">Les outils ci-dessous sont gratuits et sans inscription. {PHRASE_PRIVEE_OUTILS.fr}</p>
             <ol className="outils-liste">
               {[...OUTILS_LISTE, ...OUTILS_3A].map((o) => (
                 <li key={o.href}>

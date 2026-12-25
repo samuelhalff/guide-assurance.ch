@@ -8,6 +8,7 @@ import { lireLanding, type Landing } from "@/lib/landing";
 import { DATE_TEXTE, maxIso } from "@/lib/donnees";
 import { empilerTableaux } from "@/lib/content/tableaux";
 import { remplacementsDelais } from "@/lib/delais-textes";
+import { remplacementsPrive } from "@/lib/champs-transmis";
 import { aujourdhuiZurich } from "@/lib/engines/delais";
 
 /* Pages rédigées en Markdown (content/fr/*.md), lues au build. Le texte vient de research/06-produits.md. */
@@ -57,7 +58,7 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
       let brut = fs.readFileSync(path.join(DIR(locale), f), "utf8");
-      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()) })) brut = brut.split(k).join(v);
+      for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()), ...remplacementsPrive(locale) })) brut = brut.split(k).join(v);
       const { data, content } = matter(brut);
       const updated = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
       return {

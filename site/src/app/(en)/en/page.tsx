@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -33,7 +34,7 @@ export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESC
 const FAQ: QuestionFaq[] = [
   {
     q: "Are Guide Assurance’s tools free?",
-    a: "Yes, and they work with no sign-up and no ads. The calculations run in your browser, so the amounts you enter never reach us.",
+    a: `Yes, and they work with no sign-up and no ads. ${PHRASE_PRIVEE_OUTILS.en}`,
   },
   {
     q: "Where do the 2027 premiums in the comparison tool come from?",
@@ -221,7 +222,7 @@ export default function Home() {
         <section className="outils" id="outils" aria-labelledby="outils-titre">
           <div className="wrap">
             <h2 className="titre" id="outils-titre">Which tools should you use before changing insurance?</h2>
-            <p className="texte">The tools below are free and need no sign-up. The calculation runs on your device, and your figures do not reach us.</p>
+            <p className="texte">The tools below are free and need no sign-up. {PHRASE_PRIVEE_OUTILS.en}</p>
             <ol className="outils-liste">
               {[...OUTILS_LISTE, ...OUTILS_3A].map((o) => (
                 <li key={o.href}>

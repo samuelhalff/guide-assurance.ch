@@ -5,12 +5,12 @@ title: "Privacy policy"
 description: "{{MESURE_DESCRIPTION}}"
 h1: "Privacy policy"
 rubrique: legal
-updated: 2026-11-23
+updated: 2026-12-25
 sources:
   - { label: "Federal Act on Data Protection, nFADP (nLPD) (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/2022/491/fr" }
 faq:
   - q: "Do the tools send my data to Guide Assurance?"
-    a: "No. The cancellation letter and the cross-border calculator calculate in your browser. What you enter is not sent to us."
+    a: "No. The cancellation letter and the cross-border calculator calculate in your browser. What you enter is not sent to us, except what a call-back request includes if you make one (for the calculator: your situation, your year of birth and the household size), never your income."
   - q: "Does the site use cookies?"
     a: "{{MESURE_FAQ}}"
   - q: "Is my data passed on to insurers?"
@@ -29,7 +29,7 @@ Contact for any question about your data: {{CONTACT_EMAIL}}
 
 ## The tools calculate in your browser
 
-The cancellation letter and the cross-border calculator do their calculations in your browser, on your device. The information you enter (name, address, income, household composition) is not sent to our servers. We do not receive it and we do not keep it. It disappears when you close the page, unless you print or save the letter yourself.
+The cancellation letter and the cross-border calculator do their calculations in your browser, on your device. The information you enter (name, address, income, household composition) is not sent to our servers. We do not receive it and we do not keep it. If you then ask for a call back from the calculator, the request includes your situation, your year of birth and the household size, never your income (see [call-back requests](#requests)). It disappears when you close the page, unless you print or save the letter yourself.
 
 {{MESURE_SECTION}}
 

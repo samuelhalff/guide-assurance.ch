@@ -1,3 +1,4 @@
+import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -106,7 +107,7 @@ export default function Page() {
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <rect x="3" y="9" width="14" height="10" rx="1.5" fill="currentColor" />
             </svg>
-            Le calcul se fait dans votre navigateur. Nous ne recevons ni vos revenus ni la composition de votre foyer.
+            {PHRASE_PRIVEE_FRONTALIER.fr}
           </p>
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text="Comparer la LAMal et l’assurance maladie française pour un foyer frontalier, avec les chiffres officiels 2027." />

@@ -10,7 +10,7 @@ import { demandeSchema, isLikelyBot, MIN_ELAPSED_MS, type Demande } from "@share
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import * as E from "../src/lib/demande-envoi.ts";
 import { demandeComparateur } from "../src/lib/demande-comparateur.ts";
-import { CHAMPS_PROFIL_COMPARATEUR, PHRASE_PRIVEE_COMPARATEUR, listeChampsProfil } from "../src/lib/champs-transmis.ts";
+import { CHAMPS_PROFIL_COMPARATEUR, CHAMPS_PROFIL_FRONTALIER, PHRASE_PRIVEE_COMPARATEUR, PHRASE_PRIVEE_FRONTALIER, PHRASE_PRIVEE_OUTILS, listeChampsFrontalier, listeChampsProfil } from "../src/lib/champs-transmis.ts";
 
 let n = 0;
 const t = (nom: string, fn: () => void) => {
@@ -113,6 +113,20 @@ t("phrase de confidentialité : les clés annoncées sont celles envoyées", () 
   for (const loc of ["fr", "en"] as const) assert.ok(PHRASE_PRIVEE_COMPARATEUR[loc].includes(listeChampsProfil(loc)), loc);
   assert.match(PHRASE_PRIVEE_COMPARATEUR.fr, /que si vous demandez à être rappelé/);
   assert.match(PHRASE_PRIVEE_COMPARATEUR.en, /only receive them if you ask for a call back/);
+});
+/* Simulateur frontalier : les clés du préremplissage (hors porte) sont celles que la phrase de confidentialité annonce,
+   et aucune phrase ne promet que rien n'est transmis sans dire ce que transmet une demande de rappel. */
+t("phrase de confidentialité du simulateur : les clés annoncées sont celles du préremplissage", () => {
+  const src = readFileSync(new URL("../src/components/outils/simulateur-frontalier.tsx", import.meta.url), "utf8");
+  const corps = /function prerempli\(\)\s*\{[\s\S]*?ecrirePreremplissage\(\{([\s\S]*?)\}\);/.exec(src);
+  assert.ok(corps, "fonction prerempli introuvable");
+  const cles = [...corps[1].matchAll(/(?:^|[,{(\s])(\w+)\s*:/g)].map((m) => m[1]).filter((k) => k !== "porte").sort();
+  assert.deepStrictEqual([...new Set(cles)], [...CHAMPS_PROFIL_FRONTALIER].sort());
+  for (const loc of ["fr", "en"] as const) {
+    assert.ok(PHRASE_PRIVEE_FRONTALIER[loc].includes(listeChampsFrontalier(loc)), loc);
+    assert.match(PHRASE_PRIVEE_OUTILS[loc], loc === "fr" ? /demande de rappel/ : /call-back request/);
+    assert.match(PHRASE_PRIVEE_OUTILS[loc], loc === "fr" ? /jamais vos revenus/ : /never your income/);
+  }
 });
 /* Couche d'envoi : la résidence n'est transmise qu'avec la confirmation du visiteur dans ce parcours. */
 {

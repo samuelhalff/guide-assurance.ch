@@ -26,7 +26,7 @@ Non. Le site n’utilise aucun cookie et aucun outil de mesure d’audience. Si 
 
 ## Comment l’audience est-elle mesurée${N}?
 
-Nous mesurons la lecture des pages et l’usage des outils pour savoir quels guides servent et les améliorer. Ce que vous saisissez dans les outils ou dans le formulaire de demande (nom, adresse, revenu, dates, santé) n’est jamais envoyé, et vos conversations avec l’assistant ne sont jamais enregistrées.
+Nous mesurons la lecture des pages et l’usage des outils pour savoir quels guides servent et les améliorer. Ce que vous saisissez dans les outils ou dans le formulaire de demande (nom, adresse, revenu, dates, santé) n’est jamais envoyé à la mesure d’audience, et vos conversations avec l’assistant ne sont jamais enregistrées.
 
 Nous relevons les pages vues et le temps passé, la profondeur de lecture, les clics (y compris l’endroit cliqué sur la page, pour des cartes de chaleur), les liens suivis vers d’autres sites, les fichiers téléchargés, les questions de FAQ ouvertes, l’usage des outils sans les valeurs saisies, le nombre de résultats du comparateur et la vitesse d’affichage. Nous notons aussi le site d’où vous venez, par exemple un assistant d’intelligence artificielle, et les paramètres de campagne du lien d’arrivée.
 ${ph ? `
@@ -62,7 +62,7 @@ No. The site uses no cookies and no audience measurement tool. If this changes, 
 
 ## How is traffic measured?
 
-We measure how pages are read and how the tools are used, to learn which guides help and to improve them. What you type into the tools or the request form (name, address, income, dates, health) is never sent, and your conversations with the assistant are never recorded.
+We measure how pages are read and how the tools are used, to learn which guides help and to improve them. What you type into the tools or the request form (name, address, income, dates, health) is never sent to the analytics tools, and your conversations with the assistant are never recorded.
 
 We record page views and time on page, how far you scroll, clicks (including where on the page you click, for heatmaps), links followed to other sites, files downloaded, FAQ questions opened, tool use without the values you enter, the number of comparison results and loading speed. We also note the site you came from, such as an AI assistant, and the campaign parameters of the link you arrived by.
 ${ph ? `

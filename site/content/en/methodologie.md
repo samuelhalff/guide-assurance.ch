@@ -5,7 +5,7 @@ title: "Methodology: sources, dates and tool limits"
 description: "Our figures come from FOPH premium tables, Fedlex and the public Urssaf formula. This page explains how we date and check them, and what the tools omit."
 h1: "Methodology: where our figures come from"
 rubrique: legal
-updated: 2026-11-22
+updated: 2026-12-25
 sources:
   - { label: "Priminfo, LAMal premiums (FOPH)", url: "https://www.priminfo.admin.ch" }
   - { label: "FOPH, 2027 premiums (press release of 29.09.2026)", url: "https://www.bag.admin.ch/fr/newnsb/BfuGvedj0OOX" }
@@ -66,7 +66,7 @@ When a tool shows insurers, the list is complete for the situation you entered a
 
 ### All tools
 
-The calculation runs in your browser and we do not receive your data (see [Privacy](/en/privacy/)).
+{{PRIVE_OUTILS}} See [Privacy](/en/privacy/).
 
 ## How do I report an error?
 

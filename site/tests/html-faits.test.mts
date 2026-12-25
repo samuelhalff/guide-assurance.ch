@@ -10,6 +10,9 @@
 //     sans changement) et la reprend dans le Dataset (dateModified, fin de temporalCoverage) ; dateModified de la page et
 //     du Dataset ≥ lecture de frais la plus récente ; aucune date de frais affichée seule quand des comptes ont été lus à une
 //     autre date.
+//  F. Confidentialité : sur les pages des outils dont une demande de rappel reprend une partie du profil (et sur l'accueil,
+//     la page des outils, les guides qui les présentent, llms.txt), toute phrase qui dit que les saisies ne nous parviennent
+//     pas dit aussi, dans la même phrase ou la suivante, ce que transmet une demande de rappel.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -24,8 +27,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a';
-const REGLES = [RA, RB, RC, RD, RE];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel';
+const REGLES = [RA, RB, RC, RD, RE, RF];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -181,6 +184,27 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     if (autres) for (const m of p.texte.matchAll(/(?:[Ff]rais|[Ff]ees)[^.]{0,80}?(?:lu(?:es|s)?|read) (?:le|on) (\d\d\.\d\d\.\d{4})(?! \()/g))
       if (m[1] === dch(FR3.verifie_le) && !/titres|securities/.test(m[0])) ko(RE, url, `date de frais affichée seule alors que des comptes ont été lus à une autre date : « ${m[0]} »`);
   }
+}
+
+/* ---------- F. Confidentialité et demande de rappel ---------- */
+{
+  const DENI = /ne nous parvien|ne les re[çc]oivent pas|ne recevons (?:ni|pas|rien|aucun)|ne (?:nous )?(?:est|sont) pas (?:envoy|transmis)|n['’]est envoy|aucune donnée saisie|do(?:es)? not reach us|never reach us|not sent to (?:us|our)|we receive (?:neither|none|nothing)|we do not receive/i;
+  const EXCEPTION = /rappel|call[- ]?back|sauf |except|unless|only if|que si/i;
+  const URLS = ['/', '/en/', '/outils/', '/en/tools/', '/assurance-maladie/comparateur/', '/en/health-insurance/compare/', '/simulateur-frontalier/',
+    '/en/cross-border-calculator/', '/frontaliers/', '/en/cross-border-workers/', '/methodologie/', '/en/methodology/', '/confidentialite/', '/en/privacy/'];
+  const sources: [string, string][] = URLS.map((u) => [u, pages.get(u)?.texte ?? '']);
+  for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f)) sources.push(['/' + nom, readFileSync(f, 'utf8')]); }
+  let vues = 0;
+  for (const [url, txt] of sources) {
+    if (!txt) { ko(RF, url, 'page absente de out/'); continue; }
+    const phrases = txt.split(/(?<=[.!?])\s+/);
+    phrases.forEach((ph, i) => {
+      if (!DENI.test(ph)) return;
+      vues++;
+      if (!EXCEPTION.test(ph) && !EXCEPTION.test(phrases[i + 1] ?? '')) ko(RF, url, `promesse sans la demande de rappel : « ${ph.slice(0, 160)} »`);
+    });
+  }
+  if (vues < 8) ko(RF, '-', `${vues} phrases de confidentialité lues : contrôle vide ?`);
 }
 
 /* ---------- Bilan ---------- */

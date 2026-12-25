@@ -82,7 +82,7 @@ LAMal premiums for EU residents differ from those for Swiss residents, and primi
 
 In an example calculated by Guide Assurance, a household of four people living in France pays between **CHF 6,452 and CHF 26,857 a year** in 2027 LAMal premiums, depending on the insurer chosen. The household in this example: an employed cross-border worker insured without accident cover, a spouse with no paid work and two children aged 9 and 12, insured with accident cover.
 
-The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. The calculation is done in your browser, and your figures do not reach us.
+The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the 13 insurers offered to residents of France, sorted by household premium. It also estimates the Urssaf contribution for your income. {{PRIVE_OUTILS}}
 
 ## What can you compare?
 

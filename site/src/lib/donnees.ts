@@ -28,17 +28,17 @@ export const DATE_IMPOTS = IMPOTS.lu_le;
    forme ni un bouton) : à avancer à la main quand ce texte change. Combinée à la date des données, elle donne
    dateModified, « Mis à jour le… », le sitemap et les images de partage. Les guides Markdown ont leur `updated`. */
 export const DATE_TEXTE = {
-  accueil: "2026-11-23", // questions fréquentes ajoutées
+  accueil: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   comparateur: "2026-11-22",
   subsides: "2026-11-24", // page des subsides d'assurance maladie 2027 créée (barèmes officiels lus le 24.11.2026)
   primesUe: "2026-11-24", // page des primes UE/AELE/UK créée (OFSP, Prämien_EU)
-  simulateur: "2026-11-23",
+  simulateur: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   lettre: "2026-11-22",
   taux3a: "2026-11-23", // frais des comptes 3a et solutions 3a en titres
   tauxLibrePassage: "2026-11-25", // série mensuelle de la BNS depuis 2017 ajoutée
   assurance3a: "2026-11-23", // page 3a et 3b auprès d'un assureur créée
   impot3a: "2026-11-23", // canton du Jura ajouté
-  outils: "2026-11-23", // page « Outils et chiffres » créée ; calculateur ménage et garanties PJ ajoutés
+  outils: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   sommeMenage: "2026-11-23", // calculateur de la somme d'assurance ménage créé
   garantiesPj: "2026-11-23", // tableau des garanties de protection juridique créé (CGA lues le 23.11.2026)
   caissesChiffres: "2026-11-24", // tableau des caisses maladie en chiffres créé (OFSP, statistique 2024)

@@ -1,4 +1,5 @@
 import { SiteHeader } from "@/components/site/site-header";
+import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { JsonLd } from "@/components/site/json-ld";
@@ -367,7 +368,7 @@ const TXT = {
     faq: [
       {
         q: `Les outils sont-ils gratuits et sans inscription${N}?`,
-        a: "Oui. Aucun compte ni adresse e-mail n’est demandé. Les calculs se font dans votre navigateur et les chiffres que vous saisissez ne nous sont pas transmis.",
+        a: `Oui. Aucun compte ni adresse e-mail n’est demandé. ${PHRASE_PRIVEE_OUTILS.fr}`,
       },
       {
         q: `D’où viennent les chiffres${N}?`,
@@ -409,7 +410,7 @@ const TXT = {
     faq: [
       {
         q: "Are the tools free and sign-up free?",
-        a: "Yes. No account or e-mail address is needed. Calculations run in your browser and the figures you enter are not sent to us.",
+        a: `Yes. No account or e-mail address is needed. ${PHRASE_PRIVEE_OUTILS.en}`,
       },
       {
         q: "Where do the figures come from?",
