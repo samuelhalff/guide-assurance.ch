@@ -29,7 +29,7 @@ export const DATE_IMPOTS = IMPOTS.lu_le;
    dateModified, « Mis à jour le… », le sitemap et les images de partage. Les guides Markdown ont leur `updated`. */
 export const DATE_TEXTE = {
   accueil: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
-  comparateur: "2026-11-22",
+  comparateur: "2026-12-25", // réponse sur la résiliation : changement au 1er juillet ; source priminfo en lien
   subsides: "2026-12-25", // Genève : plafond à la prime effective ; Fribourg : limite du parent seul ; années des jeunes adultes
   primesUe: "2026-11-24", // page des primes UE/AELE/UK créée (OFSP, Prämien_EU)
   simulateur: "2026-12-25", // confidentialité : ce que transmet une demande de rappel

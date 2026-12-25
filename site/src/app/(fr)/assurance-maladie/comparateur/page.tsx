@@ -41,10 +41,12 @@ const FAQ = [
   },
   {
     q: DELAIS.faq.q,
-    a: `${DELAIS.essentiel} Le nouvel assureur doit vous accepter, quel que soit votre état de santé.`,
+    /* Réponse complète du moteur des délais (délai passé, changement au 1er juillet sous CONDITION_JUILLET, 1er janvier). */
+    a: `${DELAIS.faq.a} Le nouvel assureur doit vous accepter, quel que soit votre état de santé.`,
   },
   {
     q: `D’où viennent les primes affichées${N}?`,
+    src: <>Source : <a href="https://www.priminfo.admin.ch/fr/praemien" rel="noopener">priminfo.admin.ch</a> (OFSP), primes relevées le {dateLongue(DATE_PRIMES, "fr")} ; <a href="https://www.priminfo.admin.ch/downloads/praemienregionen-2027.xlsx" rel="noopener">régions de primes 2027</a>.</>,
     a: `Elles proviennent des primes 2027 approuvées par l’Office fédéral de la santé publique (OFSP), publiées sur priminfo.admin.ch et relevées le ${dateLongue(DATE_PRIMES, "fr")}, ainsi que du fichier des régions de primes 2027 de l’OFSP. Les montants sont mensuels, en francs, avant la redistribution des taxes environnementales.`,
   },
 ];
@@ -107,6 +109,8 @@ export default function Page() {
           <p className="intro">
             À partir de votre NPA, de votre année de naissance et de votre franchise, l’outil affiche les primes 2027 des offres de votre région, triées de la plus basse à la plus haute. Les prestations de base étant identiques d’un assureur à l’autre, c’est à vous d’apprécier ce que vaut l’écart de prime.
           </p>
+          <ComparateurPrimes donneesDu={DATE_PRIMES} />
+          {/* Le premier champ vient juste après l’introduction ; confidentialité, signaux et partage suivent l’outil. */}
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 9V6a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -116,7 +120,6 @@ export default function Page() {
           </p>
           <BandeConfiance signaux={["ofsp", "offres", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Comparer les primes LAMal 2027" text="Les primes LAMal 2027 pour votre NPA, votre âge et votre franchise, triées de la plus basse à la plus haute." />
-          <ComparateurPrimes donneesDu={DATE_PRIMES} />
           <TableauReperes locale="fr" replie />
         </div>
 
@@ -125,6 +128,7 @@ export default function Page() {
             <section key={f.q}>
               <h2>{f.q}</h2>
               <p>{f.a}</p>
+              {"src" in f && f.src ? <p className="src">{f.src}</p> : null}
             </section>
           ))}
           <p className="maj">Mis à jour le {dateLongue(DATE_PAGE.comparateur, "fr")}. Données : OFSP, primes 2027 et régions de primes 2027.</p>

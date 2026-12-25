@@ -21,12 +21,15 @@
 //  I. 3e pilier : le plafond sans caisse de pension (36 864 CHF en 2027) n'apparaît jamais sans sa condition de 20 % du
 //     revenu (descriptions, réponses JSON-LD, résumés de llms.txt) ; la carte « Économie d'impôt 3a » de l'accueil donne le
 //     plafond de l'année fiscale des barèmes du calculateur, avec cette année.
+//  J. Comparateur : la réponse « jusqu'à quand résilier » (visible et JSON-LD) donne le changement au 1er juillet et sa
+//     condition (CONDITION_JUILLET) quand il précède le prochain 1er janvier ; le premier champ du comparateur précède la
+//     phrase de confidentialité et le partage ; la source des primes (priminfo.admin.ch) est un lien visible.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import * as C from '../src/lib/couverture.ts';
-import { aujourdhuiZurich } from '../src/lib/engines/delais.ts';
+import { CONDITION_JUILLET, aujourdhuiZurich, calendrierLamal } from '../src/lib/engines/delais.ts';
 import { HUBS, filleDe } from '../src/lib/nav.ts';
 
 const OUT = process.env.HTML_OUT ?? join(import.meta.dirname, '..', 'out');
@@ -35,8 +38,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -272,6 +275,22 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     const carte = i < 0 ? '' : p.texte.slice(Math.max(0, i - 250), i);
     const montant = l === 'fr' ? String(pl).replace(/(\d)(\d{3})$/, '$1 $2') : String(pl).replace(/(\d)(\d{3})$/, '$1,$2');
     if (!carte.includes(montant) || !carte.includes(an)) ko(RI, url, `carte « Économie d’impôt 3a » : plafond ${montant} de l’année fiscale ${an} attendu`);
+  }
+}
+
+/* ---------- J. Comparateur ---------- */
+{
+  const cal = calendrierLamal(AUJ);
+  const julAvant = cal.juillet.debut < cal.janvier.debut;
+  for (const [url, l] of [['/assurance-maladie/comparateur/', 'fr'], ['/en/health-insurance/compare/', 'en']] as const) {
+    const p = pages.get(url); if (!p) { ko(RJ, url, 'page absente de out/'); continue; }
+    const r = reponses(p).filter((x) => /résilier|cancel/i.test(x.q));
+    if (r.length !== 1) { ko(RJ, url, `${r.length} réponse(s) sur la résiliation`); }
+    else if (julAvant && !r[0].a.includes(CONDITION_JUILLET[l].avec)) ko(RJ, url, 'réponse sur la résiliation sans le changement au 1er juillet et sa condition');
+    else if (julAvant && !p.texte.includes(CONDITION_JUILLET[l].avec)) ko(RJ, url, 'changement au 1er juillet absent du texte visible');
+    const champ = p.body.search(/<input\b/i), prive = p.body.search(/class="prive"/), partage = p.body.search(/class="partage"/);
+    if (champ < 0 || (prive >= 0 && prive < champ) || (partage >= 0 && partage < champ)) ko(RJ, url, 'le premier champ ne précède pas la confidentialité et le partage');
+    if (![...p.hrefs].some((h) => /^https:\/\/www\.priminfo\.admin\.ch\//.test(h))) ko(RJ, url, 'aucun lien visible vers priminfo.admin.ch');
   }
 }
 
