@@ -36,7 +36,7 @@ ${ph ? `
 ### Votre choix
 
 - Tout est actif d’office, d’où que vous consultiez le site. Si vous ne choisissez rien dans le bandeau, c’est comme si vous aviez accepté${N}: les cookies de mesure d’audience sont déposés${ph ? ", le premier outil garde un identifiant sur votre appareil (cookie et stockage local, 1 an) et peut enregistrer la visite" : ""}. Seul un clic sur «${N}Refuser${N}» change cela.
-- Si vous refusez, plus aucun cookie de mesure n’est déposé et le second outil ne reçoit plus rien${N}: son gestionnaire de balises n’est plus chargé, et s’il l’était déjà sur la page, il est coupé.${ph ? " Le premier outil cesse d’enregistrer la visite et ne garde plus rien sur votre appareil." : ""}
+- Si vous refusez, plus aucun cookie de mesure n’est déposé et le second outil ne reçoit plus rien${N}: son gestionnaire de balises n’est plus chargé, et s’il l’était déjà sur la page, il est coupé.${ph ? " Le premier outil ne reçoit plus rien non plus${N}: il n’est plus chargé, et s’il l’était déjà sur la page, il cesse d’envoyer et ne garde plus rien sur votre appareil." : ""}
 - Votre choix est enregistré dans votre navigateur. Vous pouvez le changer à tout moment avec le lien «${N}Cookies${N}» en bas de page.` : ""}
 `,
   },
@@ -72,7 +72,7 @@ ${ph ? `
 ### Your choice
 
 - Everything is on by default, wherever you visit from. If you make no choice in the banner, it counts as accepting: analytics cookies are set${ph ? ", the first tool keeps an identifier on your device (cookie and local storage, 1 year) and may record the visit" : ""}. Only clicking "Decline" changes this.
-- If you decline, no analytics cookie is set any more and the second tool receives nothing more: its tag manager is no longer loaded, and if it was already loaded on the page, it is switched off.${ph ? " The first tool stops recording the visit and keeps nothing on your device." : ""}
+- If you decline, no analytics cookie is set any more and the second tool receives nothing more: its tag manager is no longer loaded, and if it was already loaded on the page, it is switched off.${ph ? " The first tool receives nothing more either: it is no longer loaded, and if it was already loaded on the page, it stops sending and keeps nothing on your device." : ""}
 - Your choice is stored in your browser and can be changed at any time with the "Cookies" link at the bottom of the page.` : ""}
 `,
   },

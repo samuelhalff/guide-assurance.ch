@@ -1,4 +1,5 @@
 import { PHRASE_PRIVEE_COMPARATEUR } from "@/lib/champs-transmis";
+import { FaqListe } from "@/components/site/faq-liste";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -34,11 +35,11 @@ const FAQ = [
   },
   {
     q: "Why does the premium depend on my postcode?",
-    a: "Premiums are set per canton and, in some cantons, per premium region. Vaud, Valais and Fribourg have several; Geneva, Neuchâtel and Jura have one. For the canton of Bern, only the Bernese Jura is covered here. Your municipality of residence is what counts. When a postcode covers several regions, the tool asks you to pick yours.",
+    a: "Because premiums are set per canton and, in some cantons (Vaud, Valais, Fribourg), per premium region; Geneva, Neuchâtel and Jura have only one, and for Bern only the Bernese Jura is covered here. Your municipality of residence is what counts. When a postcode covers several regions, the tool asks you to pick yours.",
   },
   {
     q: "What do the PRAXIS, TEL_DIG, PHARM and FLEX models mean?",
-    a: "They are the model categories the FOPH uses from 2027. With PRAXIS, the first point of contact is a designated practice (family doctor or HMO centre). With TEL_DIG, you start with a call or an app, and with PHARM, with a partner pharmacy. FLEX lets you choose between several first points of contact. The standard model keeps the free choice of doctor.",
+    a: "They are the FOPH model categories from 2027: the first point of contact is a designated practice with PRAXIS (family doctor or HMO centre), a call or an app with TEL_DIG, a partner pharmacy with PHARM. FLEX lets you choose between several first points of contact. The standard model keeps the free choice of doctor.",
   },
   {
     q: DELAIS.faq.q,
@@ -126,13 +127,7 @@ export default function Page() {
         </div>
 
         <div className="wrap faq">
-          {FAQ.map((f) => (
-            <section key={f.q}>
-              <h2>{f.q}</h2>
-              <p>{f.a}</p>
-              {"src" in f && f.src ? <p className="src">{f.src}</p> : null}
-            </section>
-          ))}
+          <FaqListe faq={FAQ} niveau={2} />
           <p className="maj">Updated on {dateLongue(DATE_PAGE.comparateur, "en")}. Data: FOPH (OFSP), 2027 premiums and 2027 premium regions.</p>
         </div>
       </main>

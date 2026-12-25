@@ -49,7 +49,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "How does Urssaf calculate the contribution?",
-    a: ["The calculator applies the 2026 Urssaf rate of 8% to your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027). For example, for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", ...(RESERVE ? [RESERVE] : [])],
+    a: ["The calculator applies the 2026 Urssaf rate of 8% to your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027): for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", ...(RESERVE ? [RESERVE] : [])],
     src: <>Source: Urssaf, “Travail en Suisse : déclarer vos revenus” (Working in Switzerland: declaring your income).</>,
   },
   {

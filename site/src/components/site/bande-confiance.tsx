@@ -3,14 +3,11 @@
    l'emplacement « avis » reste vide tant que NEXT_PUBLIC_TRUSTPILOT_URL et la note de src/data/avis.json manquent.
    Composant serveur : ne pas l'importer depuis un composant client. */
 import type { ReactNode } from "react";
-import { JsonLd } from "@/components/site/json-ld";
 import { AVIS_VALIDES, CONFIANCE } from "@/lib/confiance";
-import { avisJsonLd } from "@/lib/confiance-core";
 import { dateCh } from "@/lib/dates";
 import { DATE_PRIMES } from "@/lib/date-primes";
 import { LU_LE } from "@/lib/garanties-pj";
 import { outils } from "@/lib/nav";
-import { ORG_ID } from "@/lib/jsonld";
 import type { Locale } from "@/lib/i18n";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
@@ -97,7 +94,7 @@ function Etoiles({ note }: { note: number }) {
   );
 }
 
-/* Note réelle relevée chez la source, avec le nombre d'avis et la date du relevé ; rien sans configuration complète
+/* Note réelle relevée chez la source, avec la date du relevé (jamais le nombre d'avis ni de note agrégée en JSON-LD, 25.12.2026) ; rien sans configuration complète
    ni sous NOMBRE_MIN_AVIS avis (src/lib/confiance-core.ts). */
 function AvisSource({ locale }: { locale: Locale }) {
   const v = AVIS_VALIDES;
@@ -107,7 +104,7 @@ function AvisSource({ locale }: { locale: Locale }) {
     <li className="confiance-avis">
       <Etoiles note={v.note} />
       <a href={v.url} rel="noopener">
-        <b>{noteTxt(v.note, locale)}{fr ? `${N}/${N}5` : "/5"}</b> {fr ? `sur ${v.source}, ${nombre(v.nombre, locale)} avis` : `on ${v.source}, ${nombre(v.nombre, locale)} reviews`}
+        <b>{noteTxt(v.note, locale)}{fr ? `${N}/${N}5` : "/5"}</b> {fr ? `sur ${v.source}` : `on ${v.source}`}
         <span className="confiance-date">{fr ? ` (relevé le ${dateCh(v.date)})` : ` (as of ${dateCh(v.date)})`}</span>
       </a>
     </li>
@@ -115,7 +112,6 @@ function AvisSource({ locale }: { locale: Locale }) {
 }
 
 export function BandeConfiance({ locale = "fr", signaux = TOUS, compacte = false }: { locale?: Locale; signaux?: Signal[]; compacte?: boolean }) {
-  const ld = avisJsonLd(AVIS_VALIDES, ORG_ID);
   const liste = (
     <ul className="confiance-liste" aria-label={locale === "fr" ? "Repères" : "Key facts"}>
       <AvisSource locale={locale} />
@@ -129,7 +125,6 @@ export function BandeConfiance({ locale = "fr", signaux = TOUS, compacte = false
   );
   return (
     <>
-      {ld && !compacte ? <JsonLd data={ld} /> : null}
       {compacte ? (
         <div className="confiance confiance-compacte">{liste}</div>
       ) : (

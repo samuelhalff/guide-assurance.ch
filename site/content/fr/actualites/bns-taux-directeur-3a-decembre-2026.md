@@ -13,7 +13,7 @@ faq:
   - q: "La décision de la BNS du 10 décembre 2026 modifie-t-elle les taux des comptes 3a ?"
     a: "La décision de la BNS du 10 décembre 2026 maintient le taux directeur à 0 %. Les taux des comptes 3a publiés par les établissements n'ont pas changé dans les relevés jusqu'au 7 décembre 2026. Les taux restent compris entre 0,05 % et 0,65 % selon les conditions appliquées."
   - q: "Quel est le taux directeur de la BNS après la décision de décembre 2026 ?"
-    a: "Après la décision du 10 décembre 2026, le taux directeur de la Banque nationale suisse demeure fixé à 0 %. Ce taux s'applique aux avoirs à vue détenus par les banques à la BNS jusqu'à un certain seuil, au-delà duquel un taux inférieur de 25 points de base est appliqué."
+    a: "0 %, inchangé après la décision du 10 décembre 2026. Ce taux s'applique aux avoirs à vue détenus par les banques à la BNS jusqu'à un certain seuil, au-delà duquel un taux inférieur de 25 points de base est appliqué."
   - q: "Comment évolue l'inflation en Suisse selon la BNS ?"
     a: "L'inflation a augmenté en Suisse, passant de 0,8 % en août à 1,4 % en novembre 2026. La BNS prévoit une inflation moyenne annuelle de 0,7 % pour 2026, puis de 0,9 % pour 2027 et 2028. Ces prévisions supposent un taux directeur maintenu à 0 %."
   - q: "Quelles sont les perspectives économiques pour la Suisse en 2027 ?"

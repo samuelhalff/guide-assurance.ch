@@ -62,7 +62,7 @@ const TAUX = {
       },
       {
         q: `Peut-on changer de banque pour son 3a${N}?`,
-        a: "Oui, en demandant le transfert direct de l’avoir à la nouvelle fondation 3a. Le retrait en espèces n’est possible que dans les cas prévus par l’art. 3 OPP 3 (retraite, achat du logement, départ définitif, début d’une activité à son compte, invalidité). Même si la tenue du compte est gratuite, la banque peut facturer le transfert. Consultez la rubrique « Frais » de chaque compte.",
+        a: "Oui, en demandant le transfert direct de l’avoir à la nouvelle fondation 3a. Le retrait en espèces n’est possible que dans les cas prévus par l’art. 3 OPP 3 (retraite, achat du logement, départ définitif, début d’une activité à son compte, invalidité). Même si la tenue du compte est gratuite, la banque peut facturer le transfert (rubrique « Frais » de chaque compte).",
       },
       {
         q: `Pourquoi les solutions 3a en titres sont-elles présentées à part${N}?`,
@@ -70,11 +70,11 @@ const TAUX = {
       },
       {
         q: `Que coûte un compte 3a ou une solution en titres${N}?`,
-        a: `${tenue.fr} D’après les documents consultés ${FRAIS_COMPTES_LUS.fr}, certaines banques facturent le transfert vers un autre prestataire ou la clôture, de 50 à 120 CHF. Pour les solutions en titres, le coût annuel publié va de 0 à près de 1 % de l’avoir, selon que les frais des fonds sont compris ou s’ajoutent. Ce qu’un chiffre couvre change d’un fournisseur à l’autre, d’où la colonne qui le précise.`,
+        a: `${tenue.fr} D’après les documents consultés ${FRAIS_COMPTES_LUS.fr}, certaines banques facturent le transfert vers un autre prestataire ou la clôture, de 50 à 120 CHF. Pour les solutions en titres, le coût annuel publié va de 0 à près de 1 % de l’avoir, selon que les frais des fonds sont compris ou s’ajoutent. Ce que couvre chaque chiffre est précisé dans sa colonne.`,
       },
       {
         q: `D’où viennent ces taux${N}?`,
-        a: `Les taux proviennent des pages officielles des banques et de leurs fiches de taux, relevées chaque lundi, la dernière fois le ${RELEVE}${reprises3a("fr")}. ${phraseChangements3a("fr")} Les frais viennent des grilles tarifaires et des pages produits des fournisseurs, consultées ${FRAIS_COMPTES_LUS.fr} pour les comptes et ${titresLus("fr")} pour les solutions en titres, puis contrôlées chaque mois. Nous ne reprenons aucun chiffre d’un autre site. Aucun fournisseur ne paie pour figurer ici, et l’ordre suit le critère indiqué au-dessus de chaque liste.`,
+        a: `Les taux proviennent des pages officielles des banques et de leurs fiches de taux, relevées chaque lundi, la dernière fois le ${RELEVE}${reprises3a("fr")}. ${phraseChangements3a("fr")} Les frais viennent des grilles tarifaires et des pages produits des fournisseurs, consultées ${FRAIS_COMPTES_LUS.fr} pour les comptes et ${titresLus("fr")} pour les solutions en titres, puis contrôlées chaque mois ; aucun chiffre n’est repris d’un autre site. Aucun fournisseur ne paie pour figurer ici, et l’ordre suit le critère indiqué au-dessus de chaque liste.`,
       },
     ] as Faq[],
     maj: `Taux relevés le ${RELEVE}${reprises3a("fr")} sur les pages des banques (date de chaque banque sur sa ligne), frais des comptes lus ${FRAIS_COMPTES_LUS.fr} et des solutions en titres ${titresLus("fr")} sur les grilles tarifaires des fournisseurs. Ces chiffres peuvent changer et seul le site du fournisseur fait foi.`,
@@ -113,7 +113,7 @@ const TAUX = {
       },
       {
         q: "Can you move your 3a to another bank?",
-        a: "Yes, by asking for a direct transfer of the balance to the new 3a foundation. A cash withdrawal is only possible in the cases listed in art. 3 OPP 3 (retirement, buying your home, leaving Switzerland for good, becoming self-employed, disability). Even if there is no account fee, the bank may charge for the transfer. Check “Fees” for each account.",
+        a: "Yes, by asking for a direct transfer of the balance to the new 3a foundation. A cash withdrawal is only possible in the cases listed in art. 3 OPP 3 (retirement, buying your home, leaving Switzerland for good, becoming self-employed, disability). Even if there is no account fee, the bank may charge for the transfer (see “Fees” for each account).",
       },
       {
         q: "Why are 3a securities solutions shown separately?",
@@ -121,11 +121,11 @@ const TAUX = {
       },
       {
         q: "What does a 3a account or a securities solution cost?",
-        a: `${tenue.en} According to the documents checked ${FRAIS_COMPTES_LUS.en}, some banks charge CHF 50 to 120 for a transfer to another provider or a closure. For securities solutions, the published annual cost ranges from 0% to nearly 1% of the balance, depending on whether fund costs are included or added. What a figure covers differs between providers, hence the column that spells it out.`,
+        a: `${tenue.en} According to the documents checked ${FRAIS_COMPTES_LUS.en}, some banks charge CHF 50 to 120 for a transfer to another provider or a closure. For securities solutions, the published annual cost ranges from 0% to nearly 1% of the balance, depending on whether fund costs are included or added. What each figure covers is stated in its column.`,
       },
       {
         q: "Where do these rates come from?",
-        a: `Rates come from the banks’ official pages and rate sheets, read every Monday, most recently on ${RELEVE}${reprises3a("en")}. ${phraseChangements3a("en")} Fees come from the providers’ price lists and product pages, read ${FRAIS_COMPTES_LUS.en} for the accounts and ${titresLus("en")} for the securities solutions, then checked every month. We do not take any figure from another website. No provider pays to be listed here, and the order follows the criterion stated above each list.`,
+        a: `Rates come from the banks’ official pages and rate sheets, read every Monday, most recently on ${RELEVE}${reprises3a("en")}. ${phraseChangements3a("en")} Fees come from the providers’ price lists and product pages, read ${FRAIS_COMPTES_LUS.en} for the accounts and ${titresLus("en")} for the securities solutions, then checked every month; no figure is taken from another website. No provider pays to be listed here, and the order follows the criterion stated above each list.`,
       },
     ] as Faq[],
     maj: `Rates read on ${RELEVE}${reprises3a("en")} on the banks’ pages (each bank’s date on its row), account fees read ${FRAIS_COMPTES_LUS.en} and securities fees ${titresLus("en")} on the providers’ price lists. These figures can change, and the provider’s website is authoritative.`,

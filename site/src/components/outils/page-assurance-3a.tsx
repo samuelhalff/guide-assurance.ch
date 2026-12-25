@@ -112,8 +112,8 @@ const TXT = {
       {
         q: `Peut-on récupérer son argent avant l’échéance d’une assurance 3a${T}?`,
         a: [
-          "En 3a, l’avoir ne peut sortir que dans les cas prévus par l’art. 3 OPP 3 : retraite au plus tôt 5 ans avant l’âge de référence, achat du logement, départ définitif de Suisse, début d’une activité indépendante ou rente entière d’invalidité. Le transfert vers une banque ou un autre assureur reste possible.",
-          "Dans ces cas, l’assureur verse la valeur de rachat. Elle se calcule sur la réserve du contrat, moins les frais d’acquisition non encore amortis et une éventuelle déduction pour risque de taux (circulaire FINMA 2024/2). Les premières années, elle peut donc être inférieure aux primes payées.",
+          "Non, sauf dans les cas prévus par l’art. 3 OPP 3 : retraite au plus tôt 5 ans avant l’âge de référence, achat du logement, départ définitif de Suisse, début d’une activité indépendante ou rente entière d’invalidité ; le transfert vers une banque ou un autre assureur reste possible.",
+          "L’assureur verse alors la valeur de rachat : la réserve du contrat, moins les frais d’acquisition non encore amortis et une éventuelle déduction pour risque de taux (circulaire FINMA 2024/2). Les premières années, elle peut donc être inférieure aux primes payées.",
         ],
         src: <>Sources : <a href={SRC.opp3a3}>OPP 3, art. 3</a> ; <a href={SRC.finma}>FINMA, circulaire 2024/2</a> ; <a href={SRC.lca91}>LCA, art. 91</a>.</>,
       },
@@ -198,8 +198,8 @@ const TXT = {
       {
         q: "Can you get your money back before a 3a insurance policy matures?",
         a: [
-          "In 3a, the money can only leave in the cases listed in art. 3 OPP 3: retirement at the earliest 5 years before the reference age, buying your home, leaving Switzerland for good, becoming self-employed or a full disability pension. A transfer to a bank or another insurer remains possible.",
-          "In those cases, the insurer pays the surrender value. It is based on the policy reserve, minus acquisition costs not yet amortised and a possible deduction for interest-rate risk (FINMA circular 2024/2). In the first years it can therefore be lower than the premiums paid.",
+          "No, except in the cases listed in art. 3 OPP 3: retirement at the earliest 5 years before the reference age, buying your home, leaving Switzerland for good, becoming self-employed or a full disability pension; a transfer to a bank or another insurer remains possible.",
+          "The insurer then pays the surrender value: the policy reserve, minus acquisition costs not yet amortised and a possible deduction for interest-rate risk (FINMA circular 2024/2). In the first years it can therefore be lower than the premiums paid.",
         ],
         src: <>Sources: <a href={SRC.opp3a3}>OPP 3, art. 3</a>; <a href={SRC.finma}>FINMA, circular 2024/2</a>; <a href={SRC.lca91}>LCA, art. 91</a>.</>,
       },

@@ -1,6 +1,6 @@
 /* node --no-warnings tests/confiance.test.mts
-   Bande de confiance : chiffres comptés dans les données, emplacement des avis vide par défaut, note JSON-LD
-   seulement avec une adresse configurée, des chiffres complets et au moins 10 avis (seuil unique NOMBRE_MIN_AVIS). */
+   Bande de confiance : chiffres comptés dans les données, emplacement des avis vide par défaut ;
+   note affichée seulement avec une adresse configurée et au moins 10 avis ; jamais de JSON-LD de note ni de nombre d'avis. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as C from "../src/lib/confiance-core.ts";
@@ -38,11 +38,11 @@ ok(() => assert.ok(C.avisAffichables({ ...plein, nombre: 10, note: 3.2 }, URL_),
 ok(() => assert.equal(C.avisAffichables({ ...plein, note: 6 }, URL_), null, "note hors échelle"));
 ok(() => assert.equal(C.avisAffichables({ ...plein, date: null }, URL_), null, "date du relevé obligatoire"));
 
-/* JSON-LD : jamais sans avis valides, jamais sous 10 avis. */
-ok(() => assert.equal(C.avisJsonLd(null, "x"), null));
-ok(() => assert.equal(C.avisJsonLd(C.avisAffichables({ ...plein, nombre: 9 }, URL_), "x"), null, "9 avis : pas de JSON-LD"));
-const ld = C.avisJsonLd(C.avisAffichables({ ...plein, nombre: 10 }, URL_), "https://guide-assurance.ch/#organization");
-ok(() => assert.equal(ld?.aggregateRating.ratingCount, 10));
-ok(() => assert.equal(ld?.aggregateRating.ratingValue, 4.6));
+/* Ni aggregateRating ni nombre d'avis, nulle part (règle du 25.12.2026). */
+ok(() => assert.equal("avisJsonLd" in C, false));
+for (const f of ["../src/components/site/bande-confiance.tsx", "../src/lib/jsonld.ts", "../src/lib/jsonld-accueil.ts"]) {
+  const src = readFileSync(new URL(f, import.meta.url), "utf8");
+  ok(() => assert.equal(/aggregateRating|reviewCount|ratingCount|v\.nombre/.test(src), false, f));
+}
 
 console.log(`confiance : ${n} vérifications OK`);

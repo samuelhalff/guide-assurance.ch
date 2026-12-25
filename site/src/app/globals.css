@@ -35,6 +35,7 @@
   --color-bande-surface: var(--bande-surface);
   --color-bande-filet: var(--bande-filet);
   --color-foret-trait: var(--foret-trait);
+  --color-succes: var(--succes);
   --color-bande-texte: var(--bande-texte);
   --color-bande-titre: var(--bande-titre);
   --color-bande-texte-2: var(--bande-texte-2);
@@ -128,6 +129,7 @@
   --lac-encre: #1C5C88;
   --foret: #D6E7CA;
   --foret-trait: #B7D2A6;
+  --succes: #2E7D4F;
   --ocre: #D9953C;
   --bande: #1A1C19;
   --bande-surface: #22251F;
@@ -212,6 +214,7 @@
   --lac-encre: #8FC3EA;
   --foret: #263322;
   --foret-trait: #34452E;
+  --succes: #6FCF97;
   --ocre: #E0A452;
   --bande: #1B1E1A;
   --bande-surface: #232722;

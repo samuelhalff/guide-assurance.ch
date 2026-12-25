@@ -272,5 +272,17 @@ eq('attributionLue sans canal', M.attributionLue(JSON.stringify({ page_arrivee: 
   eq('politique : pas de signaux sans cookie après refus', /signaux sans cookie|cookie-free signals/.test(pol), false);
   eq('politique : rien après refus (FR, EN)', /second outil ne reçoit plus rien/.test(pol) && /second tool receives nothing more/.test(pol), true);
 }
+/* Règle du 25.12.2026 : après « Refuser », PostHog ne se charge pas et, s'il l'était, cesse d'envoyer (opt-out). */
+{
+  const a = readFileSync(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');
+  const demarrer = a.slice(a.indexOf('export async function demarrerPostHog'), a.indexOf('const replayVoulu'));
+  eq('PostHog : pas de chargement après refus', /if \(lireChoix\(\) === "non"\) \{\s*couperPostHog\(\);\s*return;/.test(demarrer) && demarrer.indexOf('couperPostHog') < demarrer.indexOf('initPostHog'), true);
+  eq('PostHog : opt-out si déjà chargé', /function couperPostHog\(\)[\s\S]{0,300}opt_out_capturing\(\)/.test(a), true);
+  const ecrire = a.slice(a.indexOf('export function ecrireChoix'), a.indexOf('let modeSite'));
+  eq('PostHog : coupé au clic sur Refuser', ecrire.includes('couperPostHog()'), true);
+  const suivre = a.slice(a.indexOf('export function suivre'), a.indexOf('export function suivre') + 400);
+  eq('PostHog : aucun événement après refus', /const refuse = lireChoix\(\) === "non";\s*if \(refuse\) return;/.test(suivre), true);
+  eq('PostHog : refus pendant le chargement', /if \(lireChoix\(\) === "non"\) return couperPostHog\(\);/.test(a), true);
+}
 console.log(ko ? `${ko}/${n} échecs` : `mesure : ${n} vérifications OK`);
 if (ko) process.exit(1);

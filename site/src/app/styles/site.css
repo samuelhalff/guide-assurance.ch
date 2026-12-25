@@ -231,3 +231,28 @@
   h1, h2, h3 { text-wrap: balance; }
   p, li, dd { text-wrap: pretty; }
 }
+
+/* Accordéon des FAQ (components/site/faq-liste.tsx) : rangées pleine largeur sur un filet fin, chevron, 48 px au moins.
+   Le focus visible vient de la règle globale :focus-visible. Ouverture douce seulement si le navigateur sait animer
+   <details> et si le visiteur accepte le mouvement. */
+@layer components {
+  .faq-liste { border-top: 1px solid var(--filet); margin-top: var(--s3); }
+  .faq-liste .faq-item { border-bottom: 1px solid var(--filet); max-width: none; margin: 0; }
+  .faq-liste .faq-question { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 48px; padding-block: var(--s3); cursor: pointer; list-style: none; }
+  .faq-liste .faq-question::-webkit-details-marker { display: none; }
+  .faq-liste .faq-question > :is(h2, h3) { font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: 0; margin: 0; color: var(--encre); }
+  .faq-liste .faq-question:hover > :is(h2, h3) { color: var(--sentier-lien); }
+  .faq-liste .faq-chevron { width: 16px; height: 16px; flex: none; color: var(--encre-2); transition: transform .2s ease; }
+  .faq-liste .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+  .faq-liste .faq-reponse { max-width: 68ch; padding-bottom: var(--s4); }
+  .faq-liste .faq-reponse p { margin: 0 0 var(--s3); }
+  .faq-liste .faq-reponse p:last-child { margin-bottom: 0; }
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-liste .faq-item { interpolate-size: allow-keywords; }
+      .faq-liste .faq-item::details-content { height: 0; overflow: clip; transition: height .2s ease, content-visibility .2s allow-discrete; }
+      .faq-liste .faq-item[open]::details-content { height: auto; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .faq-liste .faq-chevron { transition: none; } }
+}

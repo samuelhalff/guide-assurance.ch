@@ -107,7 +107,7 @@
   .champ-court { max-width: 11em; }
   .champ-court [data-slot="input"] { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
   .lieu-trouve { font: 600 16px var(--narrow); margin: 0 0 var(--s4); color: var(--encre); }
-  .lieu-trouve::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2E7D4F; margin-right: 8px; vertical-align: 2px; }
+  .lieu-trouve::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--succes); margin-right: 8px; vertical-align: 2px; }
   .choix-lieu { margin-bottom: var(--s4); }
   .pastilles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: var(--s1) 0 var(--s2); }
   .pastilles-2 { grid-template-columns: 1fr 1fr; }
@@ -173,8 +173,7 @@
   .outil-comparateur .personne .case { margin-bottom: var(--s3); }
   .ajouter-personne { margin: 0 0 var(--s3); }
   .avec-coche { position: relative; }
-  .coche-ok { position: absolute; right: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: #2E7D4F; }
-  :root.dark .coche-ok { color: #6FCF97; }
+  .coche-ok { position: absolute; right: 12px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--succes); }
   table.primes-liste { display: none; }
   /* Deux parties de tableau autour du bloc « Recevoir des offres » : largeurs fixes par colonne pour qu'elles s'alignent. */
   /* Sans colonne « Redistribution » (même montant sur chaque ligne, rappelé dans l'en-tête « Total ») : le tableau tient dans sa colonne. */
@@ -238,7 +237,6 @@
 
   /* FAQ en bas de page */
   .faq { margin-top: var(--s7); padding-block: var(--s7); border-top: 1px solid var(--filet); }
-  .faq section { max-width: 68ch; margin-bottom: var(--s6); }
   .faq h2 { margin-bottom: var(--s3); }
   .faq p { margin: 0 0 var(--s3); }
   .faq .src { font: 16px var(--narrow); color: var(--encre-2); }

@@ -134,4 +134,16 @@ for (const locale of ["fr", "en"] as const) {
   });
 }
 
+/* Unité visuelle (25.12.2026) : aucune couleur brute dans les feuilles du site, tout passe par les jetons de globals.css.
+   Exceptions : dégradés de l'illustration de l'accueil (accueil.css, .paysage) et palette autonome du widget (widget.css). */
+{
+  const dossier = new URL("../src/app/styles/", import.meta.url);
+  for (const f of ["actualites", "assistant", "confiance", "controles", "demande", "donnees", "guide", "idees", "outils-3a", "outils-libre-passage", "outils-menage-pj", "outils", "site", "tableaux"]) {
+    n++;
+    const css = readFileSync(new URL(`${f}.css`, dossier), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const brut = css.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\((?!0 0 0 \/)[^)]*\)/g);
+    assert.equal(brut, null, `${f}.css : couleur hors jetons ${brut}`);
+  }
+}
+
 console.log(`composants : ${n} tests OK`);
