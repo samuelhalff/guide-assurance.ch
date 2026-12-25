@@ -23,17 +23,20 @@ const rendu = (el: ReactElement) => renderToStaticMarkup(el);
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 
 t("simulateur : le champ revenu transmet la saisie telle quelle et signale un format refusé", () => {
-  for (const saisie of ["30000,50", "30000-50", "30 000 + 500", "60'000.25"]) {
+  for (const saisie of ["30000,50", "30000-50", "30 000 + 500", "60'000.25", "12345678901234567890 + 500"]) {
     let recu: string | null = null;
     const el = ChampRevenu({ id: "r", aide: "a", valeur: "", onValeur: (v) => (recu = v) }) as ReactElement<{ onChange: (e: { target: { value: string } }) => void }>;
     el.props.onChange({ target: { value: saisie } });
     assert.strictEqual(recu, saisie, `gestionnaire de saisie : ${saisie}`);
   }
-  for (const [valeur, invalide] of [["30000,50", false], ["30'000.50", false], ["30000-50", true], ["30 000 + 500", true], ["CHF 55000", true]] as const) {
+  for (const [valeur, invalide] of [["30000,50", false], ["30'000.50", false], ["30000-50", true], ["30 000 + 500", true], ["CHF 55000", true], ["12345678901234567890 + 500", true]] as const) {
     const html = rendu(h(ChampRevenu, { id: "r", aide: "a", valeur, onValeur: () => {} }));
     assert.strictEqual(/aria-invalid="true"/.test(html), invalide, valeur);
   }
   const simu = src("components/outils/simulateur-frontalier.tsx");
+  /* Aucun champ du simulateur ne tronque ni ne filtre la saisie avant de la juger. */
+  assert.doesNotMatch(simu, /maxLength=/, "pas de troncature par le navigateur");
+  for (const h of simu.match(/onChange=\{\(e\) => [^\n]*\}/g) ?? []) assert.doesNotMatch(h, /\.slice\(|\.replace\(/, h);
   assert.match(simu, /<ChampRevenu id=\{`sf-r-\$\{p\.id\}`\}/, "le simulateur utilise ChampRevenu");
 });
 

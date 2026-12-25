@@ -351,14 +351,13 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                       <Input
                         id={`sf-n-${p.id}`}
                         inputMode="numeric"
-                        maxLength={4}
                         placeholder={p.enfant ? "2016" : "1988"}
                         value={p.naissance}
                         aria-describedby={`sf-cl-${p.id}`}
                         aria-invalid={p.erreur || undefined}
                         onFocus={() => setQuittes((q) => q.filter((x) => x !== p.id))}
                         onBlur={() => setQuittes((q) => (q.includes(p.id) ? q : [...q, p.id]))}
-                        onChange={(e) => maj(p.id, { naissance: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                        onChange={(e) => maj(p.id, { naissance: e.target.value.trim() })}
                       />
                     </div>
                     {frontalier ? (
@@ -414,7 +413,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <Depliable className="taux-change" titre={<>{t.change}{isEn ? ": " : `${T}: `}{tx.replace(".", isEn ? "." : ",")}</>}>
               <div className="champ">
                 <label htmlFor="sf-tx">{t.changeLabel}</label>
-                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value.slice(0, 8))} />
+                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value)} />
                 <span className="aide" id="sf-tx-aide">{tauxLu === null ? t.tauxInvalide : t.changeAide}</span>
               </div>
             </Depliable>
@@ -504,7 +503,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
   );
 }
 
-/* Champ du revenu : la saisie est gardée telle quelle (F.filtrerMontant ne borne que la longueur) et jugée par
+/* Champ du revenu : la saisie est gardée telle quelle, sans troncature ni filtre, et jugée entière par
    F.lireMontant ; un format non admis est signalé, jamais réinterprété. Composant sans état, testé
    (tests/composants.test.mts). */
 export function ChampRevenu({ id, aide, valeur, onValeur }: { id: string; aide: string; valeur: string; onValeur: (v: string) => void }) {
@@ -516,7 +515,7 @@ export function ChampRevenu({ id, aide, valeur, onValeur }: { id: string; aide: 
       value={valeur}
       aria-describedby={aide}
       aria-invalid={(valeur.trim() !== "" && F.lireMontant(valeur) === null) || undefined}
-      onChange={(e) => onValeur(F.filtrerMontant(e.target.value))}
+      onChange={(e) => onValeur(e.target.value)}
     />
   );
 }

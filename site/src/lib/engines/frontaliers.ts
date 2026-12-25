@@ -133,6 +133,8 @@ export function comparerFoyer(data: DonneesPrimes, f: FoyerPersonnes) {
    60’000), puis une virgule ou un point et une ou deux décimales (30000,50 ; 30'000.50). Toute autre saisie (60.000,
    30000-50, 30 000 + 500, 1,234,567, CHF 55000) est refusée telle quelle, jamais réinterprétée. */
 const RE_MONTANT = /^(?:\d{1,3}(?:[ \u00a0\u202f'\u2019]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/;
+/* La saisie est jugée entière, telle que tapée : jamais tronquée ni filtrée avant (une suite « + 500 » derrière un montant
+   valide fait refuser le tout). */
 export function lireMontant(s: string): number | null {
   const brut = String(s).trim();
   const m = RE_MONTANT.exec(brut);
@@ -140,8 +142,6 @@ export function lireMontant(s: string): number | null {
   const v = parseFloat(brut.replace(/[ \u00a0\u202f'\u2019]/g, '').replace(',', '.'));
   return Number.isFinite(v) ? v : null;
 }
-/* Saisie du champ revenu : gardée telle quelle (seule la longueur est bornée), pour que lireMontant juge l'original. */
-export const filtrerMontant = (s: string) => String(s).slice(0, 20);
 /* Taux de change : francs pour un euro, règle propre (un chiffre, puis jusqu'à quatre décimales après une virgule ou un
    point : 0,93 ; 0.9351), bornes larges 0,5 à 2. */
 export function lireTaux(s: string): number | null {

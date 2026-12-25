@@ -150,7 +150,10 @@ t('revenu avec espaces et apostrophes', () => {
   assert.strictEqual(F.lireMontant("60 000"), 60000); assert.strictEqual(F.lireMontant("60'000"), 60000);
   assert.strictEqual(F.lireMontant(''), null); assert.strictEqual(F.lireMontant(' '), null); assert.strictEqual(F.lireMontant('abc'), null);
   /* Saisie réelle (filtre de frappe puis lecture) : les décimales ne sont jamais collées aux francs. */
-  const saisie = (x: string) => F.lireMontant(F.filtrerMontant(x));
+  const saisie = (x: string) => F.lireMontant(x);
+  /* Saisie jugée entière : un long préfixe valide suivi de « + 500 » est refusé, jamais tronqué en montant valide. */
+  for (const x of ['12345678901234567890 + 500', "123'456'789'012'345'678 + 500", '1234567890123456789012345.5 + 1']) assert.strictEqual(saisie(x), null, x);
+  assert.strictEqual(F.lireTaux('0.9351 + 1'), null);
   assert.strictEqual(saisie('30000,50'), 30000.5); assert.strictEqual(saisie('30000.50'), 30000.5);
   assert.strictEqual(saisie("30'000.50"), 30000.5); assert.strictEqual(saisie('30’000,5'), 30000.5); assert.strictEqual(saisie('30 000,50'), 30000.5);
   assert.strictEqual(saisie('55000'), 55000); assert.strictEqual(saisie(' 55000 '), 55000);
