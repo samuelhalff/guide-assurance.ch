@@ -24,6 +24,8 @@
 //  J. Comparateur : la réponse « jusqu'à quand résilier » (visible et JSON-LD) donne le changement au 1er juillet et sa
 //     condition (CONDITION_JUILLET) quand il précède le prochain 1er janvier ; le premier champ du comparateur précède la
 //     phrase de confidentialité et le partage ; la source des primes (priminfo.admin.ch) est un lien visible.
+//  K. Sources à côté des chiffres : l'exemple chiffré du foyer frontalier cite le fichier Prämien_EU de l'OFSP et sa date ;
+//     le cartouche de l'accueil lie priminfo.admin.ch et Fedlex.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -38,8 +40,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers', RI = 'I. plafonds 3a', RJ = 'J. comparateur', RK = 'K. sources des chiffres';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH, RI, RJ, RK];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -292,6 +294,19 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     if (champ < 0 || (prive >= 0 && prive < champ) || (partage >= 0 && partage < champ)) ko(RJ, url, 'le premier champ ne précède pas la confidentialité et le partage');
     if (![...p.hrefs].some((h) => /^https:\/\/www\.priminfo\.admin\.ch\//.test(h))) ko(RJ, url, 'aucun lien visible vers priminfo.admin.ch');
   }
+}
+
+/* ---------- K. Sources des chiffres ---------- */
+for (const [url, fourchette] of FOYER.map(([u, f]) => [u, f] as const)) {
+  const p = pages.get(url); if (!p) continue;
+  const m = fourchette.exec(p.texte); if (!m) continue;
+  const autour = p.texte.slice(m.index, m.index + 700);
+  if (!/Prämien_EU (?:du|file of) \d{1,2} /.test(autour)) ko(RK, url, 'exemple du foyer sans la source datée (fichier Prämien_EU de l’OFSP)');
+}
+for (const url of ['/', '/en/']) {
+  const p = pages.get(url); if (!p) continue;
+  if (![...p.hrefs].some((h) => h.startsWith('https://www.priminfo.admin.ch/'))) ko(RK, url, 'aucun lien vers priminfo.admin.ch');
+  if (![...p.hrefs].some((h) => h.startsWith('https://www.fedlex.admin.ch/'))) ko(RK, url, 'aucun lien vers Fedlex');
 }
 
 /* ---------- Bilan ---------- */

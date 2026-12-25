@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sourceExempleFoyer } from "@/lib/frontalier-reserve";
 import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
 import { nombre } from "@/lib/nombres";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
@@ -122,7 +123,7 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS_EN.simulateur,
     chiffre: "6,452 to 26,857",
-    legende: "CHF per year · 2027 LAMal premiums for a household of four living in France: employed cross-border worker without accident cover, spouse not working, children aged 9 and 12",
+    legende: `CHF per year · 2027 LAMal premiums for a household of four living in France: employed cross-border worker without accident cover, spouse not working, children aged 9 and 12 · ${sourceExempleFoyer("en")}`,
     titre: "Cross-border worker: LAMal or French insurance?",
     texte: "This household pays one amount or the other depending on the insurer it chooses. The calculator sets them against the Urssaf contribution due on your income.",
     cta: "Calculate for my household",

@@ -19,7 +19,6 @@ const TXT = {
     form: "Comparer les primes 2027",
     voir: "Voir les primes",
     integrite: "Le site n’affiche aucune publicité et aucun assureur ne paie pour l’ordre des résultats. Les primes 2027 sont celles approuvées par l’OFSP, et le calcul se fait dans votre navigateur.",
-    sources: `Sources${N}: OFSP (primes 2027), Fedlex`,
   },
   en: {
     h1: "Compare your 2027 health insurance premiums",
@@ -27,7 +26,6 @@ const TXT = {
     form: "Compare 2027 premiums",
     voir: "See the premiums",
     integrite: "The site shows no ads, and no insurer pays for the order of the results. The premiums are the 2027 premiums approved by the FOPH, and the calculation runs in your browser.",
-    sources: "Sources: FOPH (2027 premiums), Fedlex",
   },
 } as const;
 
@@ -93,7 +91,13 @@ export function AccueilFeuille({ cartes, saisonInitiale, locale = "fr" }: { cart
           </span>
         </p>
         <Saison initial={saisonInitiale} locale={locale} />
-        <p className="pied-cartouche">{t.sources}</p>
+        {/* Sources du cartouche, en liens directs : primes OFSP (Priminfo) et règle de résiliation (LAMal, art. 7). */}
+        <p className="pied-cartouche">
+          {locale === "en" ? "Sources: " : `Sources${N}: `}
+          <a href={locale === "en" ? "https://www.priminfo.admin.ch/" : "https://www.priminfo.admin.ch/fr/praemien"} rel="noopener">{locale === "en" ? "FOPH (2027 premiums, priminfo.admin.ch)" : "OFSP (primes 2027, priminfo.admin.ch)"}</a>
+          {", "}
+          <a href="https://www.fedlex.admin.ch/eli/cc/1995/1328_1328_1328/fr#art_7" rel="noopener">Fedlex (LAMal, art. 7)</a>
+        </p>
       </div>
     </div>
   );
