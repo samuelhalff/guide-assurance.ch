@@ -9,13 +9,24 @@ function eq(nom: string, got: unknown, exp: unknown) { n++; if (JSON.stringify(g
 function executer(opts: { choix?: string | null; referent?: string; search?: string; dejaVu?: boolean; refusAvantChargement?: boolean; refusMemoire?: boolean; stockageKo?: boolean; charger?: boolean } = {}) {
   const local = new Map<string, string>(opts.choix ? [['ga-consentement', opts.choix]] : []);
   const session = new Map<string, string>(opts.dejaVu ? [['ga-ia-vu', '1']] : []);
-  const stockage = (m: Map<string, string>) => ({ getItem: (k: string) => { if (opts.stockageKo) throw new Error('SecurityError'); return m.get(k) ?? null; }, setItem: (k: string, v: string) => void m.set(k, String(v)) });
+  const stockage = (m: Map<string, string>) => ({
+    getItem: (k: string) => { if (opts.stockageKo) throw new Error('SecurityError'); return m.get(k) ?? null; },
+    setItem: (k: string, v: string) => void m.set(k, String(v)),
+    removeItem: (k: string) => void m.delete(k),
+  });
   const ecoute: (() => void)[] = [];
+  const envois: string[] = [];
+  const capture: ((e: unknown) => void)[] = [];
   const ctx: Record<string, unknown> = {
-    localStorage: stockage(local), sessionStorage: stockage(session), URLSearchParams, URL,
-    location: { search: opts.search ?? '' },
+    localStorage: stockage(local), sessionStorage: stockage(session), URLSearchParams, URL, Response,
+    location: { search: opts.search ?? '', href: 'https://guide-assurance.ch/' },
+    navigator: { sendBeacon: (url: string | URL) => { envois.push(String(url)); return true; } },
+    fetch: async (url: string | URL | Request) => { envois.push(url instanceof Request ? url.url : String(url)); return new Response(); },
     document: { referrer: opts.referent ?? '', readyState: 'loading', createElement: () => ({}), head: { appendChild: (e: { src?: string }) => scripts.push(String(e.src)) } },
-    addEventListener: (_: string, f: () => void) => ecoute.push(f),
+    addEventListener: (type: string, f: () => void, options: unknown) => {
+      if (type === 'load') ecoute.push(f);
+      if (type === 'click' && options === true) capture.push(f);
+    },
     setTimeout: (f: () => void) => f(),
   };
   const scripts: string[] = [];
@@ -26,7 +37,7 @@ function executer(opts: { choix?: string | null; referent?: string; search?: str
   /* Refus en mémoire seulement (stockage refusé, navigation privée) : ecrireChoix pose window.__refusGoogle. */
   if (opts.refusMemoire) ctx.__refusGoogle = true;
   if (opts.charger) for (const f of ecoute) f();
-  return { scripts, dl: (ctx.dataLayer as unknown[]).map((a) => (a && typeof a === 'object' && 'length' in (a as object) ? Array.from(a as ArrayLike<unknown>) : a)), session };
+  return { ctx, capture, envois, scripts, dl: (ctx.dataLayer as unknown[]).map((a) => (a && typeof a === 'object' && 'length' in (a as object) ? Array.from(a as ArrayLike<unknown>) : a)), session };
 }
 const consent = (dl: unknown[], type: string) => dl.filter((a) => Array.isArray(a) && a[0] === 'consent' && a[1] === type).map((a) => (a as unknown[])[2] as Record<string, unknown>);
 
@@ -46,6 +57,45 @@ eq('refus enregistré, GTM présent : rechargement', M.actionRefus(true, true), 
 eq('refus non enregistré, GTM présent : coupure, jamais de rechargement', M.actionRefus(true, false), 'couper');
 eq('refus sans GTM : rien', M.actionRefus(false, false), 'rien');
 eq('navigateur simulé, stockage refusé : la page rechargée redemanderait GTM', executer({ stockageKo: true, charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
+{
+  /* GA4 garde les transports à son démarrage et vide sa file au départ de la page. */
+  await import('./support/resolution.mjs');
+  const { ecrireChoix } = await import('../src/lib/analytics.ts');
+  const { ctx, capture, envois } = executer({ charger: true });
+  const collect = 'https://region1.google-analytics.com/g/collect';
+  const beacon = (ctx.navigator as Navigator).sendBeacon;
+  const envoyer = ctx.fetch as typeof fetch;
+  ctx.google_tag_manager = { 'G-TEST': {} };
+  beacon(collect);
+  eq('avant refus : mesure active', envois, [collect]);
+  for (const f of capture) f({ target: { closest: (s: string) => s === '[data-refus-google]' } });
+  beacon(collect);
+  eq('clic en capture : Google déjà bloqué avant React', envois, [collect]);
+  let rechargements = 0;
+  (ctx.location as Location).reload = () => {
+    rechargements++;
+    eq('GA4 désactivé avant le rechargement', ctx['ga-disable-G-TEST'], true);
+    beacon(new URL(collect), 'en=LCP');
+    void envoyer(new Request(collect, { method: 'POST', body: 'en=user_engagement', keepalive: true }));
+  };
+  const cles = ['window', 'document', 'localStorage', 'sessionStorage'];
+  const avant = Object.getOwnPropertyDescriptors(globalThis);
+  try {
+    for (const k of cles) Object.defineProperty(globalThis, k, { value: ctx[k], configurable: true });
+    ecrireChoix('non');
+  } finally {
+    for (const k of cles) {
+      if (avant[k]) Object.defineProperty(globalThis, k, avant[k]);
+      else Reflect.deleteProperty(globalThis, k);
+    }
+  }
+  eq('refus enregistré avec GTM : un rechargement', rechargements, 1);
+  await envoyer('https://www.googletagmanager.com/gtm.js');
+  await envoyer('https://region1.analytics.google.com/g/collect');
+  beacon('https://eu.i.posthog.com/e/');
+  await envoyer('/api/test?url=' + collect);
+  eq('aucun envoi Google à la sortie, PostHog et le site restent actifs', envois, [collect, 'https://eu.i.posthog.com/e/', '/api/test?url=' + collect]);
+}
 {
   /* Balise GA4 enregistrée après l'initialisation du conteneur : la surveillance lui pose ga-disable. */
   const w: Record<string, unknown> = { google_tag_manager: { 'GTM-TEST': {} }, dataLayer: [] as unknown[] };
