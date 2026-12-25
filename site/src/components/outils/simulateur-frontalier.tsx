@@ -364,15 +364,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
                     {frontalier ? (
                       <div className="champ">
                         <label htmlFor={`sf-r-${p.id}`}>{t.revenu}</label>
-                        <Input
-                          id={`sf-r-${p.id}`}
-                          inputMode="decimal"
-                          placeholder="55000"
-                          value={p.revenu}
-                          aria-describedby={`sf-ra-${p.id}`}
-                          aria-invalid={(p.revenu.trim() !== "" && F.lireMontant(p.revenu) === null) || undefined}
-                          onChange={(e) => maj(p.id, { revenu: F.filtrerMontant(e.target.value) })}
-                        />
+                        <ChampRevenu id={`sf-r-${p.id}`} aide={`sf-ra-${p.id}`} valeur={p.revenu} onValeur={(revenu) => maj(p.id, { revenu })} />
                         <small className="aide-champ" id={`sf-ra-${p.id}`}>{t.enFrancs(txAffiche)}</small>
                       </div>
                     ) : null}
@@ -422,7 +414,7 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
             <Depliable className="taux-change" titre={<>{t.change}{isEn ? ": " : `${T}: `}{tx.replace(".", isEn ? "." : ",")}</>}>
               <div className="champ">
                 <label htmlFor="sf-tx">{t.changeLabel}</label>
-                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5))} />
+                <Input id="sf-tx" inputMode="decimal" value={tx} aria-invalid={tauxLu === null || undefined} aria-describedby="sf-tx-aide" onChange={(e) => setTx(e.target.value.slice(0, 8))} />
                 <span className="aide" id="sf-tx-aide">{tauxLu === null ? t.tauxInvalide : t.changeAide}</span>
               </div>
             </Depliable>
@@ -504,12 +496,36 @@ export function SimulateurFrontalier({ locale = "fr" }: { locale?: Locale }) {
           = texte visible (pas d'aria-label). */}
       {c ? (
         <BarreFlottante locale={locale} visible={barre} className="barre-frontalier">
-          <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-            {t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))}
-          </Button>
+          <ResumeBarre texte={t.barre(chf(c.france.chf), chf(Math.round(c.lamal.min * 12)))} onClick={() => resultatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />
           {offreRappel ? <a data-slot="button" className={buttonVariants({ size: "barre" })} href={lienDemande(locale, "frontaliers")} onClick={prerempli}>{TEXTE_CTA[locale].bouton}</a> : null}
         </BarreFlottante>
       ) : null}
     </>
+  );
+}
+
+/* Champ du revenu : la saisie est gardée telle quelle (F.filtrerMontant ne borne que la longueur) et jugée par
+   F.lireMontant ; un format non admis est signalé, jamais réinterprété. Composant sans état, testé
+   (tests/composants.test.mts). */
+export function ChampRevenu({ id, aide, valeur, onValeur }: { id: string; aide: string; valeur: string; onValeur: (v: string) => void }) {
+  return (
+    <Input
+      id={id}
+      inputMode="decimal"
+      placeholder="55000"
+      value={valeur}
+      aria-describedby={aide}
+      aria-invalid={(valeur.trim() !== "" && F.lireMontant(valeur) === null) || undefined}
+      onChange={(e) => onValeur(F.filtrerMontant(e.target.value))}
+    />
+  );
+}
+
+/* Résumé de la barre du bas : le nom accessible est le texte visible (pas d'aria-label). Testé (tests/composants.test.mts). */
+export function ResumeBarre({ texte, onClick }: { texte: string; onClick: () => void }) {
+  return (
+    <Button type="button" variant="nu" size="texte" className="barre-resume block h-6.5 truncate px-0 py-1 text-left font-semibold leading-[18px] text-encre tabular-nums" onClick={onClick}>
+      {texte}
+    </Button>
   );
 }

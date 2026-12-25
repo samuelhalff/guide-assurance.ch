@@ -94,7 +94,7 @@ export const OffreComparateur = forwardRef<
       confirmerResidence
       /* NPA demandé dans le bloc, prérempli seulement par un NPA que le visiteur a donné (profil.npa, vide sinon) :
          un NPA déduit d'un nom de commune n'est jamais transmis. */
-      npa={{ initial: profil.npa, valider: (v) => (!npaValide(v) ? t.npaFormat : !npaDansRegion(v) ? t.npaRegion : null) }}
+      npa={{ initial: profil.npa, valider: validationNpa(locale, npaDansRegion) }}
       demande={({ habiteSuisse, npa }) => demandeComparateur({ ...profil, npa }, { habiteSuisse }).demande!}
       merciPlus={t.merciPlus}
       evenements={{ vue: "offre_comparateur_vue", envoyee: "offre_comparateur_envoyee" }}
@@ -108,3 +108,8 @@ export const OffreComparateur = forwardRef<
     />
   );
 });
+
+/* NPA du domicile tapé dans le bloc : quatre chiffres (contrat) et dans la région de prime du calcul. Testé
+   (tests/composants.test.mts). */
+export const validationNpa = (locale: Locale, npaDansRegion: (npa: string) => boolean) => (v: string): string | null =>
+  !npaValide(v) ? T[locale].npaFormat : !npaDansRegion(v) ? T[locale].npaRegion : null;

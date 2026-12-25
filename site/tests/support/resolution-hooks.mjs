@@ -16,3 +16,20 @@ export async function resolve(specifier, context, next) {
     return next(avecExtension(new URL(specifier, context.parentURL).href), context);
   return next(specifier, context);
 }
+
+/* Composants .tsx (tests/composants.test.mts) : transpilés par TypeScript (JSX automatique de React), sans autre outil. */
+export async function load(url, context, next) {
+  if (url.startsWith("file:") && url.endsWith(".tsx")) {
+    const ts = (await import("typescript")).default;
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync(fileURLToPath(url), "utf8");
+    const out = ts.transpileModule(source, {
+      fileName: fileURLToPath(url),
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+    });
+    return { format: "module", source: out.outputText, shortCircuit: true };
+  }
+  /* Données JSON importées sans attribut par le code écrit pour Next. */
+  if (url.startsWith("file:") && url.endsWith(".json") && !context.importAttributes?.type) return next(url, { ...context, importAttributes: { ...context.importAttributes, type: "json" } });
+  return next(url, context);
+}
