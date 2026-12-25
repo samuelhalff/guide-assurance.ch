@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as F from "@/lib/engines/frontaliers";
 import * as P from "@/lib/engines/primes";
 import primes from "@/data/primes-eu-fr-2027.json";
-import type { Locale } from "@/lib/i18n";
+import { dateLongue, type Locale } from "@/lib/i18n";
 import { suivre } from "@/lib/analytics";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -108,7 +108,7 @@ const TXT = {
       `Avec l’assurance française, le foyer paie ${n > 1 ? `${n} cotisations, une par frontalier` : "votre cotisation"}${proches ? ", et les proches sans activité sont rattachés sans frais" : ""}.`,
     horsChoix: (l: string) => `Dans les deux cas, ces personnes sont assurées en France par l’activité d’un adulte du foyer${T}: ${l}.`,
     horsCalcul: (l: string) => `Non compté, car son affiliation dépend de sa situation${T}: ${l}.`,
-    provisoire: (l: string) => `Chiffres 2027 provisoires côté français${T}: ${l}.`,
+    provisoire: (l: string) => `Chiffres 2027 provisoires côté français au ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "fr")}, date de notre dernière vérification${T}: ${l}.`,
     caption: (n: number) => `Primes LAMal 2027 du foyer chez chacun des ${n} assureurs, triées de la plus basse à la plus haute.`,
     thAssureur: "Assureur",
     thMois: "CHF / mois",
@@ -183,7 +183,7 @@ const TXT = {
       `With French health insurance, the household pays ${n > 1 ? `${n} contributions, one per cross-border worker` : "your contribution"}${proches ? ", and relatives not in paid work are attached at no cost" : ""}.`,
     horsChoix: (l: string) => `In both cases, these people are covered in France through an adult’s work in France: ${l}.`,
     horsCalcul: (l: string) => `Not counted, because their cover depends on their situation: ${l}.`,
-    provisoire: (l: string) => `Provisional 2027 figures on the French side: ${l}.`,
+    provisoire: (l: string) => `Provisional 2027 figures on the French side as of ${dateLongue(F.PROVISOIRE_VERIFIE_LE, "en")}, the date of our last check: ${l}.`,
     caption: (n: number) => `2027 LAMal premiums for the household with each of the ${n} insurers, sorted from lowest to highest.`,
     thAssureur: "Insurer",
     thMois: "CHF / month",

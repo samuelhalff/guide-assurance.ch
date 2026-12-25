@@ -15,6 +15,9 @@
 //     pas dit aussi, dans la même phrase ou la suivante, ce que transmet une demande de rappel.
 //  G. Subsides : Genève, une phrase qui dit que le subside ne dépend pas de la prime dit aussi qu'il est plafonné à la prime
 //     effective ; Fribourg, le résumé des limites donne la limite propre à la personne seule avec enfant (données).
+//  H. Frontaliers : la réserve sur les chiffres français provisoires (taux, abattement, date de vérification) figure avant
+//     le premier champ du simulateur et dans la ligne du simulateur de llms.txt ; aucune phrase ne dit que le choix engage
+//     tout le foyer sans dire qu'il vaut pour la famille à charge (un conjoint frontalier a son propre droit d'option).
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -29,8 +32,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides';
-const REGLES = [RA, RB, RC, RD, RE, RF, RG];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides', RH = 'H. frontaliers';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG, RH];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -222,6 +225,28 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     const fr = p.texte.match(l === 'fr' ? /À Fribourg, [^]*?(?=\. [A-Z])/ : /In Fribourg, [^]*?(?=\. [A-Z])/)?.[0] ?? '';
     if (!fr.includes(mille(L.seul_avec_enfant, l))) ko(RG, url, `résumé de Fribourg sans la limite de la personne seule avec enfant (${L.seul_avec_enfant})`);
   }
+}
+
+/* ---------- H. Frontaliers ---------- */
+{
+  const ENG = /(?:PROVISOIRE_VERIFIE_LE = ")(\d{4})-(\d\d)-(\d\d)/.exec(readFileSync(new URL('../src/lib/engines/frontaliers.ts', import.meta.url), 'utf8'));
+  const verif = ENG ? `${Number(ENG[3])} ` : '';
+  for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
+    const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
+    const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));
+    const re = l === 'fr' ? /taux de \d+ % et l’abattement de [\d ]+ € [^.]*provisoires au (\d+) / : /\d+% rate and the €[\d,]+ allowance [^.]*provisional as of (?:\w+ )?(\d+) /;
+    const m = re.exec(avant);
+    if (!m) ko(RH, url, 'réserve sur les chiffres français provisoires absente avant le premier champ du simulateur');
+    else if (verif && `${m[1]} ` !== verif) ko(RH, url, `date de vérification affichée ${m[1]}, moteur ${verif}`);
+  }
+  const llms = existsSync(join(OUT, 'llms.txt')) ? readFileSync(join(OUT, 'llms.txt'), 'utf8') : '';
+  const ligne = llms.split('\n').find((x) => x.includes('/simulateur-frontalier/)')) ?? '';
+  if (!/provisoires/.test(ligne)) ko(RH, '/llms.txt', 'ligne du simulateur sans la réserve sur les chiffres provisoires');
+  const TOUT = /engage tout (?:le|votre) foyer|vaut pour votre foyer|binds (?:the|your) whole household|covers your household/i;
+  const NUANCE = /à charge|dependent|propre droit|own option/i;
+  const sources: [string, string][] = [...pages.values()].filter((p) => !p.noindex).map((p) => [p.url, [p.texte, p.description, ...chaines(p.ld)].join(' \n ')]);
+  for (const nom of ['llms.txt', 'llms-full.txt']) { const f = join(OUT, nom); if (existsSync(f)) sources.push(['/' + nom, readFileSync(f, 'utf8')]); }
+  for (const [url, txt] of sources) for (const ph of txt.split(/(?<=[.!?])\s+/)) if (TOUT.test(ph) && !NUANCE.test(ph)) ko(RH, url, `règle du foyer généralisée : « ${ph.slice(0, 160)} »`);
 }
 
 /* ---------- Bilan ---------- */

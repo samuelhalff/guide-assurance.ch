@@ -1,4 +1,5 @@
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
+import { reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -16,6 +17,8 @@ import { DATE_PAGE } from "@/lib/donnees";
 import { dateLongue } from "@/lib/i18n";
 import { OUTILS } from "@/lib/nav";
 
+/* Chiffres français provisoires : dits à côté du simulateur, pas seulement dans la FAQ. */
+const RESERVE = reserveProvisoire(2027, "fr");
 const PATH = OUTILS.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
@@ -111,6 +114,7 @@ export default function Page() {
           </p>
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text="Comparer la LAMal et l’assurance maladie française pour un foyer frontalier, avec les chiffres officiels 2027." />
+          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier />
           <FrontalierOption locale="fr" />
         </div>

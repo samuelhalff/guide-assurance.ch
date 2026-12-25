@@ -11,7 +11,9 @@
 export const PASS: Record<number, number> = { 2018: 39732, 2024: 46368, 2025: 47100, 2026: 48060, 2027: 48900 };
 export const TAUX: Record<number, number> = { 2018: 0.08, 2024: 0.08, 2025: 0.08, 2026: 0.08, 2027: 0.08 };
 /* Ce qui n'est pas encore confirmé par un texte publié, à revérifier avant la mise en ligne */
-const PROVISOIRE: Record<number, string[]> = { 2027: ['taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée', 'PASS 2027 annoncé, arrêté à paraître'] };
+export const PROVISOIRE: Record<number, string[]> = { 2027: ['taux 2027 non confirmé tant que la LFSS 2027 n’est pas votée', 'PASS 2027 annoncé, arrêté à paraître'] };
+/* Date de la dernière vérification des chiffres provisoires (voir l'en-tête), affichée à côté du simulateur et du résultat. */
+export const PROVISOIRE_VERIFIE_LE = "2026-11-23";
 
 export type Cotisation = { base: number; abattement: number; taux: number; cotisation: number; annuelle: number; mensuelle: number; jours: number; provisoire: string[] };
 

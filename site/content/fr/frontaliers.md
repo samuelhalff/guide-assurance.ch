@@ -1,16 +1,16 @@
 ---
 slug: /frontaliers/
 title: "Frontaliers : LAMal ou assurance maladie française ?"
-description: "Un frontalier France-Suisse a 3 mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix, en principe irrévocable, engage tout le foyer."
+description: "Un frontalier France-Suisse a 3 mois pour choisir entre la LAMal et l’assurance maladie française. Ce choix, en principe irrévocable, vaut aussi pour la famille à charge."
 h1: "Frontaliers en Suisse romande : LAMal ou assurance maladie française ?"
 rubrique: situations
-updated: 2026-11-22
+updated: 2026-12-25
 landing:
   action: simulateur
   sujet: frontaliers
   objet: "votre assurance de frontalier"
   service: "Assurance maladie des frontaliers (droit d’option)"
-  reponse: "Vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française. Ce choix est en principe irrévocable et vaut pour votre foyer."
+  reponse: "Vous avez 3 mois dès le début de votre activité en Suisse pour choisir entre la LAMal et l’assurance française. Ce choix est en principe irrévocable et vaut aussi pour les membres de votre famille à charge ; un conjoint lui-même frontalier a son propre droit d’option."
   demandeTitre: "De quoi avez-vous besoin pour simuler ?"
   varieTitre: "Qu’est-ce qui pèse dans le choix ?"
   demande:
@@ -46,7 +46,7 @@ faq:
     a: "Sur priminfo.admin.ch, le calculateur de l’OFSP, en choisissant le pays de résidence. Le simulateur de Guide Assurance reprend ces primes 2027 pour les 13 assureurs proposés aux résidents en France."
 ---
 
-Si vous vivez en France et commencez à travailler en Suisse, vous avez 3 mois dès le début de votre activité pour choisir entre la LAMal suisse et l’assurance maladie française (CLEISS). Ce droit d’option est en principe irrévocable et engage tout votre foyer. Si vous restez dans le système français, vous payez une cotisation à l’Urssaf.
+Si vous vivez en France et commencez à travailler en Suisse, vous avez 3 mois dès le début de votre activité pour choisir entre la LAMal suisse et l’assurance maladie française (CLEISS). Ce droit d’option est en principe irrévocable et vaut aussi pour les membres de votre famille à charge. Un conjoint qui travaille en France ou qui est lui-même frontalier relève de sa propre situation (voir plus bas). Si vous restez dans le système français, vous payez une cotisation à l’Urssaf.
 
 ## Quel délai pour choisir ?
 

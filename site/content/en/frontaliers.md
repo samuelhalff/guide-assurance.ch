@@ -5,13 +5,13 @@ title: "Cross-border workers: LAMal or French insurance?"
 description: "France-Switzerland cross-border workers have 3 months to choose between LAMal and French health insurance. The choice is in principle irrevocable."
 h1: "Cross-border workers: Swiss LAMal or French health insurance?"
 rubrique: situations
-updated: 2026-11-22
+updated: 2026-12-25
 landing:
   action: simulateur
   sujet: frontaliers
   objet: "your cross-border insurance"
   service: "Health insurance for cross-border workers (right of option)"
-  reponse: "You have 3 months from starting work in Switzerland to choose between LAMal and French insurance. The choice is in principle irrevocable and covers your household."
+  reponse: "You have 3 months from starting work in Switzerland to choose between LAMal and French insurance. The choice is in principle irrevocable and also covers your dependent family members; a spouse who is also a cross-border worker has their own option right."
   demandeTitre: "What do you need for the calculator?"
   varieTitre: "What weighs in the choice?"
   demande:
@@ -47,7 +47,7 @@ faq:
     a: "On priminfo.admin.ch, the FOPH (OFSP, Federal Office of Public Health) calculator, by choosing the country of residence. The Guide Assurance calculator uses these 2027 premiums for the 13 insurers offered to residents of France."
 ---
 
-If you live in France and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and binds your whole household. If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
+If you live in France and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and also covers your dependent family members. A spouse who works in France or is also a cross-border worker has their own situation (see below). If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
 
 ## What is the deadline to choose?
 

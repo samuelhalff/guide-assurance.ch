@@ -1,4 +1,5 @@
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
+import { reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -17,6 +18,8 @@ import { dateLongue } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN } from "@/lib/nav";
 
 /* English version of /simulateur-frontalier/: same engine, English interface. */
+/* Chiffres français provisoires : dits à côté du simulateur, pas seulement dans la FAQ. */
+const RESERVE = reserveProvisoire(2027, "en");
 const PATH = OUTILS_EN.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
@@ -117,6 +120,7 @@ export default function Page() {
             title="Cross-border worker: LAMal or French insurance?"
             text="Compare Swiss LAMal and French health insurance for a cross-border household, with the official 2027 figures."
           />
+          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier locale="en" />
           <FrontalierOption locale="en" />
         </div>
