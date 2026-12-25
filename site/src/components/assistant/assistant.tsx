@@ -10,7 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { suivre } from "@/lib/analytics";
-import { DEMANDE, RAPPEL, ecrirePreremplissage, lienDemande } from "@/lib/demande";
+import { DEMANDE, RAPPEL, ecrirePreremplissage, lienDemande, rappelSousCondition } from "@/lib/demande";
 import { PORTE_RAPPEL, RAPPEL_SUJET_DEFAUT } from "@shared/demande/portes-cles";
 import {
   TEXTE_ASSISTANT,
@@ -271,6 +271,7 @@ export function Assistant({ locale = "fr" }: { locale?: "fr" | "en" }) {
                       intro={<p>{t.captureTexte}</p>}
                       bouton={t.captureBouton}
                       demande={() => ({ porte: PORTE_RAPPEL, besoin: [m.captureSujet ?? RAPPEL_SUJET_DEFAUT] })}
+                      confirmerResidence={rappelSousCondition(m.captureSujet)}
                       evenements={{ vue: "assistant_offre_vue", envoyee: "assistant_offre_envoyee" }}
                       complet={{ question: t.captureComplet, texte: t.captureCompletLien, href: m.offre ? lienDemande(locale, m.offre.porte) : DEMANDE[locale], onClick: m.offre ? () => ecrirePreremplissage({ porte: m.offre!.porte, besoin: m.offre!.besoin, npa: m.offre!.npa, birthYear: m.offre!.birthYear, householdSize: m.offre!.householdSize }) : undefined }}
                       masquable

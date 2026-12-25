@@ -25,13 +25,12 @@ import { bornesQuand, champsDetails, erreursDetails, type Details } from "@share
 import { ChampTelephone, verifierTelephone } from "@/components/demande/champ-telephone";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { anneeNaissanceValide, dureeOuverture, emailValide, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
+import { anneeNaissanceValide, dureeOuverture, emailValide, envoyerDemande, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, estPorte, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { Turnstile } from "@/components/demande/turnstile";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Depliable } from "@/components/controle-depliable";
-import { Interrupteur } from "@/components/controle-interrupteur";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -76,6 +75,7 @@ const T = {
       porte: "Choisissez un domaine.",
       besoin: "Choisissez au moins une option.",
       npa: "Entrez un NPA à 4 chiffres.",
+      suisse: "Répondez à cette question pour continuer.",
       annee: `Entrez une année entre 1900 et ${ANNEE}.`,
       personnes: "Choisissez le nombre de personnes.",
       nom: "Entrez votre nom et votre prénom.",
@@ -121,6 +121,7 @@ const T = {
       porte: "Choose an area.",
       besoin: "Choose at least one option.",
       npa: "Enter a 4-digit postcode.",
+      suisse: "Answer this question to continue.",
       annee: `Enter a year between 1900 and ${ANNEE}.`,
       personnes: "Choose the number of people.",
       nom: "Enter your first and last name.",
@@ -207,7 +208,8 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
   const [npa, setNpa] = useState("");
   const [annee, setAnnee] = useState("");
   const [personnes, setPersonnes] = useState<number | null>(null);
-  const [enSuisse, setEnSuisse] = useState(true);
+  /* « J’habite en Suisse » : aucune réponse par défaut ; seule une réponse « Oui » du visiteur déclare la résidence. */
+  const [enSuisse, setEnSuisse] = useState<boolean | null>(null);
   const [nom, setNom] = useState("");
   const [tel, setTel] = useState("");
   const [email, setEmail] = useState("");
@@ -309,7 +311,8 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       else if (!besoin.length) e.besoin = def?.besoinUnique ? t.err.choix : t.err.besoin;
       Object.assign(e, erreursPorte(1));
     }
-    if (n === 2 && enSuisse) {
+    if (n === 2 && enSuisse === null) e.suisse = t.err.suisse;
+    if (n === 2 && enSuisse === true) {
       if (!npaValide(npa)) e.npa = t.err.npa;
       if (profil.annee && (!/^\d{4}$/.test(annee) || !anneeNaissanceValide(Number(annee)))) e.annee = t.err.annee;
       if (profil.personnes && !personnes) e.personnes = t.err.personnes;
@@ -342,7 +345,7 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
       focusErreur();
       return;
     }
-    if (n === 2 && !enSuisse) setEcran("hors-suisse");
+    if (n === 2 && enSuisse === false) setEcran("hors-suisse");
     else setEcran((n + 1) as 2 | 3);
   }
 
@@ -433,7 +436,13 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
     await patienterAvantEnvoi(ouvertA.current);
     corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse: enSuisse === true });
+      if ("refus" in r) {
+        setEcran(2);
+        setErreurs({ suisse: t.err.suisse });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(FUNNEL_EVENTS.envoyee, { porte }, true);
         marquerLead(porte);
@@ -552,11 +561,21 @@ export function FormulaireDemande({ locale, porte: porteAdresse }: { locale: Loc
         {ecran === 2 ? (
           <section aria-labelledby="titre-ecran">
             <h1 id="titre-ecran" ref={titre} tabIndex={-1}>{ETAPES[locale][1]}</h1>
-            <div className="bascule-ligne">
-              <span id="lib-suisse">{RESIDENCE.question[locale]}</span>
-              <Interrupteur checked={enSuisse} onChange={setEnSuisse} labelledBy="lib-suisse" texteOui={t.oui} texteNon={t.non} />
-            </div>
-            {enSuisse ? (
+            <fieldset className={erreurs.suisse ? "groupe-invalide" : undefined} aria-describedby={erreurs.suisse ? "err-suisse" : undefined}>
+              <legend className="legende-champ" id="lib-suisse">{RESIDENCE.question[locale]}</legend>
+              <ChoixBoutons
+                variante="puce"
+                className="puces"
+                name="habite-suisse"
+                labelledBy="lib-suisse"
+                invalid={!!erreurs.suisse}
+                value={enSuisse === null ? null : enSuisse ? "oui" : "non"}
+                onChange={(v) => setEnSuisse(v === "oui")}
+                options={[{ value: "oui", label: t.oui }, { value: "non", label: t.non }]}
+              />
+              <Erreur id="err-suisse" msg={erreurs.suisse} />
+            </fieldset>
+            {enSuisse === true ? (
               <>
                 <div className="champ">
                   <label htmlFor="npa">{t.npa}</label>

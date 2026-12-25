@@ -4,6 +4,16 @@
    sans enregistrement) attend la fin du délai au lieu d'être perdu. */
 import { demandeSchema, MIN_ELAPSED_MS, type Demande } from "@shared/demande/schema";
 import { lireProfilPrime, type ProfilPrime } from "@shared/demande/details";
+import { refusResidence } from "./eligibilite-rappel.ts";
+
+/* Seul envoi vers /api/demande (formulaire complet, formulaire court, bloc d'offres, assistant). `habiteSuisse` : la
+   confirmation donnée par le visiteur dans ce parcours ; sans elle, aucune résidence ni sujet sous condition ne part
+   (refusResidence, eligibilite-rappel.ts) et rien n'est envoyé. */
+export async function envoyerDemande(corps: Demande, confirmation: { habiteSuisse: boolean }, envoi: typeof fetch = fetch): Promise<Response | { refus: "residence" }> {
+  const refus = refusResidence(corps, confirmation);
+  if (refus) return { refus };
+  return envoi("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+}
 
 const contact = demandeSchema.shape.contact.shape;
 const residence = demandeSchema.shape.residence.unwrap().shape;

@@ -43,12 +43,23 @@ export const TEXTE_RESIDENCE = {
   },
 } as const;
 
-/* Résidence déclarée par une demande courte (formulaire « Être rappelé », bloc « Recevoir des offres ») : jamais supposée.
-   `exiger` : la personne doit avoir coché « J’habite en Suisse » (sujet au public surtout en France, bloc d'offres) ;
-   sans cette case, rien ne part. Le NPA n'est transmis que s'il a été tapé, et seulement avec la résidence confirmée
-   ou, au formulaire court, comme NPA du domicile (« NPA de votre domicile »). */
+/* ===== Résidence : jamais supposée =====
+   Une demande ne déclare « J’habite en Suisse » (residence.livesInSwitzerland) que si le visiteur l'a confirmé dans le
+   parcours même : case « J’habite en Suisse » (formulaire court, bloc d'offres, assistant) ou réponse « Oui » à la
+   question du formulaire complet. Un NPA prérempli (lien, autre outil) n'est jamais une confirmation. Un sujet au public
+   surtout en France (porte frontaliers, ou sujet « frontaliers » du rappel, même déduit par l'assistant) exige aussi la
+   confirmation, avec ou sans NPA. Contrôle unique à l'envoi : refusResidence (appelé par envoyerDemande, demande-envoi.ts). */
+export type DemandeResidence = { porte: string; besoin: readonly string[]; residence?: { livesInSwitzerland: true } };
+export const sujetSousCondition = (d: Pick<DemandeResidence, "porte" | "besoin">): boolean => rappelSousCondition(d.porte) || d.besoin.some((b) => rappelSousCondition(b));
+export function refusResidence(d: DemandeResidence, confirmation: { habiteSuisse: boolean }): "residence" | null {
+  if (confirmation.habiteSuisse === true) return null;
+  return d.residence || sujetSousCondition(d) ? "residence" : null;
+}
+
+/* Résidence d'une demande courte (formulaire « Être rappelé », assistant) : le NPA tapé ne part qu'avec la case cochée ;
+   `exiger` (sujet sous condition) : sans la case, rien ne part. */
 export type ResidenceCourte = { livesInSwitzerland: true; npa: string };
 export function residenceDemande({ exiger, habiteSuisse, npa }: { exiger: boolean; habiteSuisse: boolean; npa: string }): { refus: "residence" } | { residence?: ResidenceCourte } {
   if (exiger && !habiteSuisse) return { refus: "residence" };
-  return /^\d{4}$/.test(npa) ? { residence: { livesInSwitzerland: true, npa } } : {};
+  return habiteSuisse && /^\d{4}$/.test(npa) ? { residence: { livesInSwitzerland: true, npa } } : {};
 }

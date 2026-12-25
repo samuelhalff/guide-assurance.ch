@@ -8,8 +8,8 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import type { Demande } from "@shared/demande/schema";
 import { marquerLead, mesurerLead, suivre, type Evenement } from "@/lib/analytics";
 import { TEXTE_CTA, TEXTE_RESIDENCE } from "@/lib/demande";
-import { Case } from "@/components/controle-case";
-import { dureeOuverture, erreursContrat, focaliserPremierInvalide, patienterAvantEnvoi } from "@/lib/demande-envoi";
+import { CaseResidence } from "@/components/demande/case-residence";
+import { dureeOuverture, envoyerDemande, erreursContrat, focaliserPremierInvalide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,8 +85,8 @@ export const CaptureRappel = forwardRef<
     /** `habiteSuisse` : réponse à la case « J’habite en Suisse » (affichée et obligatoire si `confirmerResidence`) ;
         `npa` : NPA du domicile tapé dans le bloc (champ affiché si `npa` est passé), sinon "". */
     demande: (r: { habiteSuisse: boolean; npa: string }) => DemandeCapture;
-    /** Champ « NPA de votre domicile », obligatoire : valeur de départ (seulement un NPA donné par le visiteur) et
-        contrôle (message d'erreur, ou null). */
+    /** Champ « NPA de votre domicile », obligatoire : valeur de départ (seulement un NPA donné par le visiteur, reprise
+        quand elle change tant que le visiteur n'a pas modifié le champ) et contrôle (message d'erreur, ou null). */
     npa?: { initial: string; valider: (v: string) => string | null };
     /** Case « J’habite en Suisse » obligatoire avant l'envoi (demande qui transmet une résidence). */
     confirmerResidence?: boolean;
@@ -110,6 +110,12 @@ export const CaptureRappel = forwardRef<
   const [accord, setAccord] = useState(false);
   const [habiteSuisse, setHabiteSuisse] = useState(false);
   const [npa, setNpa] = useState(champNpa?.initial ?? "");
+  /* Le lieu du comparateur change : le NPA suit, sauf si le visiteur l'a modifié lui-même. */
+  const npaModifie = useRef(false);
+  const npaInitial = champNpa?.initial ?? "";
+  useEffect(() => {
+    if (!npaModifie.current) setNpa(npaInitial);
+  }, [npaInitial]);
   const [website, setWebsite] = useState("");
   const [jeton, setJeton] = useState<string | null>(null);
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -221,7 +227,12 @@ export const CaptureRappel = forwardRef<
     await patienterAvantEnvoi(ouvertA.current);
     corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse });
+      if ("refus" in r) {
+        setErreurs({ residence: TEXTE_RESIDENCE[locale].confirmerErreur });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(evenements.envoyee, { porte: corps.porte });
         /* Conversion GA4 habituelle (generate_lead { porte, utm_* }) : ces pages ont GTM, elle part tout de suite. */
@@ -301,6 +312,17 @@ export const CaptureRappel = forwardRef<
           <ChampTelephone id={id("tel")} locale={locale} value={tel} onChange={setTel} erreur={erreurs.tel} />
         </div>
 
+        {/* Résidence et NPA hors de la partie dépliée : la condition se lit avant tout envoi. */}
+        {champNpa ? (
+          <div className="champ">
+            <label htmlFor={id("npa")}>{t.npa}</label>
+            <Input id={id("npa")} className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" required value={npa} onChange={(e) => { npaModifie.current = true; setNpa(e.target.value.replace(/\D/g, "").slice(0, 4)); }} {...invalide("npa")} />
+            <Erreur id={id("err-npa")} msg={erreurs.npa} />
+          </div>
+        ) : null}
+        {confirmerResidence ? (
+          <CaseResidence locale={locale} id={id("residence")} checked={habiteSuisse} onChange={setHabiteSuisse} requise ressources={false} erreur={erreurs.residence} />
+        ) : null}
         {ouvert ? (
           <>
             <fieldset className="capture-creneau">
@@ -315,21 +337,6 @@ export const CaptureRappel = forwardRef<
                 ))}
               </div>
             </fieldset>
-            {champNpa ? (
-              <div className="champ">
-                <label htmlFor={id("npa")}>{t.npa}</label>
-                <Input id={id("npa")} className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" required value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
-                <Erreur id={id("err-npa")} msg={erreurs.npa} />
-              </div>
-            ) : null}
-            {confirmerResidence ? (
-              <div className="capture-residence">
-                <Case className="case-demande" caseClassName="size-[22px]" required checked={habiteSuisse} onChange={setHabiteSuisse} invalid={!!erreurs.residence} describedBy={erreurs.residence ? id("err-residence") : undefined}>
-                  {TEXTE_RESIDENCE[locale].confirmer}
-                </Case>
-                <Erreur id={id("err-residence")} msg={erreurs.residence} />
-              </div>
-            ) : null}
             <Consentements locale={locale} porte={porte} avecSante={false} accord={accord} setAccord={setAccord} accordSante={false} setAccordSante={() => {}} erreurs={erreurs} />
             {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
               <Turnstile siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} locale={locale} onToken={setJeton} resetRef={resetTurnstile} />

@@ -4,6 +4,8 @@
    phrase de confidentialité dérivée des clés réellement envoyées. */
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { demandeSchema, isLikelyBot, MIN_ELAPSED_MS, type Demande } from "@shared/demande/schema";
 import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import * as E from "../src/lib/demande-envoi.ts";
@@ -111,5 +113,35 @@ t("phrase de confidentialité : les clés annoncées sont celles envoyées", () 
   for (const loc of ["fr", "en"] as const) assert.ok(PHRASE_PRIVEE_COMPARATEUR[loc].includes(listeChampsProfil(loc)), loc);
   assert.match(PHRASE_PRIVEE_COMPARATEUR.fr, /que si vous demandez à être rappelé/);
   assert.match(PHRASE_PRIVEE_COMPARATEUR.en, /only receive them if you ask for a call back/);
+});
+/* Couche d'envoi : la résidence n'est transmise qu'avec la confirmation du visiteur dans ce parcours. */
+{
+  const appels: string[] = [];
+  const faux = (async (url: string, init: RequestInit) => { appels.push(`${url} ${init.body}`); return new Response(null, { status: 202 }); }) as typeof fetch;
+  const base = { porte: "rappel", besoin: ["lamal"] } as unknown as Demande;
+  const avecRes = { ...base, residence: { livesInSwitzerland: true, npa: "1201" } } as unknown as Demande;
+  const frontalier = { porte: "rappel", besoin: ["frontaliers"] } as unknown as Demande;
+  assert.deepStrictEqual(await E.envoyerDemande(avecRes, { habiteSuisse: false }, faux), { refus: "residence" });
+  assert.deepStrictEqual(await E.envoyerDemande(frontalier, { habiteSuisse: false }, faux), { refus: "residence" });
+  assert.deepStrictEqual(await E.envoyerDemande({ ...frontalier, porte: "frontaliers" } as unknown as Demande, { habiteSuisse: false }, faux), { refus: "residence" });
+  assert.strictEqual(appels.length, 0, "aucun envoi sans confirmation");
+  assert.strictEqual(((await E.envoyerDemande(avecRes, { habiteSuisse: true }, faux)) as Response).status, 202);
+  assert.strictEqual(((await E.envoyerDemande(base, { habiteSuisse: false }, faux)) as Response).status, 202);
+  assert.strictEqual(appels.length, 2);
+  assert.ok(appels.every((a) => a.startsWith("/api/demande ")));
+  n++;
+}
+t("tous les parcours passent par envoyerDemande avec la réponse du visiteur", () => {
+  const { readdirSync, statSync } = require("node:fs") as typeof import("node:fs");
+  const racine = new URL("../src/", import.meta.url).pathname;
+  const fichiers: string[] = [];
+  const marcher = (d: string) => { for (const f of readdirSync(d)) { const c = d + "/" + f; if (statSync(c).isDirectory()) marcher(c); else if (/\.tsx?$/.test(f)) fichiers.push(c); } };
+  marcher(racine.replace(/\/$/, ""));
+  const envois = fichiers.filter((f) => /["'`]\/api\/demande["'`]/.test(readFileSync(f, "utf8")));
+  assert.deepStrictEqual(envois.map((f) => f.slice(racine.length)), ["lib/demande-envoi.ts"], "un seul fichier appelle /api/demande");
+  const appelants = { "components/demande/formulaire-rappel.tsx": /envoyerDemande\(corps, \{ habiteSuisse \}\)/, "components/demande/capture-rappel.tsx": /envoyerDemande\(corps, \{ habiteSuisse \}\)/, "components/demande/formulaire-demande.tsx": /envoyerDemande\(corps, \{ habiteSuisse: enSuisse === true \}\)/ };
+  for (const [f, re] of Object.entries(appelants)) assert.match(readFileSync(racine + f, "utf8"), re, f);
+  for (const f of fichiers) assert.doesNotMatch(readFileSync(f, "utf8"), /habiteSuisse: true\b/, `confirmation écrite en dur : ${f}`);
+  assert.match(readFileSync(racine + "components/demande/formulaire-demande.tsx", "utf8"), /useState<boolean \| null>\(null\)/, "formulaire complet : aucune réponse par défaut");
 });
 console.log(`demande-envoi : ${n} tests OK`);

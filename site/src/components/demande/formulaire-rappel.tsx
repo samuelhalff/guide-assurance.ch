@@ -6,10 +6,10 @@ import { CURRENT_CONSENT_VERSION } from "@shared/demande/consent-public";
 import { cantonFromNpa } from "@shared/demande/npa";
 import type { Demande } from "@shared/demande/schema";
 import { suivre, marquerLead } from "@/lib/analytics";
-import { DEMANDE, DEMANDE_ENVOYEE, RESSOURCES_HORS_SUISSE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
+import { DEMANDE, DEMANDE_ENVOYEE, TEXTE_CTA, TEXTE_RESIDENCE, effacerPreremplissage, lirePreremplissage, rappelSousCondition } from "@/lib/demande";
 import { residenceDemande } from "@/lib/eligibilite-rappel";
-import { Case } from "@/components/controle-case";
-import { dureeOuverture, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
+import { CaseResidence } from "@/components/demande/case-residence";
+import { dureeOuverture, envoyerDemande, erreursContrat, focaliserPremierInvalide, npaValide, patienterAvantEnvoi } from "@/lib/demande-envoi";
 import { Turnstile } from "@/components/demande/turnstile";
 import { ChoixBoutons } from "@/components/controle-boutons";
 import { Consentements, Erreur, Puce, origine, typo } from "@/components/demande/formulaire-demande";
@@ -115,7 +115,7 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     const tl = verifierTelephone(tel, locale);
     if (tl.erreur) e.tel = tl.erreur;
     if ("refus" in residence()) e.residence = TEXTE_RESIDENCE[locale].confirmerErreur;
-    if (npa && !npaValide(npa)) e.npa = t.err.npa;
+    if (habiteSuisse && npa && !npaValide(npa)) e.npa = t.err.npa;
     if (!accord) e.consent = t.err.consent;
     return e;
   }
@@ -178,7 +178,12 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
     await patienterAvantEnvoi(ouvertA.current);
     corps.elapsedMs = dureeOuverture(ouvertA.current);
     try {
-      const r = await fetch("/api/demande", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
+      const r = await envoyerDemande(corps, { habiteSuisse });
+      if ("refus" in r) {
+        setErreurs({ residence: TEXTE_RESIDENCE[locale].confirmerErreur });
+        setEnvoi(false);
+        return;
+      }
       if (r.status === 202) {
         suivre(FUNNEL_EVENTS.envoyee, { porte: PORTE_RAPPEL }, true);
         marquerLead(PORTE_RAPPEL);
@@ -232,27 +237,6 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
               onChange={setSujet}
               options={def.besoin.choix.map((c) => ({ value: c.code, label: c.label[locale] }))}
             />
-            {/* Sujet dont le public habite surtout en France : la condition de résidence, confirmée avant l'envoi ; sinon les
-                ressources du site pour qui habite en France. */}
-            {sousCondition ? (
-              <div className="residence-rappel">
-                <p className="aide">{TEXTE_RESIDENCE[locale].condition}</p>
-                <Case className="case-demande" caseClassName="size-[22px]" required checked={habiteSuisse} onChange={setHabiteSuisse} invalid={!!erreurs.residence} describedBy={erreurs.residence ? "err-residence" : undefined}>
-                  {TEXTE_RESIDENCE[locale].confirmer}
-                </Case>
-                <Erreur id="err-residence" msg={erreurs.residence} />
-                {!habiteSuisse ? (
-                  <>
-                    <p className="aide">{TEXTE_RESIDENCE[locale].france}</p>
-                    <ul className="aide">
-                      {RESSOURCES_HORS_SUISSE[locale].map((r) => (
-                        <li key={r.href}><a href={r.href}>{r.texte}</a></li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-              </div>
-            ) : null}
           </fieldset>
 
           <fieldset>
@@ -268,14 +252,19 @@ export function FormulaireRappel({ locale }: { locale: Locale }) {
             </div>
           </fieldset>
 
-          <div className="champ">
-            <label htmlFor="npa">
-              {t.npa} <span className="facultatif">({t.facultatif})</span>
-            </label>
-            <Input id="npa" className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
-            {canton ? <p className="aide">{t.canton(canton)}</p> : npa.length === 4 ? <p className="aide">{t.npaInconnu}</p> : null}
-            <Erreur id="err-npa" msg={erreurs.npa} />
-          </div>
+          {/* « J’habite en Suisse » : la seule source de la résidence transmise ; obligatoire pour un sujet sous condition
+              (frontaliers), sinon facultative. Le NPA n'est demandé (et transmis) qu'avec la case cochée. */}
+          <CaseResidence locale={locale} id="residence" checked={habiteSuisse} onChange={setHabiteSuisse} requise={sousCondition} erreur={erreurs.residence} />
+          {habiteSuisse ? (
+            <div className="champ">
+              <label htmlFor="npa">
+                {t.npa} <span className="facultatif">({t.facultatif})</span>
+              </label>
+              <Input id="npa" className="saisie-courte" inputMode="numeric" placeholder="1201" autoComplete="postal-code" maxLength={4} pattern="[0-9]{4}" value={npa} onChange={(e) => setNpa(e.target.value.replace(/\D/g, "").slice(0, 4))} {...invalide("npa")} />
+              {canton ? <p className="aide">{t.canton(canton)}</p> : npa.length === 4 ? <p className="aide">{t.npaInconnu}</p> : null}
+              <Erreur id="err-npa" msg={erreurs.npa} />
+            </div>
+          ) : null}
 
           <Consentements locale={locale} porte={PORTE_RAPPEL} avecSante={false} accord={accord} setAccord={setAccord} accordSante={false} setAccordSante={() => {}} erreurs={erreurs} />
 
