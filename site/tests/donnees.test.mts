@@ -9,6 +9,7 @@ import * as C from "../src/lib/engines/communes-3a.ts";
 import * as R from "../src/lib/engines/regions-primes.ts";
 import * as P from "../src/lib/engines/primes.ts";
 import * as Fr from "../src/lib/engines/frais3a.ts";
+import * as R3 from "../src/lib/engines/releves-3a.ts";
 
 let n = 0;
 const t = (nom: string, fn: () => void) => {
@@ -152,6 +153,45 @@ t("frais 3a : formats", () => {
   assert.strictEqual(Fr.partActions({ actions_min_pct: null, actions_max_pct: 97 }, true), "up to 97%");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 50, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, transfert ou clôture 50\u00A0CHF.");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: null, transfert_chf: null, note_fr: "", note_en: "", url: "", lu_le: "" }, true), "Account fee not published, transfer fee not published.");
+});
+
+/* Fraîcheur des taux 3a : la date affichée est celle du dernier relevé du lundi (historique), pas celle du premier relevé ;
+   les taux affichés sont ceux de ce dernier relevé ; un taux inchangé est dit inchangé depuis le premier relevé. */
+t("relevés 3a : dernier contrôle, date par banque, changements tirés de l'historique", () => {
+  const e = R3.etatReleves([
+    { date: "2026-01-05", comptes: [{ id: "a", taux: 0.5 }, { id: "b", taux: 0.2 }] },
+    { date: "2026-01-12", comptes: [{ id: "a", taux: 0.5 }, { id: "b", taux: 0.3 }] },
+    { date: "2026-01-19", comptes: [{ id: "a", taux: 0.5, lu_le: "2026-01-12" }, { id: "b", taux: 0.3 }] },
+  ]);
+  assert.strictEqual(e.dernier, "2026-01-19");
+  assert.strictEqual(e.premier, "2026-01-05");
+  assert.deepStrictEqual(e.comptes.a, { taux: 0.5, verifie_le: "2026-01-12", depuis: "2026-01-05", change: false });
+  assert.deepStrictEqual(e.comptes.b, { taux: 0.3, verifie_le: "2026-01-19", depuis: "2026-01-12", change: true });
+  assert.strictEqual(e.dernierChangement, "2026-01-12");
+  assert.strictEqual(R3.etatReleves([{ date: "2026-01-05", comptes: [{ id: "a", taux: 1 }] }, { date: "2026-01-12", comptes: [{ id: "a", taux: 1 }] }]).dernierChangement, null);
+  const h = lire("../src/data/taux-3a-historique.json");
+  const reel = R3.etatReleves(h.releves);
+  assert.strictEqual(reel.dernier, h.releves.map((r: { date: string }) => r.date).sort().pop());
+  const actuel = lire("../src/data/taux-3a.json");
+  assert.ok(actuel.releve_le <= reel.dernier, "taux-3a.json plus récent que l'historique");
+  for (const c of actuel.comptes) assert.strictEqual(reel.comptes[c.id]?.taux, c.taux, `${c.id} : taux affiché ≠ dernier relevé de l'historique`);
+});
+
+/* Résumé des frais de sortie : il ne nomme que ce que le tarif cité nomme (extrait relevé). Un tarif qui ne parle que de
+   clôture ne devient pas « transfert ou clôture », un tarif qui ne parle que de transfert non plus. */
+t("frais 3a : le résumé des frais de sortie suit le libellé du tarif", () => {
+  const frais = lire("../src/data/frais-3a.json");
+  for (const [id, f] of Object.entries(frais.comptes) as [string, Fr.FraisCompte & { extrait: string }][]) {
+    if (!f.transfert_chf) continue;
+    for (const en of [false, true]) {
+      const r = Fr.resumeFraisCompte(f, en);
+      const transfert = /transf/i.test(f.extrait), cloture = /cl[ôo]ture|lib[ée]ration|saldierung|r[ée]siliation|retrait/i.test(f.extrait);
+      if (!transfert) assert.ok(!/transfert \d|transfert ou|transfer \w*\s*(CHF|or)|or closure/i.test(r) || /non nommé|not named/.test(r), `${id} : « ${r} » nomme un transfert absent du tarif`);
+      if (!cloture) assert.ok(!/cl[ôo]ture|closure/i.test(r), `${id} : « ${r} » nomme une clôture absente du tarif`);
+      if (f.gratuit_retraite) assert.ok(/retraite|retirement/.test(r), `${id} : exception de la retraite absente du résumé`);
+    }
+  }
+  assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 120, sortie: "cloture", gratuit_retraite: true, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture 120\u00A0CHF (gratuite à l’âge de la retraite), transfert non nommé au tarif.");
 });
 
 console.log(`donnees : ${n} tests passés`);

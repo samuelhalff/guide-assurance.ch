@@ -6,6 +6,10 @@
 //     qui dit le délai passé (« a expiré », « passed ») est admise.
 //  C. Réponses citables seules : la réserve essentielle figure dans la réponse JSON-LD elle-même (acceptedAnswer), et
 //     l'exemple chiffré du foyer frontalier donne la composition du foyer à côté de la fourchette.
+//  E. Fraîcheur des taux 3a : la page des taux affiche la date du dernier relevé de l'historique (relevé du lundi, même
+//     sans changement) et la reprend dans le Dataset (dateModified, fin de temporalCoverage) ; dateModified de la page et
+//     du Dataset ≥ lecture de frais la plus récente ; aucune date de frais affichée seule quand des comptes ont été lus à une
+//     autre date.
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -20,7 +24,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const REGLES = [RA, RB, RC, RD];
+const RE = 'E. fraîcheur des taux 3a';
+const REGLES = [RA, RB, RC, RD, RE];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -153,6 +158,30 @@ for (const hub of [...HUBS.fr, ...HUBS.en]) {
   }
 }
 if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées : contrôle vide ?`);
+
+/* ---------- E. Fraîcheur des taux 3a ---------- */
+{
+  const lireJson = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
+  const H3 = lireJson('../src/data/taux-3a-historique.json');
+  const FR3 = lireJson('../src/data/frais-3a.json');
+  const dernier: string = H3.releves.map((r: { date: string }) => r.date).sort().pop();
+  const fraisMax: string = [FR3.verifie_le, ...Object.values(FR3.comptes).map((f) => (f as { lu_le: string }).lu_le)].sort().pop()!;
+  const dch = (iso: string) => iso.split('-').reverse().join('.');
+  for (const url of ['/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/']) {
+    const p = pages.get(url); if (!p) { ko(RE, url, 'page absente de out/'); continue; }
+    if (!p.texte.includes(dch(dernier))) ko(RE, url, `date du dernier relevé (${dch(dernier)}) absente du texte`);
+    let ds: Noeud | null = null, wp: Noeud | null = null;
+    parcourir(p.ld, (n) => { if (n['@type'] === 'Dataset') ds = n; if (n['@type'] === 'WebPage') wp = n; });
+    if (!ds) { ko(RE, url, 'Dataset absent'); continue; }
+    const d = ds as Noeud;
+    if (String(d.dateModified) < dernier || String(d.dateModified) < fraisMax) ko(RE, url, `Dataset dateModified ${d.dateModified} < ${dernier} (taux) ou ${fraisMax} (frais)`);
+    if (!String(d.temporalCoverage).endsWith(String(d.dateModified))) ko(RE, url, `temporalCoverage ${d.temporalCoverage} ne finit pas à ${d.dateModified}`);
+    if (wp && String((wp as Noeud).dateModified) < fraisMax) ko(RE, url, `WebPage dateModified < ${fraisMax}`);
+    const autres = Object.values(FR3.comptes).some((f) => (f as { lu_le: string }).lu_le !== FR3.verifie_le);
+    if (autres) for (const m of p.texte.matchAll(/(?:[Ff]rais|[Ff]ees)[^.]{0,80}?(?:lu(?:es|s)?|read) (?:le|on) (\d\d\.\d\d\.\d{4})(?! \()/g))
+      if (m[1] === dch(FR3.verifie_le) && !/titres|securities/.test(m[0])) ko(RE, url, `date de frais affichée seule alors que des comptes ont été lus à une autre date : « ${m[0]} »`);
+  }
+}
 
 /* ---------- Bilan ---------- */
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);

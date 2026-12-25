@@ -5,9 +5,10 @@ import { DATE_PRIMES } from "@/lib/date-primes";
 import IMPOTS from "@/data/impots-2026.json";
 import { RELEVE_LE } from "@/lib/taux3a";
 import { RELEVE_LE as RELEVE_LE_LP } from "@/lib/tauxlp";
-import FRAIS3A from "@/data/frais-3a.json";
+import { FRAIS_DERNIERE_LECTURE } from "@/lib/frais3a";
 import ASSUREURS3A from "@/data/assureurs-3a-3b.json";
-export const DATE_FRAIS_3A: string = FRAIS3A.verifie_le;
+/* Frais du 3e pilier : la lecture la plus récente (un compte relu après le relevé commun avance la date). */
+export const DATE_FRAIS_3A: string = FRAIS_DERNIERE_LECTURE;
 export const DATE_ASSUREURS_3A: string = ASSUREURS3A.lu_le;
 import H3A from "@/data/taux-3a-historique.json";
 import SNB from "@/data/snb-taux-prevoyance.json";
@@ -18,7 +19,7 @@ export const DATE_SNB: string = SNB.publie_le;
 export const maxIso = (...d: string[]) => d.reduce((a, b) => (b > a ? b : a));
 
 export { DATE_PRIMES };
-/* Taux 3a (relevé hebdomadaire). */
+/* Taux 3a : dernier relevé hebdomadaire de l'historique (lib/taux3a.ts), même quand aucun taux n'a changé. */
 export const DATE_TAUX_3A = RELEVE_LE;
 /* Barèmes d'impôt (calculateur d'économie d'impôt 3a). */
 export const DATE_IMPOTS = IMPOTS.lu_le;

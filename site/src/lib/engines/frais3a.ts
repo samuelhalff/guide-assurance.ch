@@ -5,7 +5,13 @@
    haut, quand les frais du fournisseur et ceux des fonds sont publiés ; les offres dont une partie des coûts n'est pas
    publiée viennent ensuite, par ordre alphabétique. Aucune ligne payée, aucun « meilleur ». */
 
-export type FraisCompte = { tenue_chf: number | null; transfert_chf: number | null; note_fr: string; note_en: string; url: string; lu_le: string };
+/* transfert_chf : frais de sortie publiés (transfert vers un autre prestataire ou clôture). sortie : ce que le tarif nomme
+   quand il ne nomme qu'un des deux (« cloture » : le tarif ne nomme que la clôture ; « transfert » : que le transfert) ;
+   absent : le tarif vise les deux. gratuit_retraite : la clôture à l'âge de la retraite est gratuite. */
+export type FraisCompte = {
+  tenue_chf: number | null; transfert_chf: number | null; note_fr: string; note_en: string; url: string; lu_le: string;
+  sortie?: "transfert" | "cloture"; gratuit_retraite?: boolean;
+};
 export type Titres3a = {
   id: string; fournisseur: string; produit: string; nom_complet: string;
   cout_min_pct: number | null; cout_max_pct: number | null; cout_complet: boolean; cout_fr: string; cout_en: string;
@@ -45,7 +51,10 @@ export function resumeFraisCompte(f: FraisCompte | undefined, en = false): strin
   if (!f) return "";
   const chf = (x: number) => (en ? `CHF ${x}` : `${x} CHF`);
   const tenue = f.tenue_chf === null ? (en ? "account fee not published" : "tenue de compte non publiée") : f.tenue_chf === 0 ? (en ? "free account" : "tenue de compte gratuite") : (en ? `account fee ${chf(f.tenue_chf)} a year` : `tenue de compte ${chf(f.tenue_chf)} par an`);
-  const tr = f.transfert_chf === null ? (en ? "transfer fee not published" : "transfert non chiffré") : f.transfert_chf === 0 ? (en ? "free transfer" : "transfert gratuit") : (en ? `transfer or closure ${chf(f.transfert_chf)}` : `transfert ou clôture ${chf(f.transfert_chf)}`);
+  const quoi = f.sortie === "cloture" ? (en ? "closure" : "clôture") : f.sortie === "transfert" ? (en ? "transfer" : "transfert") : en ? "transfer or closure" : "transfert ou clôture";
+  const retraite = f.gratuit_retraite ? (en ? " (free at retirement age)" : " (gratuite à l’âge de la retraite)") : "";
+  const nonNomme = f.sortie === "cloture" ? (en ? ", transfer not named in the price list" : ", transfert non nommé au tarif") : "";
+  const tr = f.transfert_chf === null ? (en ? "transfer fee not published" : "transfert non chiffré") : f.transfert_chf === 0 ? (en ? `free ${quoi}` : f.sortie === "cloture" ? "clôture gratuite" : `${quoi} gratuit`) : `${quoi} ${chf(f.transfert_chf)}${retraite}${nonNomme}`;
   const s = `${tenue}, ${tr}`;
   return s[0].toUpperCase() + s.slice(1) + ".";
 }
