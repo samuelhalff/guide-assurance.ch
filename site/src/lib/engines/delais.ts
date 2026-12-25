@@ -53,19 +53,19 @@ function choisir(today: Date, cands: Cand[]) {
 }
 
 /* Changement au 1er juillet (fin de semestre) : seulement avec la franchise ordinaire, 300 CHF pour un adulte et 0 CHF
-   pour un enfant, et le modèle standard (libre choix du médecin) ; une franchise à option (même 300 CHF pour un enfant)
-   ou un modèle alternatif ne permet de changer qu'en fin d'année (art. 7, al. 1, LAMal ; art. 94, al. 2, OAMal ; FAQ
+   pour un enfant, et le modèle standard (libre choix du médecin) ; une franchise à option (même 300 CHF pour un enfant),
+   un modèle alternatif (médecin de famille, HMO, télémédecine) ou une assurance avec bonus ne permet de changer qu'en fin d'année (art. 7, al. 1, LAMal ; art. 94, al. 2, OAMal ; FAQ
    priminfo.admin.ch). Formulation unique, reprise par tous les textes qui disent cette condition. */
 export const CONDITION_JUILLET = {
   fr: {
-    avec: "avec la franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et le libre choix du médecin",
-    libelle: "Franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et libre choix du médecin",
-    court: "franchise ordinaire",
+    avec: "avec la franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et le modèle standard (libre choix du médecin, sans modèle alternatif ni bonus)",
+    libelle: "Franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant) et modèle standard, avec libre choix du médecin",
+    court: "franchise ordinaire et modèle standard",
   },
   en: {
-    avec: "with the ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and free choice of doctor",
-    libelle: "Ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and free choice of doctor",
-    court: "ordinary deductible",
+    avec: "with the ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and the standard model (free choice of doctor, no alternative model or bonus insurance)",
+    libelle: "Ordinary deductible (CHF 300 for an adult, CHF 0 for a child) and standard model, with free choice of doctor",
+    court: "ordinary deductible and standard model",
   },
 } as const;
 
@@ -150,6 +150,21 @@ export function calendrierLamal(todayIn: Date): CalendrierLamal {
     if (c.dl >= today) juillet = changement(c, true);
   }
   return { echu, janvier, juillet };
+}
+
+/* Dates de réception LAMal des prochaines années (aujourd'hui compris), avancées au jour ouvrable comme dans le calculateur
+   (cand, ouvrable) : `janvier` = changement au 1er janvier (30 novembre, art. 7, al. 2, LAMal), `juillet` = changement au
+   1er juillet (31 mars, art. 7, al. 1, LAMal). Les rappels d'agenda en sont tirés, année par année, au lieu d'une
+   répétition annuelle à date fixe qui tomberait parfois un samedi. */
+export const ANNEES_RAPPELS = 5;
+export function echeancesLamal(todayIn: Date, quoi: "janvier" | "juillet", annees = ANNEES_RAPPELS): Date[] {
+  const today = d0(todayIn);
+  const out: Date[] = [];
+  for (let Y = today.getFullYear(); out.length < annees; Y++) {
+    const c = quoi === "janvier" ? cand(new Date(Y, 11, 31), new Date(Y, 10, 30)) : cand(new Date(Y, 5, 30), new Date(Y, 2, 31));
+    if (c.dl >= today) out.push(c.dl);
+  }
+  return out;
 }
 
 /* Prochaine occurrence (aujourd'hui compris) d'une date annuelle : mois de 0 à 11. */

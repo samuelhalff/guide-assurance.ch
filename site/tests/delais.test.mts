@@ -76,7 +76,7 @@ for (const l of ['fr', 'en']) {
   eq(`${l} 01.12 : limite 2026 plus jamais donnée comme à venir`, limite2026.test(tout(apres)), false);
   eq(`${l} 31.12 : idem`, limite2026.test(tout(fin)), false);
   eq(`${l} 01.12 : délai dit passé`, (l === 'fr' ? /a expiré le lundi 30 novembre 2026/ : /passed on Monday 30 November 2026/).test(apres.faq.a), true);
-  eq(`${l} 01.12 : prochain 1er juillet avec sa condition`, (l === 'fr' ? /franchise ordinaire \(300 CHF pour un adulte, 0 CHF pour un enfant\) et le libre choix du médecin, un changement au 1er juillet 2027.*mercredi 31 mars 2027/ : /ordinary deductible \(CHF 300 for an adult, CHF 0 for a child\) and free choice of doctor, a change on 1 July 2027.*Wednesday 31 March 2027/).test(apres.faq.a), true);
+  eq(`${l} 01.12 : prochain 1er juillet avec sa condition`, (l === 'fr' ? /franchise ordinaire \(300 CHF pour un adulte, 0 CHF pour un enfant\) et le modèle standard \(libre choix du médecin, sans modèle alternatif ni bonus\), un changement au 1er juillet 2027.*mercredi 31 mars 2027/ : /ordinary deductible \(CHF 300 for an adult, CHF 0 for a child\) and the standard model \(free choice of doctor, no alternative model or bonus insurance\), a change on 1 July 2027.*Wednesday 31 March 2027/).test(apres.faq.a), true);
   eq(`${l} 01.12 : 1er janvier 2028`, (l === 'fr' ? /1er janvier 2028.*mardi 30 novembre 2027/ : /1 January 2028.*Tuesday 30 November 2027/).test(apres.essentiel), true);
   eq(`${l} 01.12 : échéance de l’accueil = 31.03.2027`, [apres.accueil.echeance.date, apres.accueil.echeance.an], ['31.03', '.2027']);
   eq(`${l} 30.11 : échéance de l’accueil = 30.11.2026`, [avant.accueil.echeance.date, avant.accueil.echeance.an], ['30.11', '.2026']);
@@ -102,7 +102,12 @@ eq('saison 27.11.2025 : réception le 28', S.calculerSaison(p('27.11.2025')), { 
   const echeance = /31 mars|30 juin|1er juillet|31 March|30 June|1 July|semestre|semester/i;
   const trois100 = /franchise (de )?300(\s|\u202f|\u00a0)?(CHF|francs)?(?! pour un adulte)|CHF 300 deductible|deductible of CHF 300/;
   const fautes = [];
-  for (const fi of fichiers) for (const ph of readFileSync(fi, 'utf8').split(/(?<=[.!?])\s+|\n/)) if (echeance.test(ph) && trois100.test(ph)) fautes.push(`${fi.slice(racine.length)} : ${ph.trim().slice(0, 120)}`);
+  /* La condition s'écrit avec CONDITION_JUILLET (franchise ordinaire et modèle standard), jamais recopiée en partie. */
+  const recopiee = /franchise ordinaire|ordinary deductible/;
+  for (const fi of fichiers) for (const ph of readFileSync(fi, 'utf8').split(/(?<=[.!?])\s+|\n/)) {
+    if (echeance.test(ph) && trois100.test(ph)) fautes.push(`${fi.slice(racine.length)} : ${ph.trim().slice(0, 120)}`);
+    if (echeance.test(ph) && recopiee.test(ph) && !fi.endsWith('engines/delais.ts')) fautes.push(`${fi.slice(racine.length)} (condition recopiée) : ${ph.trim().slice(0, 120)}`);
+  }
   eq('condition du 1er juillet : franchise ordinaire, jamais « 300 CHF » pour tous', fautes, []);
   for (const l of ['fr', 'en']) eq(`${l} CONDITION_JUILLET : adulte 300, enfant 0`, /300 CHF[^)]*0 CHF|CHF 300[^)]*CHF 0/.test(D.CONDITION_JUILLET[l].avec), true);
 }

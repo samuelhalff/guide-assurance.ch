@@ -25,6 +25,7 @@ import { DONNEES_UE } from "@/lib/primes-ue";
 const NB_PAYS_UE = Object.keys(DONNEES_UE.pays).length;
 import * as SM from "@/lib/engines/somme-menage";
 import { LU_LE as LU_LE_PJ, NB_CONTRATS as NB_CONTRATS_PJ } from "@/lib/garanties-pj";
+import { CONDITION_JUILLET } from "@/lib/engines/delais";
 
 /* « Outils et chiffres » (/outils/, /en/tools/) : les outils et les pages de données en deux groupes, une phrase
    par page avec son chiffre clé daté, tiré des mêmes fichiers que les pages elles-mêmes. Menu principal. */
@@ -105,7 +106,7 @@ function lignes(l: Locale) {
           href: ROUTES_IDEES.rappels.fr,
           titre: "Rappels d’échéance",
           chiffre: "3 dates",
-          legende: "Résilier la LAMal avant le 30 novembre, verser sur le 3e pilier avant le 31 décembre, et résilier avant le 31 mars pour changer au 30 juin si vous avez la franchise ordinaire (300 CHF pour un adulte, 0 CHF pour un enfant).",
+          legende: `Résilier la LAMal avant le 30 novembre, verser sur le 3e pilier avant le 31 décembre, et résilier avant le 31 mars pour changer au 30 juin ${CONDITION_JUILLET.fr.avec}.`,
           texte: "Le fichier d’agenda (.ics) se crée dans votre navigateur, sans e-mail, avec une alerte avant chaque date et les échéances de vos propres contrats.",
           cta: "Créer mes rappels",
         },
@@ -203,7 +204,7 @@ function lignes(l: Locale) {
           href: ROUTES_IDEES.rappels.en,
           titre: "Renewal reminders",
           chiffre: "3 dates",
-          legende: "Cancel basic insurance by 30 November, pay into pillar 3a by 31 December, and cancel by 31 March to switch on 30 June if you have the ordinary deductible (CHF 300 for an adult, CHF 0 for a child).",
+          legende: `Cancel basic insurance by 30 November, pay into pillar 3a by 31 December, and cancel by 31 March to switch on 30 June ${CONDITION_JUILLET.en.avec}.`,
           texte: "The calendar file (.ics) is built in your browser, with no e-mail, an alert before each date and the renewal dates of your own contracts.",
           cta: "Create my reminders",
         },
