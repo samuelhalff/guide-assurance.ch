@@ -60,11 +60,11 @@ eq('dates fixes', fixes.map((e) => I.dateIcs(e.date)), ['20261130', '20270331', 
 const cal = I.calendrierIcs(fixes, { maintenant });
 const un = structure(cal, 'fixes FR');
 eq('RRULE annuelle sur le 3a seulement', un.filter((l) => l === 'RRULE:FREQ=YEARLY').length, 1);
-/* Dates LAMal tirées du moteur des délais, une par année, au jour ouvrable (31.03.2029 est un samedi → vendredi 30.03). */
+/* Dates LAMal tirées du moteur des délais, une par année, au jour ouvrable (31.03.2029 est un samedi, 30.03 Vendredi saint → jeudi 29.03). */
 {
   const D = await import('../src/lib/engines/delais.ts');
   const sem = I.evenementsFixes('semestre', p('01.01.2029'), 'fr');
-  eq('semestre 2029 : vendredi 30.03.2029', I.dateIcs(sem[0].date), '20290330');
+  eq('semestre 2029 : jeudi 29.03.2029', I.dateIcs(sem[0].date), '20290329');
   eq('semestre : une date par année, sans RRULE', [sem.length, sem.some((e) => e.annuel)], [D.ANNEES_RAPPELS, false]);
   const jan = I.evenementsFixes('lamal', p('01.12.2026'), 'en');
   eq('janvier : années suivantes', jan.map((e) => I.dateIcs(e.date)).slice(0, 3), ['20271130', '20281130', '20291130']);

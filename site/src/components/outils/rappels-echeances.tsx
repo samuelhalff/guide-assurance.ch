@@ -32,8 +32,8 @@ export function RappelsEcheances({ aujourdhuiIso, locale = "fr" }: { aujourdhuiI
       date: evenementFixe("lamal", today, l).date,
       titre: en ? "Basic health insurance, change on 1 January" : "Assurance de base, changement au 1er janvier",
       texte: en
-        ? "Your insurer must receive the cancellation letter by 30 November, or the Friday before if it falls on a weekend (art. 7 para. 2 LAMal). Reminders 14 and 7 days before."
-        : `L’assureur doit recevoir la lettre de résiliation au plus tard le 30 novembre, ou le vendredi d’avant s’il tombe un week-end (art. 7, al. 2, LAMal). Rappels 14 et 7 jours avant.`,
+        ? "Your insurer must receive the cancellation letter by 30 November, or the previous working day if it falls on a weekend or public holiday (art. 7 para. 2 LAMal). Reminders 14 and 7 days before."
+        : `L’assureur doit recevoir la lettre de résiliation au plus tard le 30 novembre, ou le jour ouvrable précédent s’il tombe un week-end ou un jour férié (art. 7, al. 2, LAMal). Rappels 14 et 7 jours avant.`,
     },
     {
       t: "3a",
@@ -48,8 +48,8 @@ export function RappelsEcheances({ aujourdhuiIso, locale = "fr" }: { aujourdhuiI
       date: evenementFixe("semestre", today, l).date,
       titre: en ? "Basic health insurance, change on 1 July" : "Assurance de base, changement au 1er juillet",
       texte: en
-        ? `Only ${CONDITION_JUILLET.en.avec}: the letter must arrive by 31 March, or the Friday before if it falls on a weekend (art. 7 para. 1 LAMal).`
-        : `Seulement ${CONDITION_JUILLET.fr.avec} : la lettre doit arriver le 31 mars au plus tard, ou le vendredi d’avant s’il tombe un week-end (art. 7, al. 1, LAMal).`,
+        ? `Only ${CONDITION_JUILLET.en.avec}: the letter must arrive by 31 March, or the previous working day if it falls on a weekend or public holiday (art. 7 para. 1 LAMal).`
+        : `Seulement ${CONDITION_JUILLET.fr.avec} : la lettre doit arriver le 31 mars au plus tard, ou le jour ouvrable précédent s’il tombe un week-end ou un jour férié (art. 7, al. 1, LAMal).`,
     },
   ];
   const choisis = FIXES.filter((f) => fixes[f.t]);

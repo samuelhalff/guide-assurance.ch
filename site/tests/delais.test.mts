@@ -27,6 +27,16 @@ eq('01.04.2027 std : manqué 30.06', L('01.04.2027', true), ['31.12.2027', '30.1
 eq('15.07.2027 std', L('15.07.2027', true), ['31.12.2027', '30.11.2027', null]);
 eq('31.12.2026 autre : manqué', L('31.12.2026', false), ['31.12.2027', '30.11.2027', '31.12.2026']);
 eq('01.01.2027 autre', L('01.01.2027', false), ['31.12.2027', '30.11.2027', null]);
+// Jours fériés nationaux retenus : Pâques calculé, réception avancée au jour ouvrable précédent
+eq('Pâques 2024, 2029, 2027', [2024, 2029, 2027].map((y) => f(D.paques(y))), ['31.03.2024', '01.04.2029', '28.03.2027']);
+eq('fériés 2029', D.feries(2029).map(f), ['01.01.2029', '02.01.2029', '30.03.2029', '02.04.2029', '10.05.2029', '21.05.2029', '01.08.2029', '25.12.2029', '26.12.2029']);
+eq('31.03.2029 samedi, 30.03 Vendredi saint → jeudi 29.03', f(D.ouvrable(p('31.03.2029'))), '29.03.2029');
+eq('31.03.2024 dimanche de Pâques, 29.03 Vendredi saint → jeudi 28.03', f(D.ouvrable(p('31.03.2024'))), '28.03.2024');
+eq('02.01.2027 samedi, 01.01 férié → jeudi 31.12.2026', f(D.ouvrable(p('02.01.2027'))), '31.12.2026');
+eq('26.12.2027 dimanche, 25.12 samedi → vendredi 24.12', f(D.ouvrable(p('26.12.2027'))), '24.12.2027');
+eq('jour ouvrable ordinaire inchangé', f(D.ouvrable(p('30.11.2026'))), '30.11.2026');
+{ const r = D.lamal(p('01.01.2029'), true); eq('calculateur, juillet 2029 : réception jeudi 29.03, date du texte 31.03', [f(r.dl), r.dlLegal ? f(r.dlLegal) : null], ['29.03.2029', '31.03.2029']); }
+
 // Échéance un week-end : réception avancée au vendredi, date du texte gardée dans dlLegal
 eq('30.11.2025 dimanche → vendredi 28.11', L('20.11.2025', false), ['31.12.2025', '28.11.2025', null]);
 eq('dlLegal du dimanche', f(D.lamal(p('20.11.2025'), false).dlLegal), '30.11.2025');

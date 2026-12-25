@@ -10,7 +10,7 @@ const N = " "; // espace fine avant ? et : (français)
 
 const jour = (d: Date, l: Locale) => dateTexte(d, l, { jour: true });
 const date = (d: Date, l: Locale) => dateTexte(d, l);
-/* Délai du texte tombé un week-end : le site retient le vendredi qui précède (delais.ts, ouvrable). */
+/* Délai du texte tombé un week-end ou un jour férié : le site retient le jour ouvrable qui précède (delais.ts, ouvrable). */
 const weekEnd = (c: Changement, l: Locale) =>
   !c.dlLegal ? "" : l === "en" ? `, the last working day before ${dateTexte(c.dlLegal, l, { annee: false })}` : `, dernier jour ouvrable avant le ${dateTexte(c.dlLegal, l, { annee: false })}`;
 

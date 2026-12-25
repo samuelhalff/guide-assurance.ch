@@ -1,7 +1,7 @@
 import { calendrierLamal, jours as joursEntre } from "../../lib/engines/delais.ts";
 
 /* dl : jour et mois (1 à 12) de la date de réception, telle que la calcule src/lib/engines/delais.ts (un 30 novembre
-   tombé un week-end devient le vendredi qui précède). Nombres seulement : l'état passe du serveur au client. */
+   tombé un week-end ou un jour férié devient le jour ouvrable qui précède). Nombres seulement : l'état passe du serveur au client. */
 export type Etat = { mode: "lamal"; jours: number; annee: number; dl: { jour: number; mois: number } } | { mode: "pilier"; annee: number } | { mode: "masque" };
 
 /* Saison : résiliation LAMal de septembre jusqu'à la date de réception du changement au 1er janvier, 3e pilier en

@@ -7,7 +7,7 @@ const JOUR = 864e5;
 type Cand = { fin: Date; dl: Date; base?: string; dlLegal?: Date };
 export type Resultat = {
   fin: Date | null; dl: Date | null; poster: Date | null; manque: Cand | null;
-  /* Date du texte quand elle tombe un samedi ou un dimanche : dl est alors le vendredi qui précède. */
+  /* Date du texte quand elle tombe un week-end ou un jour férié national (feries) : dl est alors le jour ouvrable qui précède. */
   dlLegal?: Date | null;
   base: string; incertain: string[]; premiere?: Date | null;
 };
@@ -26,11 +26,29 @@ export function plusAns(d: Date, k: number): Date {
 }
 const jourAvant = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
 export const jours = (a: Date, b: Date) => Math.round((d0(b).getTime() - d0(a).getTime()) / JOUR);
-/* Réception : un assureur ne reçoit pas de courrier le week-end. Une date qui tombe un samedi ou un dimanche est avancée au
-   vendredi (prudence ; les jours fériés cantonaux ne sont pas pris en compte). */
+/* Dimanche de Pâques (calendrier grégorien, algorithme anonyme de Meeus/Jones/Butcher). */
+export function paques(y: number): Date {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mois = Math.floor((h + l - 7 * m + 114) / 31), jour = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mois - 1, jour);
+}
+/* Jours fériés retenus (prudence) : Nouvel An, 2 janvier (Berchtold, férié notamment à Genève et Vaud), Vendredi saint,
+   lundi de Pâques, Ascension, lundi de Pentecôte, 1er août, Noël et 26 décembre. Les autres fériés cantonaux ne sont pas
+   pris en compte. */
+export function feries(y: number): Date[] {
+  const p = paques(y);
+  const rel = (n: number) => new Date(y, p.getMonth(), p.getDate() + n);
+  return [new Date(y, 0, 1), new Date(y, 0, 2), rel(-2), rel(1), rel(39), rel(50), new Date(y, 7, 1), new Date(y, 11, 25), new Date(y, 11, 26)];
+}
+export const estFerie = (d: Date) => feries(d.getFullYear()).some((f) => f.getTime() === d0(d).getTime());
+/* Réception : un assureur ne reçoit pas de courrier le week-end ni les jours fériés. Une date qui tombe un samedi, un
+   dimanche ou un jour férié retenu (feries) est avancée au jour ouvrable qui précède (prudence). */
 export function ouvrable(d: Date): Date {
-  const j = d.getDay();
-  return j === 6 ? jourAvant(d) : j === 0 ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - 2) : d;
+  let x = d0(d);
+  while (x.getDay() === 0 || x.getDay() === 6 || estFerie(x)) x = jourAvant(x);
+  return x;
 }
 const cand = (fin: Date, legal: Date, base?: string): Cand => {
   const dl = ouvrable(legal);

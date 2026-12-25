@@ -121,7 +121,7 @@ export function LettreResiliation({ aujourdhuiIso, locale = "fr" }: { aujourdhui
         {isEn ? (
           <>
             Your letter must be <b>received</b> by <strong>{fmtUI(r.dl)}</strong> at the latest, for the contract to end on {fmtUI(r.fin)}.
-            {r.dlLegal ? ` ${fmtUI(r.dlLegal)} falls on a weekend, when insurers receive no mail, so the date is brought forward to the Friday before.` : ""}
+            {r.dlLegal ? ` ${fmtUI(r.dlLegal)} falls on a weekend or public holiday, when insurers receive no mail, so the date moves to the previous working day.` : ""}
             {j === 0 ? " Today is the last day." : j <= 14 ? ` ${j} day${j > 1 ? "s" : ""} left.` : ""}
             {j <= 1 ? (
               <> <b>The post will no longer arrive in time.</b> Hand the letter in at one of the insurer’s branches against an acknowledgement of receipt, or use its online cancellation form if it has one.{type === "lca" ? " For supplementary insurance, an e-mail also counts if you can prove it was received (art. 35a para. 1 LCA): ask for a confirmation." : ""}</>
@@ -140,7 +140,7 @@ export function LettreResiliation({ aujourdhuiIso, locale = "fr" }: { aujourdhui
         ) : (
           <>
             Votre lettre doit être <b>reçue</b> au plus tard le <strong>{fmt(r.dl)}</strong>, pour une fin de contrat le {fmt(r.fin)}.
-            {r.dlLegal ? ` Le ${fmt(r.dlLegal)} tombe un week-end, quand les assureurs ne reçoivent pas de courrier${NB}: la date est avancée au vendredi qui précède.` : ""}
+            {r.dlLegal ? ` Le ${fmt(r.dlLegal)} tombe un week-end ou un jour férié, quand les assureurs ne reçoivent pas de courrier${NB}: la date est avancée au jour ouvrable précédent.` : ""}
             {j === 0 ? " C’est le dernier jour." : j <= 14 ? ` Encore ${j} jour${j > 1 ? "s" : ""}.` : ""}
             {j <= 1 ? (
               <> <b>La poste n’arrivera plus à temps.</b> Remettez la lettre à une agence de l’assureur contre accusé de réception, ou utilisez son formulaire de résiliation en ligne s’il en propose un.{type === "lca" ? ` Pour une complémentaire, un e-mail compte aussi si vous pouvez prouver sa réception (art. 35a, al. 1, LCA)${NB}: demandez une confirmation.` : ""}</>
