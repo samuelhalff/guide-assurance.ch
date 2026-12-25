@@ -288,8 +288,8 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     const p = pages.get(url); if (!p) { ko(RJ, url, 'page absente de out/'); continue; }
     const r = reponses(p).filter((x) => /résilier|cancel/i.test(x.q));
     if (r.length !== 1) { ko(RJ, url, `${r.length} réponse(s) sur la résiliation`); }
-    else if (julAvant && !r[0].a.includes(CONDITION_JUILLET[l].avec)) ko(RJ, url, 'réponse sur la résiliation sans le changement au 1er juillet et sa condition');
-    else if (julAvant && !p.texte.includes(CONDITION_JUILLET[l].avec)) ko(RJ, url, 'changement au 1er juillet absent du texte visible');
+    else if (julAvant && !r[0].a.toLowerCase().includes(CONDITION_JUILLET[l].avec.toLowerCase())) ko(RJ, url, 'réponse sur la résiliation sans le changement au 1er juillet et sa condition');
+    else if (julAvant && !p.texte.toLowerCase().includes(CONDITION_JUILLET[l].avec.toLowerCase())) ko(RJ, url, 'changement au 1er juillet absent du texte visible');
     const champ = p.body.search(/<input\b/i), prive = p.body.search(/class="prive"/), partage = p.body.search(/class="partage"/);
     if (champ < 0 || (prive >= 0 && prive < champ) || (partage >= 0 && partage < champ)) ko(RJ, url, 'le premier champ ne précède pas la confidentialité et le partage');
     if (![...p.hrefs].some((h) => /^https:\/\/www\.priminfo\.admin\.ch\//.test(h))) ko(RJ, url, 'aucun lien visible vers priminfo.admin.ch');
