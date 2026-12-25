@@ -18,7 +18,7 @@ const TXT = {
     thReleve: "Relevé",
     par: "par an",
     frais: "Frais",
-    fraisSource: (d: string) => `source des frais, lue le ${d}`,
+    fraisSource: (d: string) => `document consulté le ${d}`,
     releve: (d: string) => `Taux relevé le ${d}`,
     depuis: (d: string) => `en vigueur depuis le ${d}`,
     source: "page de la banque",
@@ -39,7 +39,7 @@ const TXT = {
     thReleve: "Read on",
     par: "per year",
     frais: "Fees",
-    fraisSource: (d: string) => `fee source, read on ${d}`,
+    fraisSource: (d: string) => `document checked on ${d}`,
     releve: (d: string) => `Rate read on ${d}`,
     depuis: (d: string) => `in force since ${d}`,
     source: "bank’s page",
@@ -59,40 +59,46 @@ export function Taux3a({ locale = "fr" }: { locale?: Locale }) {
   const en = locale === "en";
   const frais = (id: string) => {
     const f = FRAIS_COMPTES[id];
-    return f ? { resume: resumeFraisCompte(f, en), note: en ? f.note_en : f.note_fr, url: f.url, lu: dateCh(f.lu_le) } : null;
+    if (!f) return null;
+    const resume = id === "bcj" && f.transfert_chf === null && f.tenue_chf === 0
+      ? en ? "No maintenance fee. Transfer fee unverified." : "Tenue de compte gratuite. Frais de transfert non vérifiés."
+      : resumeFraisCompte(f, en);
+    const note = (en ? f.note_en : f.note_fr).replace(/^(Clôture gratuite|Free (?:account )?closure|Frais de transfert non publiés|Transfer fee not published)\.\s*/, "");
+    const lu = dateCh(f.lu_le);
+    const source = id === "bcj" ? (en ? `product page checked on ${lu}` : `page du produit consultée le ${lu}`) : t.fraisSource(lu);
+    return { resume, details: <>{note}{" "}<a href={f.url} rel="nofollow noopener" target="_blank">{source}</a></> };
   };
   return (
     <section className="taux-3a" aria-label={t.caption(dateCh(RELEVE_LE) + reprises3a(locale))}>
       <p className="note-outil ordre">{t.ordre}</p>
 
       <ol className="cartes-taux">
-        {COMPTES_3A.map((c, i) => (
-          <li key={c.id}>
-            <Card size="sm"><CardContent className="carte-taux">
-            <span className="rang">{i + 1}</span>
-            <div className="qui">
-              <b>{c.banque}</b>
-              <span className="produit">{c.produit}</span>
-            </div>
-            <div className="combien">
-              <span className="montant">{taux(c.taux)}</span>
-              <span className="unite">{t.par}</span>
-            </div>
-            <p className="cond">{cond(c)}</p>
-            {frais(c.id) ? (
-              <p className="frais">
-                <b>{frais(c.id)!.resume}</b> {frais(c.id)!.note}{" "}
-                <a href={frais(c.id)!.url} rel="nofollow noopener" target="_blank">{t.fraisSource(frais(c.id)!.lu)}</a>
-              </p>
-            ) : null}
-            <p className="releve">
-              {t.releve(dateCh(c.lu_le))}
-              {c.taux_valable_des ? `, ${t.depuis(dateCh(c.taux_valable_des))}` : ""}.{" "}
-              <a href={c.url} rel="nofollow noopener" target="_blank">{t.source}</a>
-            </p>
-            </CardContent></Card>
-          </li>
-        ))}
+        {COMPTES_3A.map((c, i) => {
+          const f = frais(c.id);
+          return (
+            <li key={c.id}>
+              <Card size="sm"><CardContent className="carte-taux">
+              <span className="rang">{i + 1}</span>
+              <div className="qui"><b>{c.banque}</b></div>
+              <div className="combien">
+                <span className="montant">{taux(c.taux)}</span>
+                <span className="unite">{t.par}</span>
+              </div>
+              {f && <p className="frais">{f.resume}</p>}
+              <details>
+                <summary>{en ? "Conditions and sources" : "Conditions et sources"}<span className="sr"> — {c.banque}</span></summary>
+                <p className="cond"><b>{c.produit}</b> · {cond(c)}</p>
+                {f && <p className="frais">{f.details}</p>}
+                <p className="releve">
+                  {t.releve(dateCh(c.lu_le))}
+                  {c.taux_valable_des ? `, ${t.depuis(dateCh(c.taux_valable_des))}` : ""}.{" "}
+                  <a href={c.url} rel="nofollow noopener" target="_blank">{t.source}</a>
+                </p>
+              </details>
+              </CardContent></Card>
+            </li>
+          );
+        })}
       </ol>
 
       <Table className="table-taux">
@@ -107,30 +113,28 @@ export function Taux3a({ locale = "fr" }: { locale?: Locale }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {COMPTES_3A.map((c, i) => (
-            <TableRow key={c.id}>
-              <TableCell className="pl-9 align-top">
-                <span className="rang">{i + 1}</span>
-                <b>{c.banque}</b>
-                <span className="produit">{c.produit}</span>
-              </TableCell>
-              <TableCell className="taux align-top">{taux(c.taux)}</TableCell>
-              <TableCell className="cond align-top">{cond(c)}</TableCell>
-              <TableCell className="frais align-top">
-                {frais(c.id) ? (
-                  <>
-                    <b>{frais(c.id)!.resume}</b> {frais(c.id)!.note}
-                    <a href={frais(c.id)!.url} rel="nofollow noopener" target="_blank">{t.fraisSource(frais(c.id)!.lu)}</a>
-                  </>
-                ) : null}
-              </TableCell>
-              <TableCell className="releve align-top">
-                {dateCh(c.lu_le)}
-                {c.taux_valable_des ? <small>{t.depuis(dateCh(c.taux_valable_des))}</small> : null}
-                <a href={c.url} rel="nofollow noopener" target="_blank">{t.source}</a>
-              </TableCell>
-            </TableRow>
-          ))}
+          {COMPTES_3A.map((c, i) => {
+            const f = frais(c.id);
+            return (
+              <TableRow key={c.id}>
+                <TableCell className="pl-9 align-top">
+                  <span className="rang">{i + 1}</span>
+                  <b>{c.banque}</b>
+                  <span className="produit">{c.produit}</span>
+                </TableCell>
+                <TableCell className="taux align-top">{taux(c.taux)}</TableCell>
+                <TableCell className="cond align-top">{cond(c)}</TableCell>
+                <TableCell className="frais align-top">
+                  {f && <><b>{f.resume}</b> {f.details}</>}
+                </TableCell>
+                <TableCell className="releve align-top">
+                  {dateCh(c.lu_le)}
+                  {c.taux_valable_des ? <small>{t.depuis(dateCh(c.taux_valable_des))}</small> : null}
+                  <a href={c.url} rel="nofollow noopener" target="_blank">{t.source}</a>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
@@ -214,11 +218,14 @@ export function Titres3a({ locale = "fr" }: { locale?: Locale }) {
             </div>
             <div className="combien">
               <span className="montant">{cout(x)}</span>
-              <span className="unite">{x.cout_complet ? t.thCout.toLowerCase() : t.incomplet}</span>
             </div>
-            <p className="cond">{en ? x.cout_en : x.cout_fr}</p>
-            <p className="cond">{t.actions}{en ? ": " : "\u202F: "}{partActions(x, en) ?? t.nonPublie}. {details(x)}</p>
-            <p className="releve"><a href={x.url} rel="nofollow noopener" target="_blank">{t.source(dateCh(x.lu_le))}</a></p>
+            <span className="unite">{x.cout_complet ? t.thCout : t.incomplet}</span>
+            <details>
+              <summary>{en ? "Cost breakdown and terms" : "Détail des frais et conditions"}<span className="sr"> — {x.fournisseur}</span></summary>
+              <p className="cond">{en ? x.cout_en : x.cout_fr}</p>
+              <p className="cond">{t.actions}{en ? ": " : "\u202F: "}{partActions(x, en) ?? t.nonPublie}. {details(x)}</p>
+              <p className="releve"><a href={x.url} rel="nofollow noopener" target="_blank">{t.source(dateCh(x.lu_le))}</a></p>
+            </details>
             </CardContent></Card>
           </li>
         ))}

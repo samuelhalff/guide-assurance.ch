@@ -7,10 +7,9 @@ import { suivre, versGA } from "@/lib/analytics";
 import { outils } from "@/lib/nav";
 import { RAPPEL, ecrirePreremplissage, lienDemande } from "@/lib/demande";
 import { IconeTelephone, useRappelVu } from "@/components/demande/lien-rappel";
-import { dateCh } from "@/lib/taux3a";
+import { dateCh } from "@/lib/dates";
 import dynamic from "next/dynamic";
 import type { OffreComparateurHandle } from "@/components/outils/offre-comparateur";
-import { chargerApresAffichage } from "@/lib/charge-differee";
 import { Choix } from "@/components/outils/choix";
 import { Case } from "@/components/controle-case";
 import { ChoixBoutons } from "@/components/controle-boutons";
@@ -330,8 +329,7 @@ const MAX_PERSONNES = P.MAX_PERSONNES;
 
 /* donneesDu : date du relevé des primes (ISO), lue au build dans les données (lib/date-primes.ts). */
 /* Le bloc « Recevoir des offres » (formulaire de rappel : téléphone, consentements, Turnstile) n'existe qu'une fois
-   les résultats calculés : il n'est pas dans le HTML initial. Son code se charge après l'affichage de la page
-   (chargerApresAffichage dans le composant), bien avant qu'un profil complet soit saisi. */
+   les résultats calculés. Attendre son rendu pour charger son code et les contrôles du téléphone. */
 const importerOffre = () => import("@/components/outils/offre-comparateur").then((m) => m.OffreComparateur);
 const OffreComparateur = dynamic(importerOffre, { ssr: false });
 
@@ -365,7 +363,6 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
 
   /* Profil partagé par lien : après le #, jamais envoyé au serveur. Lu une fois, puis retiré de l'adresse
      pour que la mesure d'audience ne le voie pas. Format : P.ecrireHashProfil (#npa=1053&lieu=VD.2&p=1985.300.1,2015.0.1). */
-  useEffect(() => chargerApresAffichage(() => void importerOffre(), { interaction: true }), []);
   useEffect(() => {
     const h = P.lireHashProfil(window.location.hash);
     if (!h.npa && !h.q && !h.personnes.length) return;

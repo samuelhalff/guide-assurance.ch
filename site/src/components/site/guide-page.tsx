@@ -1,5 +1,3 @@
-import { TEXTE_RESIDENCE } from "@/lib/eligibilite-rappel";
-import { Depliable } from "@/components/controle-depliable";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
@@ -92,10 +90,12 @@ export function GuidePage({
         {
           "@type": "Service",
           "@id": `${url}#service`,
-          name: locale === "fr" ? `${landing.service} : information et rappel par un conseiller` : `${landing.service}: information and adviser call-back`,
+          name: locale === "fr" ? `${landing.service} : information et transmission des demandes de rappel` : `${landing.service}: information and call-back requests`,
           serviceType: landing.service,
           /* Le rappel est réservé aux personnes qui habitent en Suisse (contrat de demande) : dit dans la description même. */
-          description: `${landing.reponse} ${TEXTE_RESIDENCE[locale].condition}`,
+          description: `${landing.reponse} ${locale === "fr"
+            ? "Guide Assurance transmet les demandes à un seul courtier partenaire. Ce courtier rappelle uniquement les personnes qui habitent en Suisse."
+            : "Guide Assurance forwards requests to one partner broker. The broker only calls back people who live in Switzerland."}`,
           url,
           provider: { "@id": ORG_ID },
           areaServed: ZONE_DESSERVIE,
@@ -165,13 +165,14 @@ export function GuidePage({
               {sources.length ? ` · ${t.source(sources.length)}` : ""}
             </p>
             {sources.length ? (
-              <Depliable titre={t.voirSources}>
+              <details>
+                <summary>{t.voirSources}</summary>
                 <ol>
                   {sources.map((s) => (
                     <li key={s.label}>{s.href ? <a href={s.href}>{s.label}</a> : s.label}</li>
                   ))}
                 </ol>
-              </Depliable>
+              </details>
             ) : null}
           </div>
 

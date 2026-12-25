@@ -112,7 +112,7 @@ const GUIDES = [
 ];
 
 /* Tools, in home-page order. The first figure of each row comes from the tool itself (profile stated). */
-type OutilLigne = { href: string; chiffre: string; legende: string; titre: string; texte: string; cta: string };
+type OutilLigne = { href: string; chiffre: string; legende: string; exemple?: string; titre: string; texte: string; cta: string };
 const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS_EN.comparateur,
@@ -133,7 +133,8 @@ const OUTILS_LISTE: OutilLigne[] = [
   {
     href: OUTILS_EN.simulateur,
     chiffre: "6,452 to 26,857",
-    legende: `CHF per year · 2027 LAMal premiums for a household of four living in France: employed cross-border worker without accident cover, spouse not working, children aged 9 and 12 · ${sourceExempleFoyer("en")}`,
+    legende: "CHF per year · 2027 LAMal for four people living in France",
+    exemple: `Employed cross-border worker without accident cover, spouse not working, children aged 9 and 12 · ${sourceExempleFoyer("en")}`,
     titre: "Cross-border worker: LAMal or French insurance?",
     texte: "Depending on the insurer, this household would pay between these two amounts a year. The calculator sets the premiums against the Urssaf contribution due on your income.",
     cta: "Calculate for my household",
@@ -188,7 +189,7 @@ export default function Home() {
       <SiteHeader locale="en" altPath="/" />
       <main id="contenu" className="accueil">
         <AccueilFeuille locale="en" saisonInitiale={calculerSaison(AUJOURDHUI)} cartes={<PaysageAccueil />} />
-        <AccueilSituations locale="en" />
+        <AccueilSituations saisonInitiale={calculerSaison(AUJOURDHUI)} locale="en" />
         <BandeConfiance locale="en" />
 
         <section className="passage" id="passage" aria-labelledby="passage-titre">
@@ -250,13 +251,17 @@ export default function Home() {
                     </span>
                     <span className="outil-texte">
                       <b>{o.titre}</b>
-                      {o.texte}
                     </span>
                     <span className="outil-cta">
                       {o.cta}
                       <Fleche />
                     </span>
                   </a>
+                  <details className="outil-detail">
+                    <summary>{o.exemple ? "Profile and source" : "How it works"}<span className="sr"> — {o.titre}</span></summary>
+                    {o.exemple && <p>{o.exemple}</p>}
+                    <p>{o.texte}</p>
+                  </details>
                 </li>
               ))}
               <li className="bientot-ligne">
@@ -345,7 +350,7 @@ export default function Home() {
               </Table>
             </div>
             <p className="note-donnees">
-              The average includes all deductibles and all models, which is why it is lower; it is an FOPH estimate. The “Standard” column gives the median of the insurers in the canton (standard model, with accident cover), then the lowest and the highest; Guide Assurance calculated it from the FOPH premium tables of 22.10.2026, rounded to 10 centimes. Premiums for each insurer are in our comparison tool and on priminfo.admin.ch.
+              The average includes all deductibles and all models, which is why it is lower; it is an FOPH estimate. The “Standard” column gives the median of the insurers in the canton (standard model, with accident cover), then the lowest and the highest; Guide Assurance calculated it from the FOPH premium tables of 22.10.2026, rounded to 10 centimes. The comparison tool uses individual offers from priminfo.admin.ch, retrieved on {dateCh(DATE_PRIMES)}.
             </p>
             <SuitePrimes locale="en" emplacement="accueil" />
           </div>

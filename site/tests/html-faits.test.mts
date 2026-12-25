@@ -154,8 +154,8 @@ const reponses = (p: Page) => {
   return r;
 };
 const RESERVES: [string, RegExp, RegExp[]][] = [
-  ['/simulateur-frontalier/', /Urssaf calcule/, [/8 %/, /provisoires/, /23 novembre 2026/]],
-  ['/en/cross-border-calculator/', /Urssaf calculate/, [/8%/, /provisional/, /23 November 2026/]],
+  ['/simulateur-frontalier/', /Urssaf calcule/, [/8 %/, /provisoires/, new RegExp(dateTexte(new Date(PROVISOIRE_VERIFIE_LE + 'T00:00'), 'fr')), /18 novembre 2026/]],
+  ['/en/cross-border-calculator/', /Urssaf calculate/, [/8%/, /provisional/, new RegExp(dateTexte(new Date(PROVISOIRE_VERIFIE_LE + 'T00:00'), 'en')), /18 November 2026/]],
   ['/3e-pilier/', /rattraper/, [/10 années/, /depuis 2025/]],
   ['/en/pillar-3a/', /make up for years/, [/10 years/, /from 2025/]],
 ];
@@ -215,6 +215,22 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
   for (const url of ['/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/']) {
     const p = pages.get(url); if (!p) { ko(RE, url, 'page absente de out/'); continue; }
     if (!p.texte.includes(dch(dernier))) ko(RE, url, `date du dernier relevé (${dch(dernier)}) absente du texte`);
+    const taux = (tri[tri.length - 1].comptes as { taux: number }[]).map(c => c.taux).sort((a, b) => a - b);
+    const milieu = Math.floor(taux.length / 2);
+    const mediane = taux.length % 2 ? taux[milieu] : (taux[milieu - 1] + taux[milieu]) / 2;
+    const effectif = taux.filter(t => t <= mediane).length;
+    const repartition = url.startsWith('/en/')
+      ? `${effectif} of the ${taux.length} accounts pay ${mediane.toFixed(2)}% or less`
+      : `${effectif} des ${taux.length} comptes rapportent ${mediane.toFixed(2).replace('.', ',')} % ou moins`;
+    if (!reponses(p).some(r => r.a.includes(repartition))) ko(RE, url, `FAQ sans le décompte à la médiane « ${repartition} »`);
+    const en = url.startsWith('/en/');
+    const hub = en ? '/en/tools/' : '/outils/';
+    const bas = taux.filter(t => t < mediane).length, haut = taux.filter(t => t > mediane).length;
+    const egaux = taux.length - bas - haut;
+    const detail = en
+      ? `${bas} accounts pay less, ${egaux} pay the median and ${haut} pay more`
+      : `${bas} comptes rapportent moins, ${egaux} autant et ${haut} plus`;
+    if (!pages.get(hub)?.texte.includes(detail)) ko(RE, hub, `répartition des taux 3a attendue « ${detail} »`);
     let ds: Noeud | null = null, wp: Noeud | null = null;
     parcourir(p.ld, (n) => { if (n['@type'] === 'Dataset') ds = n; if (n['@type'] === 'WebPage') wp = n; });
     if (!ds) { ko(RE, url, 'Dataset absent'); continue; }
@@ -229,12 +245,15 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
       if (m[1] === dch(FR3.verifie_le) && !/titres|securities/.test(m[0])) ko(RE, url, `date de frais affichée seule alors que des comptes ont été lus à une autre date : « ${m[0]} »`);
   }
   /* Résumés qui donnent la date du relevé : chaque compte repris y figure avec la date de sa dernière lecture. */
-  const resumes: [string, string][] = ['/', '/en/', '/outils/', '/en/tools/', '/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/'].map((u) => [u, pages.get(u)?.texte ?? '']);
+  const resumes: [string, string][] = ['/', '/en/', '/outils/', '/en/tools/', '/3e-pilier/', '/en/pillar-3a/', '/3e-pilier/taux-3a/', '/en/pillar-3a/interest-rates/'].map((u) => [u, pages.get(u)?.texte ?? '']);
   const llms3 = existsSync(join(OUT, 'llms.txt')) ? readFileSync(join(OUT, 'llms.txt'), 'utf8').split('\n').filter((x) => /taux-3a\/\)|interest-rates\/\)|^Dates|^Data dates/.test(x) && !/libre-passage|vested/.test(x)) : [];
   if (llms3.length < 2) ko(RE, '/llms.txt', `${llms3.length} ligne(s) de taux 3a lues : contrôle vide ?`);
   for (const x of llms3) resumes.push(['/llms.txt', x]);
   for (const [url, txt] of resumes) {
-    if (!txt.includes(dch(dernier))) continue;
+    if (!txt.includes(dch(dernier))) {
+      if (url === '/3e-pilier/' || url === '/en/pillar-3a/') ko(RE, url, 'dernier relevé absent du guide');
+      continue;
+    }
     for (const c of repris) if (!txt.includes(c.banque) || !txt.includes(dch(c.lu_le!))) ko(RE, url, `date du relevé ${dch(dernier)} sans le taux repris de ${c.banque} (lu le ${dch(c.lu_le!)})`);
   }
 }
@@ -289,6 +308,15 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     en: [`${tx}% rate and the €${String(ab).replace(/\B(?=(\d{3})+$)/g, ',')} allowance`, `provisional as of ${dateTexte(verif, 'en')}`],
   };
   const prov = (PROVISOIRE[AN] ?? []).length > 0;
+  for (const [url, l] of [['/methodologie/', 'fr'], ['/en/methodology/', 'en']] as const) {
+    const p = page(url); if (!p) continue;
+    if (!p.hrefs.has('https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299')) ko(RH, url, 'arrêté du 18 novembre 2026 absent');
+    const plafond = String(PASS[AN]).replace(/\B(?=(\d{3})+$)/g, l === 'fr' ? ' ' : ',');
+    const limites = l === 'fr'
+      ? [`${plafond} € par an (PASS)`, 'La cotisation reste une estimation', `taux de ${tx} %`, 'abattement de 25 % du PASS']
+      : [`€${plafond} per year (PASS)`, 'The contribution remains an estimate', `${tx}% rate`, 'allowance of 25% of the PASS'];
+    for (const phrase of prov ? limites : limites.slice(0, 1)) if (!p.texte.includes(phrase)) ko(RH, url, `méthodologie sans « ${phrase} »`);
+  }
   for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
     const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
     const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));

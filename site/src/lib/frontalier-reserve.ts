@@ -12,8 +12,8 @@ export function reserveProvisoire(annee: number, l: "fr" | "en"): string | null 
   const abattement = Math.round(0.25 * PASS[annee]);
   const le = dateLongue(PROVISOIRE_VERIFIE_LE, l);
   return l === "fr"
-    ? `Côté français, le taux de ${nombre(taux, 0, "fr")} % et l’abattement de ${nombre(abattement, 0, "fr")} € (25 % du plafond de la sécurité sociale ${annee}) sont encore provisoires au ${le}, date de notre dernière vérification : la loi de financement de la sécurité sociale pour ${annee} n’était pas promulguée et l’arrêté du plafond pas encore paru.`
-    : `On the French side, the ${nombre(taux, 0, "en")}% rate and the €${nombre(abattement, 0, "en")} allowance (25% of the ${annee} social security ceiling) are still provisional as of ${le}, the date of our last check: the ${annee} social security financing act had not been enacted and the order setting the ceiling had not yet been published.`;
+    ? `Côté français, le taux de ${nombre(taux, 0, "fr")} % et l’abattement de ${nombre(abattement, 0, "fr")} € restent provisoires au ${le}. Le plafond ${annee} est fixé à ${nombre(PASS[annee], 0, "fr")} € (arrêté du 18 novembre 2026). Le calcul suppose le maintien des règles Urssaf de 2026, dont la déduction de 25 % du plafond.`
+    : `The French ${nombre(taux, 0, "en")}% rate and the €${nombre(abattement, 0, "en")} allowance remain provisional as of ${le}. The ${annee} ceiling is set at €${nombre(PASS[annee], 0, "en")} (order of 18 November 2026). The estimate assumes the 2026 Urssaf rules continue, including the 25% deduction from the ceiling.`;
 }
 
 /* Source de l'exemple chiffré du foyer frontalier (primes LAMal 2027 des résidents en France) : fichier Prämien_EU de

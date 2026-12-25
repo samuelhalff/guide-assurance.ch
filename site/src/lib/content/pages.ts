@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a, tauxFr, tauxEn } from "@/lib/taux3a";
 import { marked } from "marked";
 import { remplacementsMesure } from "@/lib/content/mesure";
 import { PAGES_EN_FR, PAGES_FR_EN, type Locale } from "@/lib/i18n";
@@ -63,9 +64,13 @@ export function toutesLesPages(locale: Locale = "fr"): PageContenu[] {
       const jetons = [...new Set(brut.match(/\{\{LAMAL_[A-Z_]+\}\}/g) ?? [])];
       const delais = jetons.length ? changementDelais(aujourdhuiZurich(), locale, jetons) : "";
       for (const [k, v] of Object.entries({ ...REMPLACEMENTS, ...remplacementsMesure(locale), ...remplacementsDelais(locale, aujourdhuiZurich()), ...remplacementsPrive(locale), ...remplacementsFrontaliers(locale) })) brut = brut.split(k).join(v);
+      const releve = brut.includes("{{RELEVE_3A}}") ? RELEVE_LE : "";
+      if (releve) brut = brut.replaceAll("{{RELEVE_3A}}", locale === "fr"
+        ? `Au relevé du ${dateCh(releve)}${reprises3a(locale)}, les comptes 3a bancaires rapportent entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an.`
+        : `In our survey of ${dateCh(releve)}${reprises3a(locale)}, bank 3a accounts paid between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year.`);
       const { data, content } = matter(brut);
       const ecrit = data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : String(data.updated);
-      const updated = delais > ecrit ? delais : ecrit;
+      const updated = maxIso(delais, ecrit, releve);
       return {
         slug: String(data.slug),
         fr: data.fr ? String(data.fr) : undefined,

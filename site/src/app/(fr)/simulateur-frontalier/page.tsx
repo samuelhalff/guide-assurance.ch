@@ -48,7 +48,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "Comment l’Urssaf calcule-t-elle la cotisation ?",
-    a: ["L’Urssaf prélève 8 % de vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027). Par exemple, pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", "Pour 2027, le taux de 8 % et l’abattement restent provisoires : au 23 novembre 2026, date de notre dernière vérification, la loi de financement de la sécurité sociale pour 2027 n’était pas promulguée et l’arrêté fixant le plafond annuel de la sécurité sociale 2027 (48 900 €) n’était pas encore paru."],
+    a: ["Le simulateur applique le taux Urssaf 2026 de 8 % à vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027). Par exemple, pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", ...(RESERVE ? [RESERVE] : [])],
     src: <>Source : Urssaf, « Travail en Suisse : déclarer vos revenus ».</>,
   },
   {
@@ -97,13 +97,13 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
-          <p className="intro">Vous vivez en France et travaillez à Genève ou dans le canton de Vaud ? Comparez les coûts de votre foyer en 2027 selon les chiffres officiels de l’Urssaf et de l’OFSP. Le choix est en principe définitif.</p>
+          <p className="intro">Vous vivez en France et travaillez à Genève ou dans le canton de Vaud ? Comparez les coûts de votre foyer en 2027 selon les chiffres officiels de l’Urssaf et de l’OFSP. Ce choix, en principe définitif, concerne les ressortissants suisses et de l’UE. Des règles particulières s’appliquent aux autres nationalités, dont celles de l’AELE et du Royaume-Uni.</p>
           <details className="confidentialite-outil">
             <summary>Calcul dans votre navigateur · Quelles données sont transmises ?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.fr}</p>
           </details>
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
-          <SimulateurFrontalier />
+          <SimulateurFrontalier reserve={RESERVE} />
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
           <FrontalierOption locale="fr" />
@@ -111,7 +111,7 @@ export default function Page() {
 
         <div className="wrap faq">
           <FaqSections faq={FAQ} />
-          <p className="maj">Mis à jour le {dateLongue(DATE_PAGE.simulateur, "fr")}. Données : OFSP 2027, Urssaf 2026 et 2027.</p>
+          <p className="maj">Mis à jour le {dateLongue(DATE_PAGE.simulateur, "fr")}. Données : OFSP 2027, règle Urssaf 2026 et plafond 2027.</p>
         </div>
       </main>
       <SiteFooter note="Estimation donnée à titre d’information. Le montant appelé par l’Urssaf et la prime de votre assureur font foi." altPath="/en/cross-border-calculator/" />

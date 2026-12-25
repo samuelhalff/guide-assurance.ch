@@ -1,4 +1,6 @@
 import resume from "@/data/primes-2027-resume.json";
+import { dateLongue } from "@/lib/i18n";
+import { DATE_PRIMES } from "@/lib/date-primes";
 import { Depliable } from "@/components/controle-depliable";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Locale } from "@/lib/i18n";
@@ -47,13 +49,22 @@ export function reperesListeLd(locale: Locale, id: string) {
   });
 }
 
+const bas = R.cantons.map((c) => c.offres[0].mensuel);
+const min = Math.min(...bas);
+const max = Math.max(...bas);
+
+export function FourchettePrimes({ locale }: { locale: Locale }) {
+  const prix = (c: number) => chfBase(c / 100, locale, 2, NB, NB);
+  const date = dateLongue(DATE_PRIMES, locale);
+  return <p className="note-outil">{locale === "fr"
+    ? `Dans les ${bas.length} régions de référence, la prime mensuelle la plus basse va de ${prix(min)} à ${prix(max)} pour un adulte de 26 ans ou plus, franchise de 300 CHF, accident inclus (OFSP 2027, relevé du ${date}).`
+    : `Across the ${bas.length} reference regions, the lowest monthly premium ranges from ${prix(min)} to ${prix(max)} for adults aged 26 or over with a CHF 300 deductible and accident cover (FOPH 2027, checked on ${date}).`}</p>;
+}
+
 export function TableauReperes({ locale = "fr", replie = false }: { locale?: Locale; replie?: boolean }) {
   const en = locale === "en";
   const nf = (c: number) => formaterNombre(c / 100, 2, locale);
   const cantons = R.cantons;
-  const bas = cantons.map((c) => c.offres[0].mensuel);
-  const min = Math.min(...bas);
-  const max = Math.max(...bas);
   const chf = (c: number) => chfBase(c / 100, locale, 2, NB, NB);
   const grille = (
       <div className="reperes-grille">

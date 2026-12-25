@@ -14,7 +14,7 @@ import { SuitePrimes } from "../src/components/site/suite-primes.tsx";
 import { FrontalierOption, citationsFrontalier } from "../src/components/outils/frontalier-option.tsx";
 import { BandeConfiance } from "../src/components/site/bande-confiance.tsx";
 import { outils } from "../src/lib/nav.ts";
-import { RAPPEL, TEXTE_CTA } from "../src/lib/demande.ts";
+import { DEMANDE, RAPPEL, TEXTE_CTA } from "../src/lib/demande.ts";
 import { FormulaireRappel } from "../src/components/demande/formulaire-rappel.tsx";
 import { CaptureRappel } from "../src/components/demande/capture-rappel.tsx";
 import { OffreComparateur, validationNpa } from "../src/components/outils/offre-comparateur.tsx";
@@ -115,6 +115,7 @@ for (const locale of ["fr", "en"] as const) {
   t(`${locale} : comparaison, prime nette et barème avant tout appel commercial`, () => {
     const suite = rendu(h(SuitePrimes, { locale, emplacement: "comparateur" }));
     assert.ok(suite.includes(`href="${outils(locale).subsides}"`));
+    assert.ok(suite.includes(`href="${DEMANDE[locale]}"`));
     assert.ok(suite.includes(`href="${RAPPEL[locale]}"`));
     const outil = rendu(h(Subsides, { locale }));
     assert.match(outil, /href="#ge"/);

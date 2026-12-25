@@ -18,7 +18,8 @@ export function primesOfsp(c: Canton): Primes {
   const o = B.cantons.find((x) => x.code === c)!.officiel;
   return { adulte: o.adulte, jeuneAdulte: o.jeune ?? 0, enfant: o.enfant ?? 0 };
 }
-export const OFSP_LU = B.date_donnees;
+export const OFSP_LU = B.source.moyennes.retrieved;
+export const OFSP_MOYENNES = B.source.moyennes.urls[0];
 
 type T2 = { fr: string; en: string };
 

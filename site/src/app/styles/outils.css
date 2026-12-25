@@ -364,6 +364,21 @@
   .subsides-canton h3 { font-size: 19px; margin: var(--s4) 0 var(--s2); }
   .subsides-canton .source-outil { font: 16px var(--narrow); color: var(--encre-2); }
   .subsides-canton .source-outil a { color: var(--lac-encre); }
+  .limites-menage fieldset { display: none; }
+  @supports selector(:has(option:checked)) {
+    @media screen and (max-width: 719px) {
+      .limites-menage fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+      .limites-menage legend { font-weight: 700; margin-bottom: var(--s2); }
+      .limites-menage select { display: block; width: 100%; min-height: 44px; font-size: 16px; background: var(--papier); color: var(--encre); border: 1px solid var(--encre-2); border-radius: var(--r); }
+      .limites-menage:has(.menage option[value="seul"]:checked) > div:last-child,
+      .limites-menage:has(.menage option[value="couple"]:checked) > div:first-of-type,
+      .limites-menage:has(.charges option[value="0"]:checked) tr > :not(:first-child, :nth-child(2)),
+      .limites-menage:has(.charges option[value="1"]:checked) tr > :not(:first-child, :nth-child(3)),
+      .limites-menage:has(.charges option[value="2"]:checked) tr > :not(:first-child, :nth-child(4)),
+      .limites-menage:has(.charges option[value="3"]:checked) tr > :not(:first-child, :nth-child(5)),
+      .limites-menage:has(.charges option[value="4"]:checked) tr > :not(:first-child, :nth-child(6)) { display: none; }
+    }
+  }
   .subsides-canton table { margin-bottom: var(--s3); }
   .subsides-canton .liens-source { list-style: none; margin: 0 0 var(--s3); padding: 0; }
   .lien-tap { display: inline-flex; align-items: center; min-height: 44px; }

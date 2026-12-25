@@ -6,7 +6,7 @@ let n = 0, ko = 0;
 function eq(nom: string, got: unknown, exp: unknown) { n++; if (JSON.stringify(got) !== JSON.stringify(exp)) { ko++; console.log('ÉCHEC', nom, '\n  obtenu ', got, '\n  attendu', exp); } }
 
 /* Exécute le script du <head> dans un bac à sable et rend le dataLayer. */
-function executer(opts: { choix?: string | null; referent?: string; search?: string; dejaVu?: boolean; refusAvantChargement?: boolean; refusMemoire?: boolean; stockageKo?: boolean; charger?: boolean } = {}) {
+function executer(opts: { choix?: string | null; referent?: string; search?: string; dejaVu?: boolean; refusAvantChargement?: boolean; refusMemoire?: boolean; accesInterdit?: boolean; stockageKo?: boolean; charger?: boolean } = {}) {
   const local = new Map<string, string>(opts.choix ? [['ga-consentement', opts.choix]] : []);
   const session = new Map<string, string>(opts.dejaVu ? [['ga-ia-vu', '1']] : []);
   const stockage = (m: Map<string, string>) => ({
@@ -31,6 +31,7 @@ function executer(opts: { choix?: string | null; referent?: string; search?: str
   };
   const scripts: string[] = [];
   ctx.window = ctx;
+  if (opts.accesInterdit) Object.defineProperty(ctx, 'localStorage', { get() { throw new Error('SecurityError'); } });
   vm.runInNewContext(M.scriptAmorce('GTM-TEST', 'ga-consentement'), ctx);
   /* Refus donné entre l'affichage et le chargement différé de GTM. */
   if (opts.refusAvantChargement) local.set('ga-consentement', 'non');
@@ -47,6 +48,7 @@ eq('sans choix : GTM chargé', executer({ charger: true }).scripts.filter((u) =>
 eq('accord : GTM chargé', executer({ choix: 'oui', charger: true }).scripts.filter((u) => /googletagmanager\.com/.test(u)).length, 1);
 eq('refus enregistré : GTM jamais chargé', executer({ choix: 'non', charger: true }).scripts, []);
 eq('refus avant le chargement différé : GTM jamais chargé', executer({ refusAvantChargement: true, charger: true }).scripts, []);
+eq('accès à localStorage interdit : le refus en mémoire empêche le chargement', executer({ accesInterdit: true, refusMemoire: true, charger: true }).scripts, []);
 eq('refus en mémoire, stockage refusé : GTM jamais chargé', executer({ stockageKo: true, refusMemoire: true, charger: true }).scripts, []);
 eq('GTM en téléchargement : présent', M.gtmPresent({ querySelector: () => ({}) }, {}), true);
 eq('GTM exécuté : présent', M.gtmPresent({ querySelector: () => null }, { google_tag_manager: {} }), true);
@@ -60,7 +62,12 @@ eq('navigateur simulé, stockage refusé : la page rechargée redemanderait GTM'
 {
   /* GA4 garde les transports à son démarrage et vide sa file au départ de la page. */
   await import('./support/resolution.mjs');
-  const { ecrireChoix } = await import('../src/lib/analytics.ts');
+  const idAvant = process.env.NEXT_PUBLIC_GTM_ID;
+  process.env.NEXT_PUBLIC_GTM_ID = 'GTM-TEST';
+  const { ecrireChoix, lireChoix, marquerLead, mesurerLead } = await import('../src/lib/analytics.ts');
+  if (idAvant === undefined) delete process.env.NEXT_PUBLIC_GTM_ID;
+  else process.env.NEXT_PUBLIC_GTM_ID = idAvant;
+  const { PORTES } = await import('../../shared/demande/portes-cles.ts');
   const { ctx, capture, envois } = executer({ charger: true });
   const collect = 'https://region1.google-analytics.com/g/collect';
   const beacon = (ctx.navigator as Navigator).sendBeacon;
@@ -82,11 +89,34 @@ eq('navigateur simulé, stockage refusé : la page rechargée redemanderait GTM'
   const avant = Object.getOwnPropertyDescriptors(globalThis);
   try {
     for (const k of cles) Object.defineProperty(globalThis, k, { value: ctx[k], configurable: true });
+    eq('le refus en mémoire est pris en compte avant écriture', lireChoix(), 'non');
     ecrireChoix('non');
   } finally {
     for (const k of cles) {
       if (avant[k]) Object.defineProperty(globalThis, k, avant[k]);
       else Reflect.deleteProperty(globalThis, k);
+    }
+  }
+  for (const porte of ['sante', 'rappel']) {
+    const page = executer().ctx;
+    try {
+      for (const k of cles) Object.defineProperty(globalThis, k, { value: page[k], configurable: true });
+      const leads = () => (page.dataLayer as {event?: string}[]).filter(e => e.event === 'generate_lead');
+      marquerLead(porte);
+      mesurerLead(PORTES);
+      mesurerLead(PORTES);
+      eq(porte + ' : une seule conversion après confirmation', leads(), [{event: 'generate_lead', porte}]);
+      marquerLead(porte);
+      page.__refusGoogle = true;
+      mesurerLead(PORTES);
+      page.__refusGoogle = false;
+      mesurerLead(PORTES);
+      eq(porte + ' : aucune conversion différée après refus', leads().length, 1);
+    } finally {
+      for (const k of cles) {
+        if (avant[k]) Object.defineProperty(globalThis, k, avant[k]);
+        else Reflect.deleteProperty(globalThis, k);
+      }
     }
   }
   eq('refus enregistré avec GTM : un rechargement', rechargements, 1);

@@ -16,10 +16,6 @@ export const NT = TITRES_3A.length;
 export const TITRES_LE = dateCh(TITRES_LUS_LE);
 export const FRAIS_COMPTES_LUS = { fr: fraisComptesLus("fr"), en: fraisComptesLus("en") };
 export const GRATUITS = COMPTES_3A.filter((c) => FRAIS_COMPTES[c.id]?.tenue_chf === 0).length;
-export const mediane = (() => {
-  const t = COMPTES_3A.map((c) => c.taux).sort((a, b) => a - b);
-  return t.length % 2 ? t[(t.length - 1) / 2] : (t[t.length / 2 - 1] + t[t.length / 2]) / 2;
-})();
 
 export const CADENAS = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
