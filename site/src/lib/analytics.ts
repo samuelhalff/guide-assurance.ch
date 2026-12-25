@@ -317,7 +317,7 @@ export function ecrireChoix(c: "oui" | "non") {
   const w = window as unknown as Record<string, unknown>;
   if (c === "oui") {
     /* Acceptation après un refus sur la même page : Google y a été coupé ; la page est rechargée pour repartir proprement. */
-    if (w.__refusGoogle) { w.__refusGoogle = false; window.location.reload(); return; }
+    if (w.__refusGoogle) { window.location.reload(); return; }
     (window as unknown as W).gtag?.("consent", "update", ACCORDE);
   }
   if (c === "non") {
@@ -326,7 +326,6 @@ export function ecrireChoix(c: "oui" | "non") {
     w.__refusGoogle = true;
     versDataLayer = false;
     const action = actionRefus(gtmPresent(document, w), persiste);
-    if (action === "recharger") { window.location.reload(); return; }
     couperGoogle(w);
     if (action === "couper") surveillerGoogle(w, (f, ms) => window.setInterval(f, ms));
     oublierAttribution();
@@ -334,6 +333,7 @@ export function ecrireChoix(c: "oui" | "non") {
        refus ; effacés, jamais envoyés, même après une acceptation ultérieure. */
     oublierFile();
     for (const k of ["canal", "ai_source"]) ph?.unregister_for_session(k);
+    if (action === "recharger") window.location.reload();
   } else memoriserAttribution();
 }
 

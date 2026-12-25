@@ -199,6 +199,30 @@ export function extensionTelechargement(href: string): string | null {
 export const CLE_INTERNE = "mesure-interne";
 export const AMORCE_INTERNE = `try{var q=new URLSearchParams(location.search).get('interne');if(q==='1')localStorage.setItem('${CLE_INTERNE}','1');else if(q==='0')localStorage.removeItem('${CLE_INTERNE}');if(localStorage.getItem('${CLE_INTERNE}')==='1')window.__mesureInterne=true;}catch(e){}`;
 
+/* Fonction autonome injectée avant GTM, qui peut garder une référence aux transports. Le clic (souris ou clavier)
+   est intercepté avant les écouteurs de Google. Une file GA4 déjà constituée peut encore partir au rechargement,
+   même après la coupure du dataLayer. Simuler un succès évite une nouvelle tentative par un autre transport. */
+function filtrerEnvoisGoogle(w: Window & { __refusGoogle?: boolean }) {
+  w.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest?.("[data-refus-google]")) w.__refusGoogle = true;
+  }, true);
+  const bloque = (url: RequestInfo | URL) => {
+    if (!w.__refusGoogle) return false;
+    try {
+      const adresse = typeof url === "object" && "url" in url ? url.url : url;
+      const hote = new URL(adresse, w.location.href).hostname;
+      return /(^|\.)(google-analytics\.com|analytics\.google\.com|googletagmanager\.com)\.?$/.test(hote);
+    } catch {
+      return false; // Laisser le navigateur traiter les adresses invalides.
+    }
+  };
+  const nav = w.navigator;
+  const beacon = nav.sendBeacon?.bind(nav);
+  if (beacon) nav.sendBeacon = (url, data) => bloque(url) || beacon(url, data);
+  const envoyer = w.fetch.bind(w);
+  w.fetch = (url, options) => bloque(url) ? Promise.resolve(new Response(null, { status: 204 })) : envoyer(url, options);
+}
+
 /* Refus (« Refuser », défaut prudent du 25.12.2026, en l'absence de Sam) : aucune requête Google, pas même les pings sans
    cookie du Consent Mode. Le script du <head> ne charge pas GTM quand le refus est enregistré, ni quand il l'est entre
    l'affichage et le chargement différé ; un refus donné après le chargement coupe Google sur la page (couperGoogle). */
@@ -213,11 +237,13 @@ gtag('set','ads_data_redaction',true);
 try{var c=localStorage.getItem(${JSON.stringify(cle)});if(c==='oui')gtag('consent','update',${JSON.stringify(ACCORDE)});else if(c==='non')gtag('consent','update',${JSON.stringify(REFUSE)});}catch(e){}
 try{if(!sessionStorage.getItem('ga-ia-vu')){sessionStorage.setItem('ga-ia-vu','1');var a=(${sourceIA.toString()})(document.referrer,new URLSearchParams(location.search).get('utm_source'));if(a){gtag('set','user_properties',{ai_source:a});gtag('set',{ai_source:a});dataLayer.push({ai_source:a});}}}catch(e){}
 gtag('js',new Date());
-if(!window.__mesureInterne&&!refuseGoogle(localStorage))(function(w,d,l,i){var go=function(){if(refuseGoogle(w.localStorage))return;w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);};var later=function(){(w.requestIdleCallback||function(f){setTimeout(f,1)})(go,{timeout:3000});};if(d.readyState==='complete')later();else w.addEventListener('load',later,{once:true});})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
+if(!window.__mesureInterne&&!refuseGoogle(localStorage))(function(w,d,l,i){var go=function(){if(refuseGoogle(w.localStorage))return;
+(${filtrerEnvoisGoogle.toString()})(w);
+w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j);};var later=function(){(w.requestIdleCallback||function(f){setTimeout(f,1)})(go,{timeout:3000});};if(d.readyState==='complete')later();else w.addEventListener('load',later,{once:true});})(window,document,'dataLayer',${JSON.stringify(gtmId)});`;
 }
 
 /* Refus donné alors que GTM est déjà chargé : la balise Google ne peut pas être déchargée. On la désactive pour chaque
-   identifiant GA4 chargé (window['ga-disable-G-…'], respecté par gtag.js pour tout envoi), et plus rien n'entre dans le
+   identifiant GA4 chargé (window['ga-disable-G-…']), et plus rien n'entre dans le
    dataLayer ni dans gtag (fonctions vidées). Testé par tests/mesure.test.mts. */
 /* GTM présent sur la page (script demandé, en téléchargement ou exécuté). */
 export function gtmPresent(d: { querySelector: (s: string) => unknown }, w: Record<string, unknown>): boolean {
