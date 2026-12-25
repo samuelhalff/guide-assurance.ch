@@ -59,7 +59,24 @@ const fixes = (['lamal', 'semestre', '3a'] as const).map((t) => I.evenementFixe(
 eq('dates fixes', fixes.map((e) => I.dateIcs(e.date)), ['20261130', '20270331', '20261231']);
 const cal = I.calendrierIcs(fixes, { maintenant });
 const un = structure(cal, 'fixes FR');
-eq('RRULE annuelle sur les trois', un.filter((l) => l === 'RRULE:FREQ=YEARLY').length, 3);
+eq('RRULE annuelle sur le 3a seulement', un.filter((l) => l === 'RRULE:FREQ=YEARLY').length, 1);
+/* Dates LAMal tirées du moteur des délais, une par année, au jour ouvrable (31.03.2029 est un samedi → vendredi 30.03). */
+{
+  const D = await import('../src/lib/engines/delais.ts');
+  const sem = I.evenementsFixes('semestre', p('01.01.2029'), 'fr');
+  eq('semestre 2029 : vendredi 30.03.2029', I.dateIcs(sem[0].date), '20290330');
+  eq('semestre : une date par année, sans RRULE', [sem.length, sem.some((e) => e.annuel)], [D.ANNEES_RAPPELS, false]);
+  const jan = I.evenementsFixes('lamal', p('01.12.2026'), 'en');
+  eq('janvier : années suivantes', jan.map((e) => I.dateIcs(e.date)).slice(0, 3), ['20271130', '20281130', '20291130']);
+  /* Même date que le calculateur de la lettre, chaque année. */
+  for (const e of [...sem, ...jan]) {
+    const veille = new Date(e.date.getFullYear(), e.date.getMonth(), e.date.getDate());
+    const r = D.lamal(veille, I.dateIcs(e.date).slice(4, 6) === '03');
+    eq(`calculateur = agenda ${I.dateIcs(e.date)}`, I.dateIcs(r.dl), I.dateIcs(e.date));
+  }
+  const uids = I.calendrierIcs(sem, { maintenant }).split('\r\n').filter((l) => l.startsWith('UID:'));
+  eq('UID distincts par année', new Set(uids).size, sem.length);
+}
 eq('DTEND lendemain du 31.12', un.includes('DTEND;VALUE=DATE:20270101'), true);
 eq('description cite l’article (LAMal)', un.some((l) => l.startsWith('DESCRIPTION:') && l.includes('art. 7\\, al. 2\\, LAMal')), true);
 eq('lien vers le rappel dans la description', un.some((l) => l.startsWith('DESCRIPTION:') && l.includes('/demande/rappel/')), true);
