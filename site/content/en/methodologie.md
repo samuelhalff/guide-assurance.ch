@@ -57,7 +57,7 @@ When a tool shows insurers, the list is complete for the situation you entered a
 
 ### Cross-border calculator
 
-- The French social security ceiling for 2027 (PASS) is not yet published, so the 2027 contributions are estimates.
+- The [order of 18 November 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299) sets the French social security ceiling for 2027 at €4,075 per month, or €48,900 per year (PASS). The contribution remains an estimate. The calculator assumes Urssaf keeps the 2026 rules, with an 8% rate and an allowance of 25% of the PASS (€12,225).
 - The exchange rate is an assumption that you can change.
 - The premium without accident cover assumes that you request it from the insurer, with a certificate from the employer.
 - The calculator does not handle a self-employed, unemployed or retired spouse; the page then shows a warning.

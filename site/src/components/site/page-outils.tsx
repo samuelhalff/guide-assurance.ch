@@ -13,14 +13,13 @@ import { DICT, dateLongue, type Locale } from "@/lib/i18n";
 import { HUB_OUTILS, outils, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
 import { ROUTES_IDEES, cheminBarometre } from "@/lib/pages-idees";
 import { META as CAISSES_META, chiffresCles } from "@/lib/caisses-lamal";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, REPARTITION_3A, TAUX_MAX, TAUX_MEDIAN, TAUX_MIN, dateCh, reprises3a } from "@/lib/taux3a";
 import { COMPTES_LP, RELEVE_LE as RELEVE_LP, TAUX_MAX as LP_MAX, TAUX_MIN as LP_MIN } from "@/lib/tauxlp";
 import { CANTONS_BAROMETRE, DATE_OFSP, DONNEES as BAROMETRE } from "@/lib/barometre";
 import { groupes } from "@/lib/chiffres-cles";
 import * as R from "@/lib/engines/regions-primes";
 import * as I from "@/lib/engines/impot3a";
 import * as C from "@/lib/engines/communes-3a";
-import * as H from "@/lib/engines/historique-3a";
 import EU from "@/data/primes-eu-fr-2027.json";
 import { DONNEES_UE } from "@/lib/primes-ue";
 const NB_PAYS_UE = Object.keys(DONNEES_UE.pays).length;
@@ -37,11 +36,9 @@ type Ligne = { href: string; titre: string; chiffre: string; legende: string; te
 function chiffres() {
   const ge = R.REGIONS.find((r) => r.canton === "GE")!.profils.find((p) => p.id === "a300a")!;
   const tabs = I.CANTONS.map((c) => C.table(c));
-  const dernier = H.SERIE[H.SERIE.length - 1];
   return {
     ge,
     tabs,
-    dernier,
     nbFaits: (l: Locale) => groupes(l).reduce((n, g) => n + g.faits.length, 0),
     ecoMin: Math.min(...tabs.map((t) => t.min.economie)),
     ecoMax: Math.max(...tabs.map((t) => t.max.economie)),
@@ -58,6 +55,7 @@ function lignes(l: Locale) {
   const o = outils(l);
   const D = fr ? PAGES_DONNEES : PAGES_DONNEES_EN;
   const K = chiffres();
+  const { inferieurs, egaux, superieurs } = REPARTITION_3A;
   const dp = dateCh(DATE_PRIMES);
   const nat = BAROMETRE.national;
   const nb = (x: number, d = 0) => nombre(x, l, d);
@@ -288,8 +286,8 @@ function lignes(l: Locale) {
         {
           href: D.historique3a,
           titre: "Historique des taux 3a",
-          chiffre: pct(K.dernier.mediane, l, 2),
-          legende: `C’est le taux médian des comptes 3a${N}: la moitié des ${K.dernier.n} banques relevées le ${dateCh(K.dernier.date)} paient plus, l’autre moitié moins.`,
+          chiffre: pct(TAUX_MEDIAN, l, 2),
+          legende: `C’est le taux médian des ${COMPTES_3A.length} comptes 3a du relevé du ${dateCh(RELEVE_LE)}${reprises3a("fr")}. ${inferieurs} comptes rapportent moins, ${egaux} autant et ${superieurs} plus.`,
           texte: "Les taux sont relevés chaque lundi et la page garde chaque relevé, avec la moyenne, la médiane et les décisions de la BNS.",
           cta: "Voir l’historique",
         },
@@ -330,8 +328,8 @@ function lignes(l: Locale) {
         {
           href: D.historique3a,
           titre: "Pillar 3a rate history",
-          chiffre: pct(K.dernier.mediane, l, 2),
-          legende: `The median pillar 3a rate: half of the ${K.dernier.n} banks surveyed on ${dateCh(K.dernier.date)} pay more, half pay less.`,
+          chiffre: pct(TAUX_MEDIAN, l, 2),
+          legende: `The median rate for the ${COMPTES_3A.length} pillar 3a accounts in the ${dateCh(RELEVE_LE)} survey${reprises3a("en")}. ${inferieurs} accounts pay less, ${egaux} pay the median and ${superieurs} pay more.`,
           texte: "Rates are read every Monday and the page keeps each survey, with the mean, the median and the SNB’s decisions.",
           cta: "See the history",
         },

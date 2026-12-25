@@ -61,5 +61,7 @@ Les trois rapports fournis donnent 8,2, 8,1 et 8,1 sur 10, soit une médiane de 
 | Simulateur frontalier | Droit d’option avant saisie, composition du foyer, accès au résultat, source du plafond annuel | Arrêté français du 18.11.2026, art. 1, JORF du 28.11.2026 | Non relevée |
 | Guide 3a | Date, fourchette et taux repris issus du relevé hebdomadaire | Comparaison des taux 3a | Non relevée |
 | Taux 3a | Effectif réel à la médiane, distinction entre gratuité et prix inconnu, détails repliables, tri des offres incomplètes dans llms.txt | Documents des fournisseurs | Non relevée |
+| Méthodologie FR et EN | Plafond 2027 publié et hypothèses de calcul de la cotisation | [Arrêté du 18 novembre 2026, art. 1](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299) | Non relevée |
+| Outils et chiffres FR et EN | Décompte des comptes sous la médiane, à la médiane et au-dessus, partagé avec la FAQ | Dernier relevé des taux 3a | Non relevée |
 
 Le plafond français 2027 est publié. L’application en 2027 du taux et de la déduction décrits par l’Urssaf pour 2026 reste une hypothèse. Le montant du simulateur reste inchangé. Aucun nouveau chiffre de performance, aucune publication. Après mise en ligne, suivre les demandes sur quatre à six semaines.

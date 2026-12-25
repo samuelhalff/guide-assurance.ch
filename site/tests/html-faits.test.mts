@@ -223,6 +223,14 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
       ? `${effectif} of the ${taux.length} accounts pay ${mediane.toFixed(2)}% or less`
       : `${effectif} des ${taux.length} comptes rapportent ${mediane.toFixed(2).replace('.', ',')} % ou moins`;
     if (!reponses(p).some(r => r.a.includes(repartition))) ko(RE, url, `FAQ sans le décompte à la médiane « ${repartition} »`);
+    const en = url.startsWith('/en/');
+    const hub = en ? '/en/tools/' : '/outils/';
+    const bas = taux.filter(t => t < mediane).length, haut = taux.filter(t => t > mediane).length;
+    const egaux = taux.length - bas - haut;
+    const detail = en
+      ? `${bas} accounts pay less, ${egaux} pay the median and ${haut} pay more`
+      : `${bas} comptes rapportent moins, ${egaux} autant et ${haut} plus`;
+    if (!pages.get(hub)?.texte.includes(detail)) ko(RE, hub, `répartition des taux 3a attendue « ${detail} »`);
     let ds: Noeud | null = null, wp: Noeud | null = null;
     parcourir(p.ld, (n) => { if (n['@type'] === 'Dataset') ds = n; if (n['@type'] === 'WebPage') wp = n; });
     if (!ds) { ko(RE, url, 'Dataset absent'); continue; }
@@ -300,6 +308,15 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     en: [`${tx}% rate and the €${String(ab).replace(/\B(?=(\d{3})+$)/g, ',')} allowance`, `provisional as of ${dateTexte(verif, 'en')}`],
   };
   const prov = (PROVISOIRE[AN] ?? []).length > 0;
+  for (const [url, l] of [['/methodologie/', 'fr'], ['/en/methodology/', 'en']] as const) {
+    const p = page(url); if (!p) continue;
+    if (!p.hrefs.has('https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299')) ko(RH, url, 'arrêté du 18 novembre 2026 absent');
+    const plafond = String(PASS[AN]).replace(/\B(?=(\d{3})+$)/g, l === 'fr' ? ' ' : ',');
+    const limites = l === 'fr'
+      ? [`${plafond} € par an (PASS)`, 'La cotisation reste une estimation', `taux de ${tx} %`, 'abattement de 25 % du PASS']
+      : [`€${plafond} per year (PASS)`, 'The contribution remains an estimate', `${tx}% rate`, 'allowance of 25% of the PASS'];
+    for (const phrase of prov ? limites : limites.slice(0, 1)) if (!p.texte.includes(phrase)) ko(RH, url, `méthodologie sans « ${phrase} »`);
+  }
   for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
     const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
     const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));

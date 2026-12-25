@@ -54,7 +54,7 @@ Quand un outil affiche des assureurs, la liste est complète pour la situation s
 
 ### Simulateur frontalier
 
-- Le PASS 2027 (plafond de la sécurité sociale française) n’est pas encore publié, si bien que les cotisations 2027 sont des estimations.
+- L’[arrêté du 18 novembre 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000055159299) fixe le plafond de la Sécurité sociale française à 4 075 € par mois en 2027, soit 48 900 € par an (PASS). La cotisation reste une estimation. Le simulateur suppose que l’Urssaf maintient les règles de 2026, avec un taux de 8 % et un abattement de 25 % du PASS (12 225 €).
 - Le taux de change est une hypothèse que vous pouvez modifier.
 - La prime sans accident suppose que vous en fassiez la demande à l’assureur, avec une attestation de l’employeur.
 - Le simulateur ne calcule pas le cas d’un conjoint qui travaille à son compte, est au chômage ou à la retraite ; la page affiche alors un avertissement.

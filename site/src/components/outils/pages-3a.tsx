@@ -7,7 +7,7 @@ import { Taux3a, Titres3a } from "@/components/outils/taux-3a";
 import { CtaDemande } from "@/components/demande/cta-demande";
 import { FRAIS_COMPTES, FRAIS_DERNIERE_LECTURE, FRAIS_PREMIERE_LECTURE, TITRES_3A } from "@/lib/frais3a";
 import { OUTILS_3A_ASSURANCE } from "@/lib/nav";
-import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, phraseChangements3a, reprises3a, tauxEn, tauxFr } from "@/lib/taux3a";
+import { COMPTES_3A, RELEVE_LE, REPARTITION_3A, TAUX_MAX, TAUX_MEDIAN, TAUX_MIN, phraseChangements3a, reprises3a, tauxEn, tauxFr } from "@/lib/taux3a";
 import { pageMetadata } from "@/lib/metadata";
 import { ORG_ID, WEBSITE_ID, breadcrumbLd, faqLd, graph, type Miette } from "@/lib/jsonld";
 import { abs } from "@/lib/site";
@@ -18,11 +18,10 @@ import { Alert } from "@/components/ui/alert";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
 import { titresLus } from "@/lib/frais3a";
-import { FRAIS_COMPTES_LUS, Faqs, GRATUITS, NB, NT, RELEVE, mediane, nfEn, nfFr, type Faq } from "@/components/outils/pages-3a-commun";
+import { FRAIS_COMPTES_LUS, Faqs, GRATUITS, NB, NT, RELEVE, nfEn, nfFr, type Faq } from "@/components/outils/pages-3a-commun";
 
 /* ---------- Taux des comptes 3a ---------- */
 
-const sousMediane = COMPTES_3A.filter((c) => c.taux <= mediane).length;
 const sansTarif = COMPTES_3A.filter((c) => FRAIS_COMPTES[c.id]?.tenue_chf == null).map((c) => c.banque);
 const tenue = {
   fr: `La tenue de compte est gratuite pour ${GRATUITS} des ${NB} comptes.` + (sansTarif.length ? ` Tarif non publié pour ${sansTarif.join(", ")}.` : ""),
@@ -51,7 +50,7 @@ const TAUX = {
     faq: [
       {
         q: `Quels taux les comptes 3a affichent-ils au ${RELEVE}${N}?`,
-        a: `Entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an selon nos relevés du ${RELEVE}${reprises3a("fr")}. ${sousMediane} des ${NB} comptes rapportent ${tauxFr(mediane)} ou moins. Sur un avoir de 10 000 CHF, l’écart entre le taux le plus bas et le plus élevé représente ${nfFr.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} CHF d’intérêts par an. L’économie d’impôt du versement pèse en général bien plus que les intérêts.`,
+        a: `Entre ${tauxFr(TAUX_MIN)} et ${tauxFr(TAUX_MAX)} par an selon nos relevés du ${RELEVE}${reprises3a("fr")}. ${REPARTITION_3A.auPlus} des ${NB} comptes rapportent ${tauxFr(TAUX_MEDIAN)} ou moins. Sur un avoir de 10 000 CHF, l’écart entre le taux le plus bas et le plus élevé représente ${nfFr.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} CHF d’intérêts par an. L’économie d’impôt du versement pèse en général bien plus que les intérêts.`,
       },
       {
         q: `Les taux des comptes 3a sont-ils fixes${N}?`,
@@ -102,7 +101,7 @@ const TAUX = {
     faq: [
       {
         q: `What rates did pillar 3a accounts offer on ${RELEVE}?`,
-        a: `Between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year in our survey of ${RELEVE}${reprises3a("en")}. ${sousMediane} of the ${NB} accounts pay ${tauxEn(mediane)} or less. On a CHF 10,000 balance, the gap between the lowest and the highest rate is CHF ${nfEn.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} of interest a year. The tax saving on the payment usually weighs far more than the interest.`,
+        a: `Between ${tauxEn(TAUX_MIN)} and ${tauxEn(TAUX_MAX)} a year in our survey of ${RELEVE}${reprises3a("en")}. ${REPARTITION_3A.auPlus} of the ${NB} accounts pay ${tauxEn(TAUX_MEDIAN)} or less. On a CHF 10,000 balance, the gap between the lowest and the highest rate is CHF ${nfEn.format((10000 * (TAUX_MAX - TAUX_MIN)) / 100)} of interest a year. The tax saving on the payment usually weighs far more than the interest.`,
       },
       {
         q: "Are pillar 3a rates fixed?",
