@@ -33,7 +33,7 @@ export type Entree = {
   activite?: boolean;
   /* Prime mensuelle de chaque personne de la catégorie, en francs. */
   primes: Primes;
-  /* Un adulte du ménage a de 19 à 25 ans en 2027 (né en 2002 ou après) : montants et règles propres aux jeunes adultes,
+  /* Un adulte du ménage a de 19 à 25 ans en 2027 (né de 2002 à 2008) : montants et règles propres aux jeunes adultes,
      que cet outil ne reprend pas pour l'assuré principal. */
   jeuneAdultePrincipal?: boolean;
   /* Fribourg : couple non marié et sans partenariat enregistré (chaque partenaire est examiné séparément, ORP art. 3). */
@@ -65,6 +65,9 @@ export type Resultat =
     };
 
 export const DONNEES = D;
+/* Jeunes adultes (19 à 25 ans dans l'année du barème) : années de naissance, bornes comprises. Les enfants (0 à 18 ans) ont
+   leur propre champ : le libellé « jeune adulte » ne dit jamais « né en … ou après ». */
+export const NES_JEUNES_ADULTES = { de: D.annee - 25, a: D.annee - 19 } as const;
 export const calcule = (c: Canton) => D.cantons[c].calcul;
 
 const arrondiFranc = (x: number) => Math.ceil(x - 1e-9);

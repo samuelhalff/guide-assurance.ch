@@ -21,6 +21,7 @@ import { nombre, ESPACE_FINE as N } from "@/lib/nombres";
 
 /* Estimation du subside d'assurance maladie 2027. Tout se calcule dans le navigateur ; rien de ce qui est saisi (revenu,
    ménage, primes) n'est envoyé : ni à la mesure, ni au formulaire de demande. */
+const J = S.NES_JEUNES_ADULTES;
 const TXT = {
   fr: {
     canton: "Canton de domicile",
@@ -31,7 +32,7 @@ const TXT = {
     jeunes: "Jeunes adultes de 19 à 25 ans à charge, en formation",
     region: (c: S.Canton) => (c === "VD" ? "Région de primes" : "Région de votre district"),
     activite: "Au moins un parent exerce une activité professionnelle",
-    jeunePrincipal: (c: boolean) => (c ? "L’un de vous deux est né en 2002 ou après (19 à 25 ans en 2027)" : "Vous êtes né ou née en 2002 ou après (19 à 25 ans en 2027)"),
+    jeunePrincipal: (c: boolean) => (c ? `L’un de vous deux est né entre ${J.de} et ${J.a} (19 à 25 ans en ${S.DONNEES.annee})` : `Vous êtes né ou née entre ${J.de} et ${J.a} (19 à 25 ans en ${S.DONNEES.annee})`),
     etatCivil: "Vous êtes",
     maries: "Mariés ou partenaires enregistrés",
     concubins: "Non mariés",
@@ -102,7 +103,7 @@ const TXT = {
     jeunes: "Dependent young adults aged 19 to 25, in training",
     region: (c: S.Canton) => (c === "VD" ? "Premium region" : "Region of your district"),
     activite: "At least one parent is in paid work",
-    jeunePrincipal: (c: boolean) => (c ? "One of you was born in 2002 or later (aged 19 to 25 in 2027)" : "You were born in 2002 or later (aged 19 to 25 in 2027)"),
+    jeunePrincipal: (c: boolean) => (c ? `One of you was born between ${J.de} and ${J.a} (aged 19 to 25 in ${S.DONNEES.annee})` : `You were born between ${J.de} and ${J.a} (aged 19 to 25 in ${S.DONNEES.annee})`),
     etatCivil: "You are",
     maries: "Married or in a registered partnership",
     concubins: "Not married",

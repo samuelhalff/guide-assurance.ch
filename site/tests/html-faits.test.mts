@@ -13,6 +13,8 @@
 //  F. Confidentialité : sur les pages des outils dont une demande de rappel reprend une partie du profil (et sur l'accueil,
 //     la page des outils, les guides qui les présentent, llms.txt), toute phrase qui dit que les saisies ne nous parviennent
 //     pas dit aussi, dans la même phrase ou la suivante, ce que transmet une demande de rappel.
+//  G. Subsides : Genève, une phrase qui dit que le subside ne dépend pas de la prime dit aussi qu'il est plafonné à la prime
+//     effective ; Fribourg, le résumé des limites donne la limite propre à la personne seule avec enfant (données).
 //  D. Graphe des rubriques : chaque rubrique de la navigation (HUBS, src/lib/nav.ts) lie toutes ses pages filles
 //     indexables (un niveau sous son adresse), et chaque fille lie sa rubrique, en français et en anglais.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -27,8 +29,8 @@ if (!existsSync(join(OUT, 'index.html'))) { console.log(`ÉCHEC : ${OUT}/index.h
 const echecs = new Map<string, string[]>();
 const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle)) echecs.set(regle, []); echecs.get(regle)!.push(`${page} : ${msg}`); };
 const RA = 'A. couverture', RB = 'B. délais passés', RC = 'C. réponses citables', RD = 'D. rubriques et filles';
-const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel';
-const REGLES = [RA, RB, RC, RD, RE, RF];
+const RE = 'E. fraîcheur des taux 3a', RF = 'F. confidentialité et rappel', RG = 'G. subsides';
+const REGLES = [RA, RB, RC, RD, RE, RF, RG];
 
 function* fichiers(dir: string): Generator<string> {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -205,6 +207,21 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     });
   }
   if (vues < 8) ko(RF, '-', `${vues} phrases de confidentialité lues : contrôle vide ?`);
+}
+
+/* ---------- G. Subsides ---------- */
+{
+  const SUB = JSON.parse(readFileSync(new URL('../src/data/subsides-2027.json', import.meta.url), 'utf8'));
+  const L = SUB.cantons.FR.tables.limites;
+  const mille = (x: number, l: 'fr' | 'en') => String(x).replace(/\B(?=(\d{3})+$)/g, l === 'fr' ? ' ' : ',');
+  for (const [url, l] of [['/assurance-maladie/subsides/', 'fr'], ['/en/health-insurance/premium-subsidies/', 'en']] as const) {
+    const p = pages.get(url); if (!p) { ko(RG, url, 'page absente de out/'); continue; }
+    const textes = [p.texte, ...chaines(p.ld).map((x) => norm(decode(x.replace(/<[^>]+>/g, ' '))))];
+    for (const t of textes) for (const ph of t.split(/(?<=[.!?])\s+/))
+      if (/ne dépend que|pas de la prime|depends only|not on the premium/i.test(ph) && !/plafonn|capped/i.test(ph)) ko(RG, url, `subside indépendant de la prime sans le plafond : « ${ph.slice(0, 160)} »`);
+    const fr = p.texte.match(l === 'fr' ? /À Fribourg, [^]*?(?=\. [A-Z])/ : /In Fribourg, [^]*?(?=\. [A-Z])/)?.[0] ?? '';
+    if (!fr.includes(mille(L.seul_avec_enfant, l))) ko(RG, url, `résumé de Fribourg sans la limite de la personne seule avec enfant (${L.seul_avec_enfant})`);
+  }
 }
 
 /* ---------- Bilan ---------- */

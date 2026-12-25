@@ -30,7 +30,7 @@ export const DATE_IMPOTS = IMPOTS.lu_le;
 export const DATE_TEXTE = {
   accueil: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   comparateur: "2026-11-22",
-  subsides: "2026-11-24", // page des subsides d'assurance maladie 2027 créée (barèmes officiels lus le 24.11.2026)
+  subsides: "2026-12-25", // Genève : plafond à la prime effective ; Fribourg : limite du parent seul ; années des jeunes adultes
   primesUe: "2026-11-24", // page des primes UE/AELE/UK créée (OFSP, Prämien_EU)
   simulateur: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
   lettre: "2026-11-22",

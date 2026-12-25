@@ -616,3 +616,15 @@ console.log("subsides : cas officiel vaudois de l'adulte seul à 22 800 OK");
   }
 }
 console.log("subsides : corrections après revue OK");
+
+/* Jeunes adultes : années de naissance bornées des deux côtés (19 à 25 ans dans l'année du barème), jamais « ou après »,
+   qui engloberait les enfants que le formulaire compte à part. */
+{
+  assert.deepEqual(S.NES_JEUNES_ADULTES, { de: D.annee - 25, a: D.annee - 19 });
+  const src = (await import("node:fs")).readFileSync(new URL("../src/components/outils/subsides.tsx", import.meta.url), "utf8");
+  for (const l of src.split("\n").filter((x) => x.includes("jeunePrincipal:"))) {
+    assert.ok(!/ou après|or later|\b20\d\d\b/.test(l), `libellé jeune adulte écrit à la main : ${l.trim().slice(0, 120)}`);
+    assert.ok(l.includes("J.de") && l.includes("J.a"), "libellé jeune adulte sans les deux bornes");
+  }
+  console.log("subsides : années des jeunes adultes OK");
+}
