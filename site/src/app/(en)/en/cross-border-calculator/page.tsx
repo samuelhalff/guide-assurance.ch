@@ -23,8 +23,9 @@ const RESERVE = reserveProvisoire(2027, "en");
 const PATH = OUTILS_EN.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
+const SOURCES = "official Urssaf and FOPH figures. The French rate and allowance for 2027 are still provisional.";
 const DESCRIPTION =
-  "The Urssaf contribution (Urssaf rule, 2027 rate and allowance still provisional) and your household’s 2027 LAMal premiums (FOPH), calculated in your browser.";
+  `Calculate your household’s Urssaf contribution and 2027 LAMal premiums in your browser using ${SOURCES}`;
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH, locale: "en", frPath: OUTILS.simulateur });
 
@@ -104,7 +105,7 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
           <p className="intro">
-            If you live in France and work in Geneva or in the canton of Vaud, describe your household person by person: the calculator shows side by side what it would pay in 2027 under LAMal and under French health insurance, using the calculation rule published by Urssaf and the 2027 premiums published by the FOPH (OFSP, Federal Office of Public Health). In principle, the choice is final.
+            If you live in France and work in Geneva or in the canton of Vaud, describe your household person by person: the calculator shows side by side what it would pay in 2027 under LAMal and under French health insurance, using the official figures from Urssaf and the FOPH (OFSP, Federal Office of Public Health). In principle, the choice is final.
           </p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -118,7 +119,7 @@ export default function Page() {
             locale="en"
             path={PATH}
             title="Cross-border worker: LAMal or French insurance?"
-            text="Compare Swiss LAMal and French health insurance for a cross-border household, with the FOPH’s 2027 LAMal premiums."
+            text={`Compare Swiss LAMal and French health insurance for a cross-border household using ${SOURCES}`}
           />
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier locale="en" />

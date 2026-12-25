@@ -52,8 +52,9 @@ const SUB = (SUBSIDES as unknown as { cantons: Record<string, CantonSubsides> })
 export const SUBSIDES_CALCULES: string[] = Object.keys(SUB).filter((c) => SUB[c].calcul);
 export const SUBSIDES_INFORMATION: string[] = Object.keys(SUB).filter((c) => !SUB[c].calcul);
 export const libelleSubsides = (l: Locale) => {
-  const n = SUBSIDES_CALCULES.length;
+  const total = enLettres(Object.keys(SUB).length, l);
+  const calcules = enLettres(SUBSIDES_CALCULES.length, l);
   return l === "en"
-    ? `Estimate for ${enLettres(n, l)} French-speaking canton${n > 1 ? "s" : ""}, official 2027 scales`
-    : `Estimation pour ${enLettres(n, l)} canton${n > 1 ? "s" : ""} romand${n > 1 ? "s" : ""}, barèmes officiels 2027`;
+    ? `Official scales for ${total} cantons, 2027 estimates for ${calcules}`
+    : `Barèmes officiels de ${total} cantons romands, estimation 2027 pour ${calcules} d’entre eux`;
 };

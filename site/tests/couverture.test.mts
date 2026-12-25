@@ -28,15 +28,15 @@ ok(() => assert.equal(C.libelleReperes("fr"), "Voir les primes repères des six 
 ok(() => assert.equal(C.libelleReperes("en"), "Show the reference premiums for the six French-speaking cantons and the Bernese Jura"));
 ok(() => assert.equal(C.COUVERTURE_PRIMES.cantons.length + C.COUVERTURE_PRIMES.partiels.length, entrees.length, "chaque entrée comptée une fois"));
 
-/* Subsides : seuls les cantons au barème calculé (champ calcul) sont annoncés. */
+/* Subsides : distinguer les barèmes documentés des estimations disponibles pour 2027. */
 const calcules = Object.values(subsides.cantons).filter((c) => c.calcul).length;
 const total = Object.keys(subsides.cantons).length;
 ok(() => assert.ok(calcules < total, "au moins un canton d'information seulement (Valais en 2027)"));
-for (const l of ["fr", "en"] as const) {
-  const lib = C.libelleSubsides(l);
-  ok(() => assert.ok(lib.includes(` ${MOTS[l][calcules]} `), `${l} : ${calcules} cantons calculés (« ${lib} »)`));
-  ok(() => assert.ok(!lib.includes(` ${MOTS[l][total]} `), `${l} : jamais le nombre total de cantons (« ${lib} »)`));
-}
+ok(() => assert.equal(C.libelleSubsides("fr"),
+  `Barèmes officiels de ${MOTS.fr[total]} cantons romands, estimation 2027 pour ${MOTS.fr[calcules]} d’entre eux`));
+ok(() => assert.equal(C.libelleSubsides("en"),
+  `Official scales for ${MOTS.en[total]} cantons, 2027 estimates for ${MOTS.en[calcules]}`));
+ok(() => assert.deepEqual(C.SUBSIDES_INFORMATION, ["VS"]));
 ok(() => assert.deepEqual([...C.SUBSIDES_CALCULES, ...C.SUBSIDES_INFORMATION].sort(), Object.keys(subsides.cantons).sort()));
 
 /* Nombres en lettres jusqu'à dix, en chiffres au-delà ; zone sans partie de canton. */

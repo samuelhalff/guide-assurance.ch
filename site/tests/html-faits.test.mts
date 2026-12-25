@@ -293,12 +293,15 @@ if (liensRubriques < 10) ko(RD, '-', `${liensRubriques} pages filles trouvées :
     const p = pages.get(url); if (!p) { ko(RH, url, 'page absente de out/'); continue; }
     const avant = texte(p.body.slice(0, Math.max(0, p.body.search(/<input\b/i))));
     if (prov) for (const a of ATT[l]) if (!avant.includes(a)) ko(RH, url, `réserve provisoire avant le premier champ : « ${a} » attendu (moteur)`);
-  }
-  /* « Chiffres officiels » : jamais pour le simulateur, dont une partie des chiffres français est provisoire ; la description
-     (meta, JSON-LD) dit ce statut. */
-  for (const [url, l] of [['/simulateur-frontalier/', 'fr'], ['/en/cross-border-calculator/', 'en']] as const) {
-    const p = pages.get(url); if (!p) continue;
-    const tout = [p.texte, p.description, ...chaines(p.ld)].join(' \n ');
+
+    /* L’attribution aux deux organismes est exacte. Elle ne rend pas définitifs les paramètres français de 2027. */
+    const source = l === 'fr' ? 'chiffres officiels de l’Urssaf et de l’OFSP' : 'official Urssaf and FOPH figures';
+    const intro = l === 'fr' ? source : 'official figures from Urssaf and the FOPH';
+    if (!avant.includes(intro) || !p.description.includes(source)) ko(RH, url, 'sources officielles absentes de l’introduction ou de la description');
+    let descriptionLd: unknown;
+    parcourir(p.ld, (n) => { if (n['@type'] === 'WebPage') descriptionLd = n.description; });
+    if (descriptionLd !== p.description) ko(RH, url, 'description WebPage différente de la métadescription');
+    const tout = [p.texte.replace(intro, ''), p.description.replace(source, ''), ...chaines(p.ld).filter((s) => s !== p.description)].join(' \n ');
     const m = /chiffres officiels|official (?:\w+ )?figures|official (?:Urssaf|2027)/i.exec(tout);
     if (m) ko(RH, url, `« ${m[0]} » alors que des chiffres français sont provisoires`);
     if (prov && !(l === 'fr' ? /provisoires/ : /provisional/).test(p.description)) ko(RH, url, 'description sans le statut provisoire des chiffres français');

@@ -49,9 +49,9 @@ function texte(s: Signal, l: Locale): ReactNode {
       return fr ? <>Primes officielles <b>OFSP {annee}</b></> : <>Official <b>FOPH {annee}</b> premiums</>;
     case "offres":
       return fr ? (
-        <><b>{nombre(offres, l)} offres</b> LAMal {annee} en Suisse romande (adulte, franchise 300)<span className="sr">, avec accident, comparées dans les {regions} régions de primes</span></>
+        <><b>{nombre(offres, l)} offres</b> LAMal {annee} comparées en Suisse romande (adulte, franchise 300)<span className="sr">, avec accident, dans les {regions} régions de primes</span></>
       ) : (
-        <><b>{nombre(offres, l)} offers</b> for {annee} in French-speaking Switzerland (adult, CHF 300 deductible)<span className="sr">, with accident cover, compared across the {regions} premium regions</span></>
+        <><b>{nombre(offres, l)} offers</b> compared for {annee} in French-speaking Switzerland (adult, CHF 300 deductible)<span className="sr">, with accident cover, across the {regions} premium regions</span></>
       );
     case "pj":
       return fr ? <><b>{contratsPj} contrats</b> de protection juridique comparés</> : <><b>{contratsPj} legal protection</b> policies compared</>;

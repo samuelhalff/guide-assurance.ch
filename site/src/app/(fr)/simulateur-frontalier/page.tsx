@@ -22,8 +22,9 @@ const RESERVE = reserveProvisoire(2027, "fr");
 const PATH = OUTILS.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
+const SOURCES = "les chiffres officiels de l’Urssaf et de l’OFSP. Le taux et l’abattement français pour 2027 restent provisoires.";
 const DESCRIPTION =
-  "La cotisation Urssaf (règle de l’Urssaf, taux et abattement 2027 encore provisoires) et les primes LAMal 2027 de votre foyer (OFSP), calculées dans votre navigateur.";
+  `Calculez dans votre navigateur la cotisation Urssaf et les primes LAMal 2027 de votre foyer avec ${SOURCES}`;
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH });
 
@@ -103,7 +104,7 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
           <p className="intro">
-            Si vous vivez en France et travaillez à Genève ou dans le canton de Vaud, décrivez votre foyer personne par personne : le simulateur affiche côte à côte ce qu’il paierait en 2027 avec la LAMal et avec l’assurance maladie française, d’après la règle de calcul publiée par l’Urssaf et les primes 2027 publiées par l’OFSP. Le choix est en principe définitif.
+            Si vous vivez en France et travaillez à Genève ou dans le canton de Vaud, décrivez votre foyer personne par personne : le simulateur affiche côte à côte ce qu’il paierait en 2027 avec la LAMal et avec l’assurance maladie française, d’après les chiffres officiels de l’Urssaf et de l’OFSP. Le choix est en principe définitif.
           </p>
           <p className="prive">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -113,7 +114,7 @@ export default function Page() {
             {PHRASE_PRIVEE_FRONTALIER.fr}
           </p>
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
-          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text="Comparer la LAMal et l’assurance maladie française pour un foyer frontalier, avec les primes LAMal 2027 de l’OFSP." />
+          <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
           {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
           <SimulateurFrontalier />
           <FrontalierOption locale="fr" />
