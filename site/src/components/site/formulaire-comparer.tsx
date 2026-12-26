@@ -20,7 +20,7 @@ const TXT = {
     annee: "Année de naissance",
     anneePh: "ex. 1990",
     voir: "Voir les primes 2027",
-    defaut: "Le calcul part de la franchise la plus basse, avec la couverture accident pour les enfants et dès 65 ans seulement. Vous pourrez modifier ces choix dans la liste des résultats.",
+    defaut: "Calcul avec la franchise la plus basse. Couverture accident seulement pour les enfants et dès 65 ans. Modifiable dans les résultats.",
     anneeErr: "Indiquez l’année à quatre chiffres, par exemple 1990.",
   },
   en: {
@@ -30,7 +30,7 @@ const TXT = {
     annee: "Year of birth",
     anneePh: "e.g. 1990",
     voir: "See 2027 premiums",
-    defaut: "The calculation starts from the lowest deductible, with accident cover only for children and from age 65. These choices can be changed in the list of results.",
+    defaut: "Calculated with the lowest deductible. Accident cover only for children and from age 65. You can change this in the results.",
     anneeErr: "Enter a four-digit year, for example 1990.",
   },
 } as const;
@@ -48,6 +48,9 @@ function chargerIndex() {
 }
 
 type Libelles = { form: string; voir: string };
+
+/* Un seul anneau de focus, à l'encre (et non le halo bleu du composant Input, qui jurait avec le bouton rouge). */
+const FOCUS = "focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
 
 export function FormulaireComparer({
   locale = "fr",
@@ -101,8 +104,18 @@ export function FormulaireComparer({
           <Input
             id={`${idBase}-lieu`}
             list={`${idBase}-lieux`}
-            autoComplete="off"
+            className={FOCUS}
+            autoComplete="postal-code"
+            autoCapitalize="words"
+            autoCorrect="off"
+            spellCheck={false}
             enterKeyHint="next"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                anneeRef.current?.focus();
+              }
+            }}
             placeholder={t.lieuPh}
             value={lieu}
             onFocus={charger}
@@ -122,7 +135,9 @@ export function FormulaireComparer({
           <Input
             ref={anneeRef}
             id={`${idBase}-annee`}
+            className={FOCUS}
             inputMode="numeric"
+            pattern="[0-9]*"
             autoComplete="bday-year"
             enterKeyHint="go"
             maxLength={4}

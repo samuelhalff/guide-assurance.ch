@@ -241,7 +241,7 @@
   --pastille: #6E7569;
   --selection: #5A2326;
   --muted: #232722;
-  --input: #5E645A;
+  --input: #6E7469; /* 3,5:1 sur --papier et 3,8:1 sur --champ sombres (bord de champ, WCAG 1.4.11) */
 }
 
 @layer base {
