@@ -246,7 +246,7 @@ for (const nom of ['llms.txt', 'llms-full.txt']) {
 // a) Un lien ou bouton à aria-label contient son texte visible : les mots du texte (balises retirées sans espace ajoutée,
 //    comme la concaténation d'axe ; svg, commentaires et .sr-only exclus) forment une suite contiguë des mots de l'étiquette.
 //    Un texte qui change selon la largeur (deux variantes) doit donc passer par le texte lui-même, pas par aria-label.
-// b) Un déclencheur de liste (role="combobox") a un nom : aria-label, aria-labelledby vers des id présents, ou <label for>.
+// b) Une liste native ou un déclencheur de liste (role="combobox") a un nom : aria-label, aria-labelledby vers des id présents, ou <label for>.
 const SEG = new Intl.Segmenter('fr', { granularity: 'word' });
 const mots = (s: string) => [...SEG.segment(s.toLowerCase())].filter((x) => x.isWordLike).map((x) => x.segment);
 const contient = (meule: string[], aiguille: string[]) => {
@@ -264,12 +264,17 @@ for (const p of pages.values()) {
   }
   const ids = new Set([...p.body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   const pour = new Set([...p.body.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
-  for (const m of p.body.matchAll(/<[a-z]+\b[^>]*\brole="combobox"[^>]*>/gi)) {
+  for (const m of p.body.matchAll(/<(?:select\b|[a-z]+\b[^>]*\brole="combobox")[^>]*>/gi)) {
     nbNoms++;
     const a = attrs(m[0]);
     const lb = (a['aria-labelledby'] ?? '').split(/\s+/).filter(Boolean);
-    const nomme = (a['aria-label'] ?? '').trim() !== '' || (lb.length > 0 && lb.every((i) => ids.has(i))) || (a.id !== undefined && pour.has(a.id));
-    if (!nomme) ko(R6, p.url, `liste ${a.id ? '#' + a.id : m[0].slice(0, 60)} sans nom (ni aria-label, ni aria-labelledby valide, ni <label for>)`);
+    // Une étiquette englobante peut nommer le champ sans attribut for.
+    const avant = p.body.slice(0, m.index);
+    const debut = avant.lastIndexOf("<label");
+    const parent = debut > avant.lastIndexOf("</label>") ? avant.slice(debut) : "";
+    const implicite = /^<label\b(?![^>]*\bfor=)[^>]*>/.test(parent) && norm(parent.replace(/<[^>]+>/g, "")) !== "";
+    const nomme = implicite || (a['aria-label'] ?? '').trim() !== '' || (lb.length > 0 && lb.every((i) => ids.has(i))) || (a.id !== undefined && pour.has(a.id));
+    if (!nomme) ko(R6, p.url, `liste ${a.id ? '#' + a.id : m[0].slice(0, 60)} sans nom (ni aria-label, ni aria-labelledby valide, ni étiquette associée)`);
   }
 }
 
