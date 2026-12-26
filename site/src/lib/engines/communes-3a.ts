@@ -28,6 +28,10 @@ export type TableCanton = {
   max: LigneCommune;
   mediane: number;
   ecart: number;
+  /* Communes à égalité au maximum (resp. au minimum) d'économie : le tableau en nomme une seule, ces listes
+     donnent toutes celles qui partagent exactement la même valeur (coefficient communal identique). */
+  exAequoMax: string[];
+  exAequoMin: string[];
 };
 
 const r05 = (x: number) => Math.round(x * 20 + 1e-9) / 20;
@@ -50,7 +54,9 @@ export function tableCanton(canton: I.Canton, profil = PROFIL_TYPE): TableCanton
     .sort((a, b) => b.economie - a.economie || a.commune.localeCompare(b.commune, "fr"));
   const max = lignes[0];
   const min = lignes[lignes.length - 1];
-  return { canton, lignes, min, max, mediane: r05(mediane(lignes.map((l) => l.economie))), ecart: r05(max.economie - min.economie) };
+  const exAequoMax = lignes.filter((l) => l.economie === max.economie).map((l) => l.commune);
+  const exAequoMin = lignes.filter((l) => l.economie === min.economie).map((l) => l.commune);
+  return { canton, lignes, min, max, mediane: r05(mediane(lignes.map((l) => l.economie))), ecart: r05(max.economie - min.economie), exAequoMax, exAequoMin };
 }
 
 let cache: Partial<Record<I.Canton, TableCanton>> = {};

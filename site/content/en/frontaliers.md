@@ -2,10 +2,10 @@
 slug: /en/cross-border-workers/
 fr: /frontaliers/
 title: "Cross-border workers: LAMal or French insurance?"
-description: "Swiss and EU cross-border workers living in France have 3 months to choose between LAMal and French insurance. The choice is final in principle."
+description: "Working in Geneva or Vaud and living in France? Check your right to choose, the 3-month deadline, where to send the form and how to cover your family."
 h1: "Cross-border workers: Swiss LAMal or French health insurance?"
 rubrique: situations
-updated: 2026-12-25
+updated: 2026-12-26
 landing:
   action: simulateur
   sujet: frontaliers
@@ -26,7 +26,10 @@ landing:
     - "Where you and your family get treatment"
     - "Your spouse’s and children’s situation"
 sources:
+  - { label: "CLEISS, cross-border healthcare and registration", url: "https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html" }
+  - { label: "Vaud, how to notify OVAM", url: "https://www.vd.ch/prestation/demande-frontaliers" }
   - { label: "CLEISS, option right of France-Switzerland cross-border workers", url: "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html" }
+  - { label: "ameli.fr, universal health protection (PUMa)", url: "https://www.ameli.fr/assure/droits-demarches/principes/protection-universelle-maladie" }
   - { label: "Geneva, option right of cross-border workers living in France (Health Insurance Service)", url: "https://www.ge.ch/assurance-maladie-frontaliers-residant-france" }
   - { label: "FOPH (OFSP), health insurance of cross-border workers", url: "https://www.bag.admin.ch/fr/assurance-maladie-travailleurs-frontaliers-en-suisse" }
   - { label: "“Choice of health insurance system” form, January 2024 version (FOPH)", url: "https://www.bag.admin.ch/dam/fr/sd-web/bvFr8rZORv2W/formular-choix-du-systeme-frankreich-2024.pdf" }
@@ -45,15 +48,27 @@ faq:
     a: "If they work at least 8 hours a week for the same employer, they are covered by the LAA (Federal Accident Insurance Act; art. 13 OLAA) and can ask for a premium without accident cover, on presentation of an employer’s certificate (art. 8 LAMal)."
   - q: "Where can you find LAMal premiums for a resident of France?"
     a: "On priminfo.admin.ch, the FOPH (OFSP, Federal Office of Public Health) calculator, by choosing the country of residence. The Guide Assurance calculator uses these 2027 premiums for the 13 insurers offered to residents of France."
+  - q: "Does the 'CMU frontalier' still exist?"
+    a: "The phrase is still used. France phased out basic CMU in 2016 when it introduced universal health protection (PUMa). Urssaf collects the contribution from cross-border workers who choose the French system."
 ---
 
 If you live in France, are a Swiss or EU national and start work in Switzerland, you have 3 months from the start of that work to choose between Swiss LAMal (compulsory basic health insurance) and French health insurance (CLEISS). This option right is in principle irrevocable and also covers your dependent family members. A spouse who works in France or is also a cross-border worker has their own situation (see below). If you stay in the French system, you pay a contribution to Urssaf (the French social contributions collection body).
+
+## What does "CMU frontalier" mean?
+
+In the phrase “LAMal or CMU frontalier”, CMU refers to French health insurance. France replaced basic CMU with universal health protection (PUMa) on 1 January 2016. If you choose French coverage, your local CPAM processes reimbursements and Urssaf calculates your contribution based on income.
 
 ## What is the deadline to choose?
 
 The deadline is **3 months from the start of your work in Switzerland** (CLEISS, the French centre for European and international social security liaison). The Swiss legal basis is art. 3 para. 3 LAMal, which extends the obligation to be insured to certain people living outside Switzerland.
 
-In Geneva, the Health Insurance Service asks new cross-border workers to return a form within 3 months. If you are entitled to the option and do not reply within this period, you are enrolled in LAMal automatically. On the French side, you declare the choice with the “Choice of health insurance system” form.
+### How do I file my choice in Geneva or Vaud?
+
+1. Complete the “Choix du système d’assurance-maladie” form linked in the [CLEISS guide](https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html). If you choose LAMal, also request an S1 document from your Swiss insurer.
+2. Ask your local French health insurance office (CPAM) to complete its section. If you chose LAMal, include a certificate of coverage or a copy of the S1. Allow time for the form to come back.
+3. Send the endorsed form yourself within 3 months to the [Geneva health insurance office](https://www.ge.ch/assurance-maladie-frontaliers-residant-france) or to [OVAM in Vaud](https://www.vd.ch/prestation/demande-frontaliers), depending on where you work. Keep proof of submission.
+
+If you are entitled to the option and the deadline passes without you opting for French insurance, you are generally enrolled in Switzerland by default. If you also work in France, first ask your CPAM which country’s rules apply.
 
 ## Can you change the choice later?
 
@@ -84,6 +99,14 @@ In an example calculated by Guide Assurance, a household of four people living i
 
 The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 LAMal premium for your household with each of the [13 insurers available to residents of France](https://www.priminfo.admin.ch/downloads/gesamtbericht_eu-2027.pdf) (FOPH report, PDF read on 24.11.2026), sorted by household premium. It also estimates the Urssaf contribution for your income. {{PRIVE_FRONTALIER}}
 
+How does a spouse working in France or Switzerland affect the comparison? [Five household examples](/en/data/#frontaliers) show whose premiums are included and which costs are excluded. The French estimates for 2027 are provisional.
+
+## Getting care in France and Switzerland
+
+With **LAMal**, ask **your Swiss health insurer for form S1** and submit it to the CPAM where you live. You can then receive care in France under French rules. Swiss rules apply to care in Switzerland.
+
+With **French health insurance**, some care in Switzerland is also covered. For non-urgent outpatient care, check the French reimbursement rate and how much you will have to pay yourself. Before planned treatment, ask your CPAM whether you need prior approval (S2). [CLEISS explains coverage in both countries](https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html).
+
 ## What can you compare?
 
 - The household LAMal premium, insurer by insurer, with or without accident cover depending on your situation.
@@ -101,6 +124,10 @@ The [cross-border calculator](/en/cross-border-calculator/) works out the 2027 L
 ## Can you change LAMal insurer?
 
 Yes, if you have chosen LAMal, even though the option right itself cannot be cancelled. A change of insurer follows art. 7 LAMal: {{LAMAL_JANVIER}}. The [Cancellation letter](/en/cancellation-letter/) tool prepares the letter.
+
+## What about complementary insurance?
+
+Before buying supplementary insurance, check which treatments and providers are covered on each side of the border and what limits apply. Supplementary insurance cannot replace basic coverage or reopen the right to choose.
 
 ## What this page does not cover
 

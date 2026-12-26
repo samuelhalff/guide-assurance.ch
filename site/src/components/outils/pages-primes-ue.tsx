@@ -1,3 +1,4 @@
+import { chemins } from "@/lib/observatoire";
 import { SiteHeader } from "@/components/site/site-header";
 import { FaqListe } from "@/components/site/faq-liste";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -408,6 +409,7 @@ export function PagePrimesUe({ locale }: { locale: Locale }) {
 
           <h2 className="mt-10" id="france">{t.hTableauFrance}</h2>
           <div className="mt-3"><TableauFrance locale={locale} /></div>
+          <p className="mt-3"><a href={chemins[locale] + "#primes-ue"}>{fr ? "Voir les écarts avec et sans accidents et télécharger les médianes par pays" : "Compare rates with and without accident cover and download country medians"}</a></p>
           <div className="mt-4 grid justify-items-start gap-3">
             <p className="m-0">{t.simu} {t.simuSuite}</p>
             <a data-slot="button" className={buttonVariants({ variant: "outline" })} href={o.simulateur}>{t.simuLien}</a>

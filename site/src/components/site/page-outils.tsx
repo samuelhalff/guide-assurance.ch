@@ -1,3 +1,5 @@
+import { ids, chemins } from "@/lib/observatoire";
+import { references } from "@/lib/exports-observatoire";
 import { SiteHeader } from "@/components/site/site-header";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -342,6 +344,15 @@ function lignes(l: Locale) {
           cta: "See the municipalities",
         },
       ];
+  const nbJeux = ids.length + Object.keys(references).length;
+  chiffresL.unshift({
+    href: chemins[l],
+    titre: fr ? "Observatoire des primes maladie" : "Health insurance data",
+    chiffre: fr ? `${nbJeux} jeux de données` : `${nbJeux} datasets`,
+    legende: fr ? "à télécharger en CSV et JSON, avec leurs sources et leur méthode." : "in CSV and JSON with sources and methods.",
+    texte: fr ? "Comparez cinq foyers frontaliers, les primes par pays et par canton, puis consultez les séries régionales et le pilier 3a." : "Explore five cross-border households, compare premiums by country or canton and download regional and pillar 3a figures.",
+    cta: fr ? "Consulter les données" : "Explore the data",
+  });
   return { outilsL, chiffresL };
 }
 
@@ -350,7 +361,7 @@ const TXT = {
     titre: "Outils et chiffres : primes LAMal, 3e pilier, délais",
     description: "Comparateur LAMal, lettre de résiliation, simulateur frontalier, taux et impôt 3a, chiffres clés 2027 et baromètre des primes : gratuits, datés et sourcés.",
     h1: "Outils gratuits et chiffres de l’assurance en Suisse romande",
-    intro: "Les outils calculent dans votre navigateur, sans inscription. Les pages de chiffres reprennent les données officielles avec leur date et leur source, sans nommer d’assureur ni de banque.",
+    intro: "Les outils calculent dans votre navigateur, sans inscription. Chaque série indique ses sources et distingue les chiffres officiels des estimations.",
     h2Outils: "Outils",
     pOutils: "Pour comparer vos primes, résilier à temps et calculer ce que rapporte le 3e pilier.",
     h2Chiffres: "Chiffres",
@@ -392,7 +403,7 @@ const TXT = {
     titre: "Tools and figures: health premiums, pillar 3a, deadlines",
     description: "LAMal premium comparison, cancellation letter, cross-border calculator, 3a rates and tax savings, 2027 key figures and premium barometer: free, dated and sourced.",
     h1: "Free tools and insurance figures for French-speaking Switzerland",
-    intro: "The tools run in your browser, with no sign-up. The data pages use official figures with their date and source, and name no insurer or bank.",
+    intro: "The tools run in your browser, with no sign-up. The data pages identify sources and distinguish official figures from estimates.",
     h2Outils: "Tools",
     pOutils: "To compare premiums, cancel on time and see what pillar 3a is worth to you.",
     h2Chiffres: "Figures",

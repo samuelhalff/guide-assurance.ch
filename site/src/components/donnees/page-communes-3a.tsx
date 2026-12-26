@@ -58,6 +58,26 @@ const COEF: Record<Locale, Record<I.Canton, { th: string; texte: (min: string, m
 const aCommune = (nom: string) => nom.replace(/^Le /, "au ").replace(/^Les /, "aux ").replace(/^(?!au |aux )/, "à ");
 const coefDe = (c: I.Canton, commune: string) => I.trouverCommune(c, commune)!.coefficient;
 
+/* Liste de communes sans préposition : « Avully », « Avully et Chancy », « Basse-Allaine, Coeuve et Fontenais ».
+   En : "Avully", "Avully and Chancy", "Basse-Allaine, Coeuve and Fontenais". */
+const liste = (noms: string[], locale: Locale): string => {
+  const et = locale === "fr" ? " et " : " and ";
+  if (noms.length === 1) return noms[0];
+  if (noms.length === 2) return noms.join(et);
+  return noms.slice(0, -1).join(", ") + et + noms[noms.length - 1];
+};
+/* Liste courte pour la prose : trois communes au plus, sinon « plusieurs communes ». */
+const listeCourte = (noms: string[], locale: Locale): string =>
+  noms.length <= 3 ? liste(noms, locale) : locale === "fr" ? "plusieurs communes" : "several municipalities";
+/* Lieu où l'économie atteint son extrême, préposition comprise, sans énumérer au-delà de trois communes :
+   FR « à Avully », « à Avully et à Chancy », « dans plusieurs communes, dont A, B et C » ; EN "in Avully",
+   "in Avully and Chancy", "in several municipalities, including A, B and C". */
+const lieu = (noms: string[], locale: Locale): string => {
+  if (noms.length === 1) return locale === "fr" ? aCommune(noms[0]) : `in ${noms[0]}`;
+  if (noms.length === 2) return locale === "fr" ? `${aCommune(noms[0])} et ${aCommune(noms[1])}` : `in ${noms[0]} and ${noms[1]}`;
+  return locale === "fr" ? `dans plusieurs communes, dont ${liste(noms.slice(0, 3), locale)}` : `in several municipalities, including ${liste(noms.slice(0, 3), locale)}`;
+};
+
 const ENSEMBLE = I.CANTONS.map((c) => C.table(c));
 const MIN_GLOBAL = ENSEMBLE.reduce((a, t) => (t.min.economie < a.economie ? { ...t.min, canton: t.canton } : a), { ...ENSEMBLE[0].min, canton: ENSEMBLE[0].canton });
 const MAX_GLOBAL = ENSEMBLE.reduce((a, t) => (t.max.economie > a.economie ? { ...t.max, canton: t.canton } : a), { ...ENSEMBLE[0].max, canton: ENSEMBLE[0].canton });
@@ -78,11 +98,11 @@ function faqPlusForte(c: I.Canton, l: Locale): Faq {
   return l === "fr"
     ? {
         q: `Dans quelle commune le 3e pilier fait-il économiser le plus d’impôt ${DANS.fr[c]}${N}?`,
-        a: `C’est ${aCommune(tab.max.commune)}, avec ${chf(tab.max.economie, "fr")} d’impôt 2026 en moins pour un versement de ${chf(p.versement, "fr")}, contre ${chf(tab.min.economie, "fr")} ${aCommune(tab.min.commune)}, la commune où l’économie est la plus faible. Ces montants valent pour une personne seule avec ${chf(p.revenu, "fr")} de revenu imposable, barèmes vérifiés le ${dateLongue(DATE_IMPOTS, "fr")}.`,
+        a: `L’économie la plus forte est ${lieu(tab.exAequoMax, "fr")} : ${chf(tab.max.economie, "fr")} d’impôt 2026 en moins pour un versement de ${chf(p.versement, "fr")}. La plus faible est ${lieu(tab.exAequoMin, "fr")}, avec ${chf(tab.min.economie, "fr")}. Ces montants valent pour une personne seule avec ${chf(p.revenu, "fr")} de revenu imposable, barèmes vérifiés le ${dateLongue(DATE_IMPOTS, "fr")}.`,
       }
     : {
         q: `In which municipality does pillar 3a save the most tax ${DANS.en[c]}?`,
-        a: `${tab.max.commune}, with ${chf(tab.max.economie, "en")} less 2026 tax for a ${chf(p.versement, "en")} payment, against ${chf(tab.min.economie, "en")} in ${tab.min.commune}, where the saving is lowest. These amounts are for a single person with ${chf(p.revenu, "en")} of taxable income, scales checked on ${dateLongue(DATE_IMPOTS, "en")}.`,
+        a: `The highest saving is ${lieu(tab.exAequoMax, "en")}: ${chf(tab.max.economie, "en")} less 2026 tax for a ${chf(p.versement, "en")} payment. The lowest is ${lieu(tab.exAequoMin, "en")}, at ${chf(tab.min.economie, "en")}. These amounts are for a single person with ${chf(p.revenu, "en")} of taxable income, scales checked on ${dateLongue(DATE_IMPOTS, "en")}.`,
       };
 }
 function faqEcart(l: Locale): Faq {
@@ -93,11 +113,11 @@ function faqEcart(l: Locale): Faq {
   return l === "fr"
     ? {
         q: `Combien un versement 3a fait-il économiser d’impôt en Suisse romande${N}?`,
-        a: `Pour une personne seule avec ${chf(p.revenu, "fr")} de revenu imposable, un versement de ${chf(p.versement, "fr")} fait économiser de ${chf(min.min.economie, "fr")} (${min.min.commune}) à ${chf(max.max.economie, "fr")} (${max.max.commune}) d’impôt 2026, selon la commune. Barèmes vérifiés le ${dateLongue(DATE_IMPOTS, "fr")} sur les calculettes officielles.`,
+        a: `Pour une personne seule avec ${chf(p.revenu, "fr")} de revenu imposable, un versement de ${chf(p.versement, "fr")} fait économiser de ${chf(min.min.economie, "fr")} (${listeCourte(min.exAequoMin, "fr")}) à ${chf(max.max.economie, "fr")} (${listeCourte(max.exAequoMax, "fr")}) d’impôt 2026, selon la commune. Barèmes vérifiés le ${dateLongue(DATE_IMPOTS, "fr")} sur les calculettes officielles.`,
       }
     : {
         q: "How much tax does a pillar 3a payment save in French-speaking Switzerland?",
-        a: `For a single person with ${chf(p.revenu, "en")} of taxable income, a ${chf(p.versement, "en")} payment saves between ${chf(min.min.economie, "en")} (${min.min.commune}) and ${chf(max.max.economie, "en")} (${max.max.commune}) in 2026 tax, depending on the municipality. Scales checked on ${dateLongue(DATE_IMPOTS, "en")} against the official calculators.`,
+        a: `For a single person with ${chf(p.revenu, "en")} of taxable income, a ${chf(p.versement, "en")} payment saves between ${chf(min.min.economie, "en")} (${listeCourte(min.exAequoMin, "en")}) and ${chf(max.max.economie, "en")} (${listeCourte(max.exAequoMax, "en")}) in 2026 tax, depending on the municipality. Scales checked on ${dateLongue(DATE_IMPOTS, "en")} against the official calculators.`,
       };
 }
 
@@ -199,9 +219,9 @@ function txtCanton(c: I.Canton, locale: Locale) {
   if (fr)
     return {
       titre: `Économie d’impôt 3a 2026 par commune${N}: ${nom}`,
-      description: `Pour 80${N}000${N}CHF imposables et ${nombre(P.versement, "fr")}${N}CHF versés sur le 3a, l’économie d’impôt 2026 va de ${chf(Math.floor(t.min.economie), "fr")} à ${chf(Math.floor(t.max.economie), "fr")} selon la commune ${dans}.`,
+      description: `Pour 80${N}000${N}CHF imposables et ${nombre(P.versement, "fr")}${N}CHF versés sur le 3a, l’économie d’impôt 2026 va de ${chf(t.min.economie, "fr")} à ${chf(t.max.economie, "fr")} selon la commune ${dans}.`,
       h1: `Économie d’impôt 3a commune par commune ${dans}`,
-      intro: `En 2026, ${profilTexte("fr")} économise entre ${chf(t.min.economie, "fr")} ${aCommune(t.min.commune)} et ${chf(t.max.economie, "fr")} ${aCommune(t.max.commune)}. Dans la moitié des ${t.lignes.length} communes, l’économie dépasse ${chf(t.mediane, "fr")} ; ${aCommune(chefLieu.commune)}, elle atteint ${chf(chefLieu.economie, "fr")}.`,
+      intro: `En 2026, ${profilTexte("fr")} économise entre ${chf(t.min.economie, "fr")} (${listeCourte(t.exAequoMin, "fr")}) et ${chf(t.max.economie, "fr")} (${listeCourte(t.exAequoMax, "fr")}). Dans la moitié des ${t.lignes.length} communes, l’économie dépasse ${chf(t.mediane, "fr")} ; ${aCommune(chefLieu.commune)}, elle atteint ${chf(chefLieu.economie, "fr")}.`,
       miettes: [{ name: "Accueil", href: "/" }, { name: "3e pilier", href: "/3e-pilier/" }, { name: "Économie d’impôt 3a", href: OUTILS.impot3a }, { name: "Par commune", href: PAGES_DONNEES.communes3a }, { name: nom }] as Miette[],
       tableTitre: `Combien économise-t-on dans chaque commune ${dans}${N}?`,
       tableTexte: `Le tableau est trié de l’économie la plus forte à la plus faible ; chaque en-tête permet de trier autrement. L’économie comprend l’impôt fédéral direct (${chf(IFD, "fr", 2)}, le même partout), l’impôt cantonal et l’impôt communal.`,
@@ -224,9 +244,9 @@ function txtCanton(c: I.Canton, locale: Locale) {
     };
   return {
     titre: `Pillar 3a tax savings by municipality: ${nom} 2026`,
-    description: `With CHF 80,000 of taxable income and CHF ${nombre(P.versement, "en")} paid into a 3a, the 2026 tax saving ranges from ${chf(Math.floor(t.min.economie), "en")} to ${chf(Math.floor(t.max.economie), "en")} by municipality ${dans}.`,
+    description: `With CHF 80,000 of taxable income and CHF ${nombre(P.versement, "en")} paid into a 3a, the 2026 tax saving ranges from ${chf(t.min.economie, "en")} to ${chf(t.max.economie, "en")} by municipality ${dans}.`,
     h1: `Pillar 3a tax savings by municipality ${dans}`,
-    intro: `In 2026, ${profilTexte("en")} saves between ${chf(t.min.economie, "en")} in ${t.min.commune} and ${chf(t.max.economie, "en")} in ${t.max.commune}. In half of the ${t.lignes.length} municipalities the saving is above ${chf(t.mediane, "en")}; in ${chefLieu.commune} it is ${chf(chefLieu.economie, "en")}.`,
+    intro: `In 2026, ${profilTexte("en")} saves between ${chf(t.min.economie, "en")} (${listeCourte(t.exAequoMin, "en")}) and ${chf(t.max.economie, "en")} (${listeCourte(t.exAequoMax, "en")}). In half of the ${t.lignes.length} municipalities the saving is above ${chf(t.mediane, "en")}; in ${chefLieu.commune} it is ${chf(chefLieu.economie, "en")}.`,
     miettes: [{ name: "Home", href: "/en/" }, { name: "Pillar 3a", href: "/en/pillar-3a/" }, { name: "3a tax savings", href: OUTILS_EN.impot3a }, { name: "By municipality", href: PAGES_DONNEES_EN.communes3a }, { name: nom }] as Miette[],
     tableTitre: `How much is saved in each municipality ${dans}?`,
     tableTexte: `The table is sorted from the highest saving to the lowest; each column header sorts it another way. The saving includes direct federal tax (${chf(IFD, "en", 2)}, the same everywhere), cantonal tax and municipal tax.`,
@@ -285,6 +305,7 @@ export function PageCanton3a({ canton, locale }: { canton: I.Canton; locale: Loc
           <section className="reperes-statiques">
             <h2>{t.tableTitre}</h2>
             <p>{t.tableTexte}</p>
+            <p className="note-outil">{locale === "fr" ? "Le tableau détaille les montants au centime. Le texte les arrondit au franc le plus proche." : "The table shows centimes. The text rounds to the nearest franc."}</p>
             <TableTriable
               locale={locale}
               caption={t.caption}
@@ -339,7 +360,7 @@ const ENS = {
     path: PAGES_DONNEES.communes3a,
     alt: PAGES_DONNEES_EN.communes3a,
     titre: `Économie d’impôt 3a par commune en Suisse romande (2026)`,
-    description: `Pour 80${N}000${N}CHF imposables et ${nombre(P.versement, "fr")}${N}CHF versés sur le 3a, l’économie d’impôt 2026 va de ${chf(Math.floor(MIN_GLOBAL.economie), "fr")} à ${chf(Math.floor(MAX_GLOBAL.economie), "fr")} selon la commune romande.`,
+    description: `Pour 80${N}000${N}CHF imposables et ${nombre(P.versement, "fr")}${N}CHF versés sur le 3a, l’économie d’impôt 2026 va de ${chf(MIN_GLOBAL.economie, "fr")} à ${chf(MAX_GLOBAL.economie, "fr")} selon la commune romande.`,
     h1: "Économie d’impôt 3a commune par commune",
     intro: `En 2026, ${profilTexte("fr")} économise de ${chf(MIN_GLOBAL.economie, "fr")} (${MIN_GLOBAL.commune}, ${I.NOM_CANTON.fr[MIN_GLOBAL.canton]}) à ${chf(MAX_GLOBAL.economie, "fr")} (${MAX_GLOBAL.commune}, ${I.NOM_CANTON.fr[MAX_GLOBAL.canton]}), selon sa commune. Le calcul couvre ${NB_COMMUNES} communes de sept cantons ou régions, avec les barèmes 2026 vérifiés sur les calculettes officielles.`,
     miettes: [{ name: "Accueil", href: "/" }, { name: "3e pilier", href: "/3e-pilier/" }, { name: "Économie d’impôt 3a", href: OUTILS.impot3a }, { name: "Par commune" }] as Miette[],
@@ -366,7 +387,7 @@ const ENS = {
     path: PAGES_DONNEES_EN.communes3a,
     alt: PAGES_DONNEES.communes3a,
     titre: "Pillar 3a tax savings by municipality, Romandy 2026",
-    description: `With CHF 80,000 of taxable income and CHF ${nombre(P.versement, "en")} paid into a 3a, the 2026 tax saving ranges from ${chf(Math.floor(MIN_GLOBAL.economie), "en")} to ${chf(Math.floor(MAX_GLOBAL.economie), "en")} by municipality in Romandy.`,
+    description: `With CHF 80,000 of taxable income and CHF ${nombre(P.versement, "en")} paid into a 3a, the 2026 tax saving ranges from ${chf(MIN_GLOBAL.economie, "en")} to ${chf(MAX_GLOBAL.economie, "en")} by municipality in Romandy.`,
     h1: "Pillar 3a tax savings, municipality by municipality",
     intro: `In 2026, ${profilTexte("en")} saves from ${chf(MIN_GLOBAL.economie, "en")} (${MIN_GLOBAL.commune}, ${I.NOM_CANTON.en[MIN_GLOBAL.canton]}) to ${chf(MAX_GLOBAL.economie, "en")} (${MAX_GLOBAL.commune}, ${I.NOM_CANTON.en[MAX_GLOBAL.canton]}), depending on the municipality. The calculation covers ${NB_COMMUNES} municipalities in seven cantons or regions, with 2026 tax scales checked against the official calculators.`,
     miettes: [{ name: "Home", href: "/en/" }, { name: "Pillar 3a", href: "/en/pillar-3a/" }, { name: "3a tax savings", href: OUTILS_EN.impot3a }, { name: "By municipality" }] as Miette[],
@@ -430,9 +451,9 @@ export function PageCommunes3a({ locale }: { locale: Locale }) {
                       <a href={cheminCanton(tab.canton, locale)}>{I.NOM_CANTON[locale][tab.canton]}</a>
                       <small>{`${tab.lignes.length} ${locale === "fr" ? "communes" : "municipalities"}`}</small>
                     </TableHead>
-                    <TableCell>{nombre(tab.min.economie, locale)}<small>{tab.min.commune}</small></TableCell>
+                    <TableCell>{nombre(tab.min.economie, locale)}<small>{listeCourte(tab.exAequoMin, locale)}</small></TableCell>
                     <TableCell><b>{nombre(tab.mediane, locale)}</b></TableCell>
-                    <TableCell>{nombre(tab.max.economie, locale)}<small>{tab.max.commune}</small></TableCell>
+                    <TableCell>{nombre(tab.max.economie, locale)}<small>{listeCourte(tab.exAequoMax, locale)}</small></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

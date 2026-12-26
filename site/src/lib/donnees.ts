@@ -34,13 +34,13 @@ export const DATE_TEXTE = {
   comparateur: "2026-12-25", // réponse sur la résiliation : changement au 1er juillet ; source priminfo en lien
   subsides: "2026-12-25", // Genève : plafond à la prime effective ; Fribourg : limite du parent seul ; années des jeunes adultes
   primesUe: "2026-11-24", // page des primes UE/AELE/UK créée (OFSP, Prämien_EU)
-  simulateur: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
+  simulateur: "2026-12-26", // cinq foyers types
   lettre: "2026-11-22",
   taux3a: "2026-12-25", // frais de sortie gratuits classés compte par compte ; taux repris d’un relevé antérieur signalés
   tauxLibrePassage: "2026-11-25", // série mensuelle de la BNS depuis 2017 ajoutée
   assurance3a: "2026-11-23", // page 3a et 3b auprès d'un assureur créée
   impot3a: "2026-11-23", // canton du Jura ajouté
-  outils: "2026-12-25", // confidentialité : ce que transmet une demande de rappel
+  outils: "2026-12-26", // observatoire et accès aux exports
   sommeMenage: "2026-11-23", // calculateur de la somme d'assurance ménage créé
   garantiesPj: "2026-11-23", // tableau des garanties de protection juridique créé (CGA lues le 23.11.2026)
   caissesChiffres: "2026-11-24", // tableau des caisses maladie en chiffres créé (OFSP, statistique 2024)
@@ -73,7 +73,7 @@ export const DATE_HISTORIQUE_3A = DERNIER_RELEVE_3A;
 export const DATE_PAGE_DONNEES = {
   regions: maxIso("2026-11-23", DATE_PRIMES),
   historique3a: maxIso("2026-11-25", DERNIER_RELEVE_3A, DATE_SNB, ARCH3A.genere_le), // série mensuelle de la BNS ajoutée le 25.11.2026
-  communes3a: maxIso("2026-11-23", DATE_IMPOTS),
+  communes3a: maxIso("2026-12-26", DATE_IMPOTS),
   chiffres: maxIso("2026-12-25", DATE_PRIMES, DATE_TAUX_3A, DATE_IMPOTS, DATE_SNB, DATE_DELAIS), // droit d’option réservé aux ressortissants suisses et de l’UE ; délais calculés
 } as const;
 /* « Outils et chiffres » : reprend les chiffres des outils et des pages de données. */

@@ -46,7 +46,13 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import * as C from '../src/lib/couverture.ts';
 import { CONDITION_JUILLET, aujourdhuiZurich, calendrierLamal } from '../src/lib/engines/delais.ts';
-import { HUBS, filleDe } from '../src/lib/nav.ts';
+import assert from "node:assert/strict";
+import { ids, lignes, chemins, fichier, csv } from "../src/lib/observatoire.ts";
+import { complements } from "../src/lib/exports-observatoire.ts";
+import { table } from "../src/lib/engines/communes-3a.ts";
+import { CANTONS } from "../src/lib/engines/impot3a.ts";
+import { nombre } from "../src/lib/nombres.ts";
+import { HUBS, OUTILS, OUTILS_EN, filleDe, SLUG_CANTON_3A, PAGES_DONNEES, PAGES_DONNEES_EN } from '../src/lib/nav.ts';
 import { textesDelais } from '../src/lib/delais-textes.ts';
 import { dateTexte } from '../src/lib/dates.ts';
 import { PASS, TAUX, PROVISOIRE, PROVISOIRE_VERIFIE_LE } from '../src/lib/engines/frontaliers.ts';
@@ -76,7 +82,7 @@ const norm = (s: string) => s.replace(/[\u00a0\u202f\u2009\s]+/g, ' ').trim();
 const texte = (html: string) => norm(decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')));
 
 type Noeud = Record<string, unknown>;
-type Page = { url: string; body: string; texte: string; description: string; noindex: boolean; ld: unknown[]; hrefs: Set<string> };
+type Page = { titre: string; url: string; body: string; texte: string; description: string; noindex: boolean; ld: unknown[]; hrefs: Set<string> };
 const pages = new Map<string, Page>();
 for (const f of fichiers(OUT)) {
   const html = readFileSync(f, 'utf8');
@@ -88,7 +94,8 @@ for (const f of fichiers(OUT)) {
   for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) { try { ld.push(JSON.parse(m[1])); } catch { /* html.test.mts le signale */ } }
   const hrefs = new Set([...body.matchAll(/<a\b[^>]*\bhref="([^"#?]*)[^"]*"/gi)].map((m) => decode(m[1])));
   const description = decode(/<meta\b[^>]*name="description"[^>]*content="([^"]*)"/i.exec(head)?.[1] ?? '');
-  pages.set(urlDe(f), { url: urlDe(f), body, texte: texte(body), description, noindex: /<meta\b[^>]*name="robots"[^>]*noindex/i.test(head), ld, hrefs });
+  const titre = texte(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(head)?.[1] ?? '');
+  pages.set(urlDe(f), { titre, url: urlDe(f), body, texte: texte(body), description, noindex: /<meta\b[^>]*name="robots"[^>]*noindex/i.test(head), ld, hrefs });
 }
 const page = (url: string) => { const p = pages.get(url); if (!p) ko('page', url, 'absente de out/'); return p; };
 function parcourir(v: unknown, f: (n: Noeud) => void) {
@@ -556,6 +563,86 @@ for (const url of ['/', '/en/']) {
   if (!services) ko(RO, '-', 'aucun Service de rappel lu : contrôle vide ?');
   if (!subsides) ko(RO, '-', 'aucune phrase du subside lue : contrôle vide ?');
   if (champs < 3) ko(RO, '-', `${champs} exemples de saisie lus : contrôle vide ?`);
+}
+
+/* Repères éditoriaux indicatifs. Un dépassement se revoit après mesure de la page. */
+for (const url of ["/", "/en/", ...Object.values(OUTILS), ...Object.values(OUTILS_EN), ...Object.values(chemins)]) {
+  const p = pages.get(url);
+  assert.ok(p?.titre && p.description.trim(), "Métadonnées manquantes sur " + url);
+  for (const [champ, valeur, limite] of [["titre", p.titre, 60], ["description", p.description, 160]] as const) {
+    const taille = [...norm(valeur)].length;
+    if (taille > limite) console.warn("À relire", url, champ, taille, "caractères");
+  }
+}
+
+/* Observatoire. Contrôler les fichiers effectivement servis et le contenu avant hydratation. */
+{
+  const lire = (nom: string) => readFileSync(join(OUT, "data", "observatoire", nom), "utf8");
+  for (const nom of [...ids.map(id => fichier(id, "json")), ...Object.keys(complements).map(id => id + ".json")]) {
+    const d = JSON.parse(lire(nom));
+    for (const k of ["periode", "territoire", "statut", "unites", "methode", "version", "reutilisation", "url"]) assert.ok(d[k], nom + " " + k);
+    assert.ok(d.sources.length > 0 && d.sources.every((x: string) => new URL(x).protocol === "https:"), nom);
+    for (const k of ["date_reference", "publication_jeu"]) assert.match(d[k], /^\d{4}-\d{2}-\d{2}$/, nom);
+  }
+  for (const id of ids) {
+    assert.deepEqual(JSON.parse(lire(fichier(id, "json"))).lignes, lignes[id]);
+    assert.equal(lire(fichier(id, "csv")), csv(lignes[id]));
+  }
+  assert.deepEqual(lignes.frontaliers.map(x => x.assures_lamal), [1, 2, 4, 2, 1]);
+  assert.deepEqual(lignes.frontaliers.map(x => x.urssaf_an_eur), [3822, 3822, 3822, 6044, 3822]);
+  assert.equal(lignes.frontaliers[2].lamal_min_an_chf, 6452);
+  assert.equal(lignes.frontaliers[2].lamal_max_an_chf, 26857);
+  assert.equal(lignes.frontaliers[4].hors_comparaison, 3);
+  assert.equal(lignes.frontaliers[0].urssaf_an_chf, lignes.frontaliers[2].urssaf_an_chf);
+  assert.deepEqual([0,2].map(i => lignes.frontaliers[i].ecart_min_lamal_moins_urssaf_chf), [-1042, 2898]);
+  assert.equal(lignes["primes-ue"].length, 180);
+  assert.equal(lignes.cantons.length, 6);
+  for (const [id, produire] of Object.entries(complements)) {
+    const d = JSON.parse(lire(id + ".json"));
+    assert.deepEqual(d.lignes, produire().lignes, id);
+    assert.ok(d.lignes.length && d.version && d.unites, id);
+  }
+  for (const r of complements["primes-2027-regions"]().lignes) {
+    if (r.canton === "BE") assert.equal(r.territoire, "partiel");
+    for (const p of r.profils) {
+      const valeurs = p.offres.map(o => o.prime_chf).sort((a,b) => a-b);
+      const n = valeurs.length;
+      assert.ok(n && p.offres.every(o => o.assureur && o.produit && o.prime_chf > 0));
+      assert.ok(Math.abs((valeurs[(n-1)>>1] + valeurs[n>>1]) / 2 - p.mediane_chf) < 0.00501);
+    }
+  }
+  for (const l of ["fr", "en"] as const) {
+    const p = pages.get(chemins[l]);
+    assert.ok(p);
+    const fichiers = new Set<string>();
+    let catalogues = 0, series = 0;
+    parcourir(p.ld, n => {
+      if (n["@type"] === "Dataset") {
+        series++;
+        for (const k of ["isBasedOn", "spatialCoverage", "temporalCoverage", "datePublished", "dateModified", "version"]) assert.ok(n[k], k);
+        assert.equal((n.distribution as unknown[]).length, 2);
+      }
+      if (n["@type"] === "DataDownload") fichiers.add(new URL(String(n.contentUrl)).pathname);
+      if (n["@type"] === "DataCatalog") { catalogues++; assert.equal((n.dataset as unknown[]).length, 7); }
+    });
+    assert.equal(catalogues, 1);
+    assert.equal(series, 7);
+    assert.equal(fichiers.size, 14);
+    for (const f of fichiers) assert.ok(p.hrefs.has(f) && existsSync(join(OUT, f)), f);
+    for (const ligne of lignes.frontaliers) assert.ok(p.texte.includes(norm(nombre(ligne.lamal_min_an_chf,0,l))));
+    for (const c of CANTONS) {
+      const url = (l === "fr" ? PAGES_DONNEES : PAGES_DONNEES_EN).communes3a + SLUG_CANTON_3A[l][c] + "/";
+      const t = pages.get(url);
+      assert.ok(t, url);
+      const faq = reponses(t).map(x => x.a).join(" ");
+      for (const x of [table(c).min, table(c).max]) {
+        const entier = norm(nombre(x.economie,0,l));
+        assert.ok(norm(t.description).includes(entier) && faq.includes(entier), url + " " + entier);
+        assert.ok(t.texte.includes(norm(nombre(x.economie,2,l))), url + " " + x.commune);
+      }
+    }
+  }
+  console.log("Observatoire : exports, foyers, médianes et arrondis FR/EN vérifiés");
 }
 
 /* ---------- Bilan ---------- */

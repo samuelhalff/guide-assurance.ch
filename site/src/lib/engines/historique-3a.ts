@@ -4,7 +4,7 @@
 import { csv, mediane, moyenne } from "./statistiques.ts";
 import H from "../../data/taux-3a-historique.json" with { type: "json" };
 
-export type CompteHist = { id: string; banque: string; taux: number; taux_valable_des: string | null };
+export type CompteHist = { id: string; banque: string; taux: number; taux_valable_des: string | null; lu_le?: string | null };
 export type Releve = { date: string; source: string; comptes: CompteHist[] };
 export type NoteBns = { date: string; decision_fr: string; decision_en: string; avant: string; apres: string };
 export type PointSerie = { date: string; n: number; moyenne: number; mediane: number; min: number; max: number };
@@ -21,11 +21,13 @@ export const SERIE: PointSerie[] = RELEVES.map((r) => {
 
 export const pointDu = (date: string) => SERIE.find((p) => p.date === date);
 
-/* CSV long : une ligne par relevé et par compte (date, identifiant, banque, taux, taux en vigueur depuis). */
+/* CSV long : une ligne par relevé et par compte (date, identifiant, banque, taux, taux en vigueur depuis, statut).
+   `statut` distingue une valeur relue le lundi du relevé (`verifie`) d'une valeur reconduite sans nouvelle lecture
+   (`repris`, champ `lu_le` du relevé antérieur à sa date). */
 export function csvHistorique(): string {
   return csv(
-    ["date_releve", "id_compte", "banque", "taux_pct", "taux_valable_des"],
-    RELEVES.flatMap((r) => [...r.comptes].sort((a, b) => b.taux - a.taux || a.banque.localeCompare(b.banque, "fr")).map((c) => [r.date, c.id, c.banque, c.taux, c.taux_valable_des])),
+    ["date_releve", "id_compte", "banque", "taux_pct", "taux_valable_des", "statut", "lu_le"],
+    RELEVES.flatMap((r) => [...r.comptes].sort((a, b) => b.taux - a.taux || a.banque.localeCompare(b.banque, "fr")).map((c) => [r.date, c.id, c.banque, c.taux, c.taux_valable_des, c.lu_le ? "repris" : "verifie", c.lu_le ?? r.date])),
   );
 }
 
@@ -141,11 +143,15 @@ export const jsonArchives = (): Record<string, LigneArchive[]> =>
 
 /* CSV des points affichés (licence CC BY 4.0, comme les autres données de Guide Assurance) : une ligne par copie
    archivée retenue, avec l'adresse de la copie et celle de la page d'origine. */
-export function csvArchives(): string {
+export function pointsPublies() {
   const shown = HISTORIQUE_ARCHIVES.banques.flatMap((b) => b.points.map((p) => ({ ...p, banque: b.banque })));
   const autres = ARCHIVES.filter((p) => valide(p) && !HISTORIQUE_ARCHIVES.banques.some((b) => b.id === p.id)).map((p) => ({ ...p, banque: NOMS_COMPTES[p.id] ?? p.banque }));
+  return [...shown, ...autres].sort((a, b) => a.banque.localeCompare(b.banque, "fr") || parDate(a, b));
+}
+
+export function csvArchives(): string {
   return csv(
     ["date_copie_archivee", "id_compte", "banque", "taux_mentionne_pct", "taux_valable_des", "recommandation", "url_copie_archivee", "url_page_originale"],
-    [...shown, ...autres].sort((a, b) => a.banque.localeCompare(b.banque, "fr") || parDate(a, b)).map((p) => [p.date_archive, p.id, p.banque, p.taux, p.taux_valable_des, recommandation(p) ? "true" : "false", p.url_archive, p.url_originale]),
+    pointsPublies().map((p) => [p.date_archive, p.id, p.banque, p.taux, p.taux_valable_des, recommandation(p) ? "true" : "false", p.url_archive, p.url_originale]),
   );
 }

@@ -65,3 +65,30 @@ Les trois rapports fournis donnent 8,2, 8,1 et 8,1 sur 10, soit une médiane de 
 | Outils et chiffres FR et EN | Décompte des comptes sous la médiane, à la médiane et au-dessus, partagé avec la FAQ | Dernier relevé des taux 3a | Non relevée |
 
 Le plafond français 2027 est publié. L’application en 2027 du taux et de la déduction décrits par l’Urssaf pour 2026 reste une hypothèse. Le montant du simulateur reste inchangé. Aucun nouveau chiffre de performance, aucune publication. Après mise en ligne, suivre les demandes sur quatre à six semaines.
+
+## 26.12.2026 — Frontaliers et observatoire des primes, FR et EN
+
+Travail local, non publié. Le guide précise le droit d’option, le terme « CMU » et la PUMa, le formulaire S1 et le rôle de l’OVAM. Le simulateur illustre cinq foyers avec son propre moteur. Les hypothèses françaises 2027 restent signalées comme provisoires. Les titres et H1 des pages existantes sont conservés pendant la période d’observation de six semaines.
+
+| Page source, FR et équivalent EN | Ancre ou action | Cible FR et équivalent EN | Position |
+|---|---|---|---|
+| Guide frontaliers | Cinq exemples de foyers | /donnees/#frontaliers | Non relevée |
+| Simulateur frontalier | Télécharger les exemples et consulter les sources | /donnees/#frontaliers | Non relevée |
+| Primes UE/AELE | Écarts avec et sans accidents et médianes par pays | /donnees/#primes-ue | Non relevée |
+| Baromètres Genève et Vaud | Voir les exemples de primes pour les frontaliers | /donnees/#frontaliers | Non relevée |
+| Observatoire /donnees/ et /en/data/ | Méthodes, sources et fichiers CSV et JSON | Sept jeux de données, dont quatre séries existantes | Nouvelle page |
+
+Le catalogue décrit les simulations, les primes par pays et par canton, les régions de primes, les économies fiscales par commune, l’historique et les archives des taux 3a. Les exports précisent la couverture partielle de Berne et distinguent les taux vérifiés des valeurs reprises. Les montants 3a sont arrondis au franc dans le texte et conservés au centime dans les tableaux détaillés. Les contrôles portent sur les fichiers servis, les médianes et la cohérence entre tableaux, descriptions et FAQ.
+
+Après publication, vérifier l’indexation puis comparer les requêtes hors marque, les citations avec lien et les visites vers le simulateur après quatre à six semaines. Aucune prise de contact externe.
+
+### Dernière passe du 26.12.2026
+
+| Page source, FR et EN | Ancre ou action | Cible | Position |
+|---|---|---|---|
+| Outils et chiffres, pied de page | Données et méthodes de calcul | /donnees/ et /en/data/ | Nouvelle page |
+| Guide frontaliers | Faire valider son choix et envoyer le formulaire | CLEISS, SAM et OVAM | Non relevée |
+| Simulateur | Cinq exemples sans saisie et démarches | Exemples sur la page, guide frontaliers | Non relevée |
+| Observatoire | Comparer les coûts de son foyer | Simulateur et sources des sept séries | Nouvelle page |
+
+Le guide traite la démarche administrative. Le simulateur compare les coûts selon la composition du foyer. Les dates de référence des séries sont distinctes de la mise à jour éditoriale. Contrôler les téléchargements à chaque déploiement.

@@ -8,8 +8,9 @@ Entrées (aucune requête réseau) :
     variation par région et par profil (première année où c'est possible : 2028, avec les fichiers 2027 gardés) ;
   - data/primes-{A}-romandie.json : primes moyennes cantonales officielles de l'OFSP (A et A-1, variation en %).
 
-Sortie : pour chaque canton (GE, VD, VS, FR, NE, JU ; le canton de Berne n'est pas repris, seul le Jura bernois est
-relevé), les moyennes officielles et, pour chaque région de prime et chaque profil type, le nombre d'offres, la plus
+Sortie : pour chaque canton (GE, VD, VS, FR, NE, JU ; le Jura bernois, seule partie relevée du canton de Berne,
+n'est pas repris ici, contrairement au CSV primes-2027-regions.csv qui le couvre avec territoire « partiel »), les
+moyennes officielles et, pour chaque région de prime et chaque profil type, le nombre d'offres, la plus
 basse, le premier quartile, la médiane, le troisième quartile et la plus haute. Aucun assureur n'est nommé : seules
 les valeurs sortent du script. Statistiques non pondérées (une offre = une observation), quartiles « inclusive »
 (interpolation linéaire, module statistics).

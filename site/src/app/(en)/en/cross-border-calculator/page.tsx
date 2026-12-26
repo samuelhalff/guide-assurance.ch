@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { Exemples } from "@/components/donnees/observatoire";
+import { chemins } from "@/lib/observatoire";
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
 import { reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
@@ -25,7 +28,7 @@ const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
 const SOURCES = "official Urssaf and FOPH figures. The French rate and allowance for 2027 are still provisional.";
 const DESCRIPTION =
-  "Compare 2027 LAMal and French costs in your browser using official Urssaf and FOPH figures. The French rate and allowance are provisional.";
+  "Compare 2027 household costs using official Urssaf and FOPH figures. Five examples. The French rate and deduction are provisional.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH, locale: "en", frPath: OUTILS.simulateur });
 
@@ -98,7 +101,9 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
-          <p className="intro">Live in France and work in Geneva or Vaud? Compare your household’s 2027 costs using official figures from Urssaf and the FOPH. This choice is generally final and applies to Swiss and EU nationals. Special rules apply to other nationalities, including EFTA and UK nationals.</p>
+          <p className="intro">Compare your household’s Swiss premiums and estimated French contributions for 2027 using official figures from Urssaf and the FOPH. If you live in France and work in Switzerland, have your 2025 income in euros and your family’s birth years to hand.</p>
+          <p className="note-outil"><a href="#exemples">See five examples without entering data</a> · <Link prefetch={false} href="/en/cross-border-workers/">Eligibility and forms</Link></p>
+          <p className="note-outil">The choice is generally final for Swiss and EU nationals. Special rules apply to other nationalities, including EFTA and UK nationals.</p>
           <details className="confidentialite-outil">
             <summary>Calculated in your browser · What data is shared?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.en}</p>
@@ -112,6 +117,11 @@ export default function Page() {
             title="Cross-border worker: LAMal or French insurance?"
             text={`Compare Swiss LAMal and French health insurance for a cross-border household using ${SOURCES}`}
           />
+          <section className="mt-10 space-y-4" id="exemples">
+            <h2>How does household composition affect the cost?</h2>
+            <Exemples l="en" />
+            <a href={chemins.en + "#frontaliers"}>Download the examples and check the sources</a>
+          </section>
           <FrontalierOption locale="en" />
         </div>
 

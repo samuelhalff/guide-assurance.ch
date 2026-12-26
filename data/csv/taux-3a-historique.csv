@@ -1,103 +1,103 @@
-date_releve,id_compte,banque,taux_pct,taux_valable_des
-2026-11-22,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-11-22,cic,Banque CIC,0.6,2025-05-01
-2026-11-22,bcf,BCF,0.4,
-2026-11-22,wir,Banque WIR,0.3,2026-10-21
-2026-11-22,bcge,BCGE,0.25,2026-11-01
-2026-11-22,bcn,BCN,0.25,
-2026-11-22,bas,ABS,0.2,
-2026-11-22,cler,Banque Cler,0.2,
-2026-11-22,migros,Banque Migros,0.2,
-2026-11-22,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-11-22,valiant,Valiant,0.2,2026-09-22
-2026-11-22,bcvs,BCVs,0.15,
-2026-11-22,bcj,BCJ,0.1,2026-09-01
-2026-11-22,swissquote,Swissquote,0.1,
-2026-11-22,ubs,UBS,0.1,2026-06-24
-2026-11-22,bcv,BCV,0.05,
-2026-11-22,postfinance,PostFinance,0.05,
-2026-11-23,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-11-23,cic,Banque CIC,0.6,2025-05-01
-2026-11-23,bcf,BCF,0.4,
-2026-11-23,wir,Banque WIR,0.3,2026-10-21
-2026-11-23,bcge,BCGE,0.25,2026-11-01
-2026-11-23,bcn,BCN,0.25,
-2026-11-23,bas,ABS,0.2,
-2026-11-23,cler,Banque Cler,0.2,
-2026-11-23,migros,Banque Migros,0.2,
-2026-11-23,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-11-23,valiant,Valiant,0.2,2026-09-22
-2026-11-23,bcvs,BCVs,0.15,
-2026-11-23,bcj,BCJ,0.1,2026-09-01
-2026-11-23,swissquote,Swissquote,0.1,
-2026-11-23,ubs,UBS,0.1,2026-06-24
-2026-11-23,bcv,BCV,0.05,
-2026-11-23,postfinance,PostFinance,0.05,
-2026-11-30,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-11-30,cic,Banque CIC,0.6,2025-05-01
-2026-11-30,bcf,BCF,0.4,
-2026-11-30,wir,Banque WIR,0.3,2026-10-21
-2026-11-30,bcge,BCGE,0.25,2026-11-01
-2026-11-30,bcn,BCN,0.25,
-2026-11-30,bas,ABS,0.2,
-2026-11-30,cler,Banque Cler,0.2,
-2026-11-30,migros,Banque Migros,0.2,
-2026-11-30,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-11-30,valiant,Valiant,0.2,2026-09-22
-2026-11-30,bcvs,BCVs,0.15,
-2026-11-30,bcj,BCJ,0.1,2026-09-01
-2026-11-30,swissquote,Swissquote,0.1,
-2026-11-30,ubs,UBS,0.1,2026-06-24
-2026-11-30,bcv,BCV,0.05,
-2026-11-30,postfinance,PostFinance,0.05,
-2026-12-07,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-12-07,cic,Banque CIC,0.6,2025-05-01
-2026-12-07,bcf,BCF,0.4,
-2026-12-07,wir,Banque WIR,0.3,2026-10-21
-2026-12-07,bcge,BCGE,0.25,2026-11-01
-2026-12-07,bcn,BCN,0.25,
-2026-12-07,bas,ABS,0.2,
-2026-12-07,cler,Banque Cler,0.2,
-2026-12-07,migros,Banque Migros,0.2,
-2026-12-07,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-12-07,valiant,Valiant,0.2,2026-09-22
-2026-12-07,bcvs,BCVs,0.15,
-2026-12-07,bcj,BCJ,0.1,2026-09-01
-2026-12-07,swissquote,Swissquote,0.1,
-2026-12-07,ubs,UBS,0.1,2026-06-24
-2026-12-07,bcv,BCV,0.05,
-2026-12-07,postfinance,PostFinance,0.05,
-2026-12-14,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-12-14,cic,Banque CIC,0.6,2025-05-01
-2026-12-14,bcf,BCF,0.4,
-2026-12-14,wir,Banque WIR,0.3,2026-10-21
-2026-12-14,bcge,BCGE,0.25,2026-11-01
-2026-12-14,bcn,BCN,0.25,
-2026-12-14,bas,ABS,0.2,
-2026-12-14,cler,Banque Cler,0.2,
-2026-12-14,migros,Banque Migros,0.2,
-2026-12-14,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-12-14,valiant,Valiant,0.2,2026-09-22
-2026-12-14,bcvs,BCVs,0.15,
-2026-12-14,bcj,BCJ,0.1,2026-09-01
-2026-12-14,swissquote,Swissquote,0.1,
-2026-12-14,ubs,UBS,0.1,2026-06-24
-2026-12-14,bcv,BCV,0.05,
-2026-12-14,postfinance,PostFinance,0.05,
-2026-12-21,ca-next-bank,CA next bank,0.65,2026-08-01
-2026-12-21,cic,Banque CIC,0.6,2025-05-01
-2026-12-21,bcf,BCF,0.4,
-2026-12-21,wir,Banque WIR,0.3,2026-10-21
-2026-12-21,bcge,BCGE,0.25,2026-11-01
-2026-12-21,bcn,BCN,0.25,
-2026-12-21,bas,ABS,0.2,
-2026-12-21,cler,Banque Cler,0.2,
-2026-12-21,migros,Banque Migros,0.2,
-2026-12-21,raiffeisen,Raiffeisen,0.2,2026-02-01
-2026-12-21,valiant,Valiant,0.2,2026-09-22
-2026-12-21,bcvs,BCVs,0.15,
-2026-12-21,bcj,BCJ,0.1,2026-09-01
-2026-12-21,swissquote,Swissquote,0.1,
-2026-12-21,ubs,UBS,0.1,2026-06-24
-2026-12-21,bcv,BCV,0.05,
-2026-12-21,postfinance,PostFinance,0.05,
+date_releve,id_compte,banque,taux_pct,taux_valable_des,statut,lu_le
+2026-11-22,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-11-22
+2026-11-22,cic,Banque CIC,0.6,2025-05-01,verifie,2026-11-22
+2026-11-22,bcf,BCF,0.4,,verifie,2026-11-22
+2026-11-22,wir,Banque WIR,0.3,2026-10-21,verifie,2026-11-22
+2026-11-22,bcge,BCGE,0.25,2026-11-01,verifie,2026-11-22
+2026-11-22,bcn,BCN,0.25,,verifie,2026-11-22
+2026-11-22,bas,ABS,0.2,,verifie,2026-11-22
+2026-11-22,cler,Banque Cler,0.2,,verifie,2026-11-22
+2026-11-22,migros,Banque Migros,0.2,,verifie,2026-11-22
+2026-11-22,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-11-22
+2026-11-22,valiant,Valiant,0.2,2026-09-22,verifie,2026-11-22
+2026-11-22,bcvs,BCVs,0.15,,verifie,2026-11-22
+2026-11-22,bcj,BCJ,0.1,2026-09-01,verifie,2026-11-22
+2026-11-22,swissquote,Swissquote,0.1,,verifie,2026-11-22
+2026-11-22,ubs,UBS,0.1,2026-06-24,verifie,2026-11-22
+2026-11-22,bcv,BCV,0.05,,verifie,2026-11-22
+2026-11-22,postfinance,PostFinance,0.05,,verifie,2026-11-22
+2026-11-23,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-11-23
+2026-11-23,cic,Banque CIC,0.6,2025-05-01,verifie,2026-11-23
+2026-11-23,bcf,BCF,0.4,,verifie,2026-11-23
+2026-11-23,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-11-23,bcge,BCGE,0.25,2026-11-01,verifie,2026-11-23
+2026-11-23,bcn,BCN,0.25,,verifie,2026-11-23
+2026-11-23,bas,ABS,0.2,,verifie,2026-11-23
+2026-11-23,cler,Banque Cler,0.2,,verifie,2026-11-23
+2026-11-23,migros,Banque Migros,0.2,,verifie,2026-11-23
+2026-11-23,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-11-23
+2026-11-23,valiant,Valiant,0.2,2026-09-22,verifie,2026-11-23
+2026-11-23,bcvs,BCVs,0.15,,verifie,2026-11-23
+2026-11-23,bcj,BCJ,0.1,2026-09-01,verifie,2026-11-23
+2026-11-23,swissquote,Swissquote,0.1,,verifie,2026-11-23
+2026-11-23,ubs,UBS,0.1,2026-06-24,verifie,2026-11-23
+2026-11-23,bcv,BCV,0.05,,verifie,2026-11-23
+2026-11-23,postfinance,PostFinance,0.05,,verifie,2026-11-23
+2026-11-30,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-11-30
+2026-11-30,cic,Banque CIC,0.6,2025-05-01,verifie,2026-11-30
+2026-11-30,bcf,BCF,0.4,,verifie,2026-11-30
+2026-11-30,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-11-30,bcge,BCGE,0.25,2026-11-01,verifie,2026-11-30
+2026-11-30,bcn,BCN,0.25,,repris,2026-11-22
+2026-11-30,bas,ABS,0.2,,verifie,2026-11-30
+2026-11-30,cler,Banque Cler,0.2,,verifie,2026-11-30
+2026-11-30,migros,Banque Migros,0.2,,verifie,2026-11-30
+2026-11-30,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-11-30
+2026-11-30,valiant,Valiant,0.2,2026-09-22,verifie,2026-11-30
+2026-11-30,bcvs,BCVs,0.15,,verifie,2026-11-30
+2026-11-30,bcj,BCJ,0.1,2026-09-01,verifie,2026-11-30
+2026-11-30,swissquote,Swissquote,0.1,,verifie,2026-11-30
+2026-11-30,ubs,UBS,0.1,2026-06-24,verifie,2026-11-30
+2026-11-30,bcv,BCV,0.05,,repris,2026-11-22
+2026-11-30,postfinance,PostFinance,0.05,,verifie,2026-11-30
+2026-12-07,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-12-07
+2026-12-07,cic,Banque CIC,0.6,2025-05-01,verifie,2026-12-07
+2026-12-07,bcf,BCF,0.4,,verifie,2026-12-07
+2026-12-07,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-12-07,bcge,BCGE,0.25,2026-11-01,verifie,2026-12-07
+2026-12-07,bcn,BCN,0.25,,verifie,2026-12-07
+2026-12-07,bas,ABS,0.2,,verifie,2026-12-07
+2026-12-07,cler,Banque Cler,0.2,,verifie,2026-12-07
+2026-12-07,migros,Banque Migros,0.2,,verifie,2026-12-07
+2026-12-07,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-12-07
+2026-12-07,valiant,Valiant,0.2,2026-09-22,verifie,2026-12-07
+2026-12-07,bcvs,BCVs,0.15,,verifie,2026-12-07
+2026-12-07,bcj,BCJ,0.1,2026-09-01,verifie,2026-12-07
+2026-12-07,swissquote,Swissquote,0.1,,verifie,2026-12-07
+2026-12-07,ubs,UBS,0.1,2026-06-24,verifie,2026-12-07
+2026-12-07,bcv,BCV,0.05,,verifie,2026-12-07
+2026-12-07,postfinance,PostFinance,0.05,,verifie,2026-12-07
+2026-12-14,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-12-14
+2026-12-14,cic,Banque CIC,0.6,2025-05-01,verifie,2026-12-14
+2026-12-14,bcf,BCF,0.4,,verifie,2026-12-14
+2026-12-14,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-12-14,bcge,BCGE,0.25,2026-11-01,verifie,2026-12-14
+2026-12-14,bcn,BCN,0.25,,verifie,2026-12-14
+2026-12-14,bas,ABS,0.2,,verifie,2026-12-14
+2026-12-14,cler,Banque Cler,0.2,,verifie,2026-12-14
+2026-12-14,migros,Banque Migros,0.2,,verifie,2026-12-14
+2026-12-14,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-12-14
+2026-12-14,valiant,Valiant,0.2,2026-09-22,verifie,2026-12-14
+2026-12-14,bcvs,BCVs,0.15,,verifie,2026-12-14
+2026-12-14,bcj,BCJ,0.1,2026-09-01,verifie,2026-12-14
+2026-12-14,swissquote,Swissquote,0.1,,verifie,2026-12-14
+2026-12-14,ubs,UBS,0.1,2026-06-24,verifie,2026-12-14
+2026-12-14,bcv,BCV,0.05,,verifie,2026-12-14
+2026-12-14,postfinance,PostFinance,0.05,,verifie,2026-12-14
+2026-12-21,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-12-21
+2026-12-21,cic,Banque CIC,0.6,2025-05-01,verifie,2026-12-21
+2026-12-21,bcf,BCF,0.4,,verifie,2026-12-21
+2026-12-21,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-12-21,bcge,BCGE,0.25,2026-11-01,verifie,2026-12-21
+2026-12-21,bcn,BCN,0.25,,verifie,2026-12-21
+2026-12-21,bas,ABS,0.2,,verifie,2026-12-21
+2026-12-21,cler,Banque Cler,0.2,,verifie,2026-12-21
+2026-12-21,migros,Banque Migros,0.2,,verifie,2026-12-21
+2026-12-21,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-12-21
+2026-12-21,valiant,Valiant,0.2,2026-09-22,verifie,2026-12-21
+2026-12-21,bcvs,BCVs,0.15,,verifie,2026-12-21
+2026-12-21,bcj,BCJ,0.1,2026-09-01,verifie,2026-12-21
+2026-12-21,swissquote,Swissquote,0.1,,verifie,2026-12-21
+2026-12-21,ubs,UBS,0.1,2026-06-24,verifie,2026-12-21
+2026-12-21,bcv,BCV,0.05,,verifie,2026-12-21
+2026-12-21,postfinance,PostFinance,0.05,,verifie,2026-12-21

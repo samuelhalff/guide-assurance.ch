@@ -22,6 +22,7 @@ export const NAV: { id: Rubrique; href: string; label: string; court?: string }[
 
 export const PIED: { href: string; label: string }[] = [
   ...(AVEC_ACTUS_FR ? [{ href: "/actualites/", label: "Actualités" }] : []),
+  { href: "/donnees/", label: "Données et méthodes" },
   { href: "/chiffres-cles-2027/", label: "Chiffres clés 2027" },
   { href: "/integrer/", label: "Intégrer nos outils" },
   { href: "/methodologie/", label: "Méthodologie" },
@@ -59,6 +60,7 @@ export const NAV_EN: typeof NAV = [
 
 export const PIED_EN: typeof PIED = [
   ...(AVEC_ACTUS_EN ? [{ href: "/en/news/", label: "News" }] : []),
+  { href: "/en/data/", label: "Data and methods" },
   { href: "/en/key-figures-2027/", label: "Key figures 2027" },
   { href: "/en/embed/", label: "Embed our tools" },
   { href: "/en/methodology/", label: "Methodology" },

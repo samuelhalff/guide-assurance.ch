@@ -8,6 +8,7 @@ import * as I from "../src/lib/engines/impot3a.ts";
 import * as C from "../src/lib/engines/communes-3a.ts";
 import * as R from "../src/lib/engines/regions-primes.ts";
 import * as P from "../src/lib/engines/primes.ts";
+import * as Hist from "../src/lib/engines/historique-3a.ts";
 import * as Fr from "../src/lib/engines/frais3a.ts";
 import * as R3 from "../src/lib/engines/releves-3a.ts";
 
@@ -65,6 +66,25 @@ t("économie 3a par commune : toutes les communes, triées, bornes cohérentes",
     }
   }
   assert.strictEqual(C.PROFIL_TYPE.versement, I.PLAFONDS["2026"].avecLPP);
+});
+
+t("économie 3a par commune : ex æquo nommés dans les listes du tableau", () => {
+  for (const c of I.CANTONS) {
+    const tab = C.table(c);
+    assert.ok(tab.exAequoMax.includes(tab.max.commune), `${c} : max dans exAequoMax`);
+    assert.ok(tab.exAequoMin.includes(tab.min.commune), `${c} : min dans exAequoMin`);
+    for (const n of tab.exAequoMax) {
+      const l = tab.lignes.find((x) => x.commune === n)!;
+      assert.strictEqual(l.economie, tab.max.economie, `${c} ex æquo max ${n}`);
+    }
+    for (const n of tab.exAequoMin) {
+      const l = tab.lignes.find((x) => x.commune === n)!;
+      assert.strictEqual(l.economie, tab.min.economie, `${c} ex æquo min ${n}`);
+    }
+  }
+  // Cas documenté : Avully et Chancy partagent le maximum à Genève, Cologny et Genthod le minimum.
+  assert.deepStrictEqual(C.table("GE").exAequoMax, ["Avully", "Chancy"]);
+  assert.deepStrictEqual(C.table("GE").exAequoMin, ["Cologny", "Genthod"]);
 });
 
 t("régions de primes 2027 : dix régions dans les cantons couverts", () => {
@@ -197,6 +217,33 @@ t("frais 3a : le résumé des frais de sortie suit le libellé du tarif", () => 
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture gratuite, transfert non nommé au tarif.");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 0, sortie: "cloture", note_fr: "", note_en: "", url: "", lu_le: "" }, true), "Free account, free closure, transfer not named in the price list.");
   assert.strictEqual(Fr.resumeFraisCompte({ tenue_chf: 0, transfert_chf: 120, sortie: "cloture", gratuit_retraite: true, note_fr: "", note_en: "", url: "", lu_le: "" }), "Tenue de compte gratuite, clôture 120\u00A0CHF (gratuite à l’âge de la retraite), transfert non nommé au tarif.");
+});
+
+t("CSV taux 3a : colonne statut distingue verifie et repris", () => {
+  const csv = Hist.csvHistorique();
+  assert.ok(csv.startsWith("date_releve,id_compte,banque,taux_pct,taux_valable_des,statut,lu_le\n"), "en-tête avec statut");
+  const h = lire("../src/data/taux-3a-historique.json");
+  const repris = h.releves.flatMap((r: { date: string; comptes: { id: string; lu_le?: string | null }[] }) =>
+    r.comptes.filter((c) => c.lu_le).map((c) => ({ date: r.date, id: c.id, lu_le: c.lu_le! })),
+  );
+  assert.ok(repris.length > 0, "au moins un compte repris dans l'historique");
+  for (const x of repris) {
+    assert.ok(x.lu_le < x.date, `${x.id}@${x.date} : lu_le doit précéder le relevé`);
+    const ligne = csv.split("\n").find((l) => l.startsWith(`${x.date},${x.id},`));
+    assert.ok(ligne?.endsWith(`,repris,${x.lu_le}`), `${x.id}@${x.date} : statut repris attendu`);
+  }
+  assert.ok(csv.split("\n").some((l) => l.endsWith(",verifie," + l.split(",")[0])), "au moins une ligne verifie");
+});
+
+t("CSV régions : territoire et note_territoire signalent le Jura bernois partiel", () => {
+  const csv = R.csvRegions();
+  const entete = csv.split("\n")[0];
+  assert.match(entete, /,territoire,note_territoire,/);
+  const lignesBe = csv.split("\n").filter((l) => l.startsWith("2027,BE,"));
+  assert.ok(lignesBe.length > 0, "le Jura bernois est dans le CSV");
+  for (const l of lignesBe)
+    assert.match(l, /,partiel,"Jura bernois : 39 communes ; moyenne OFSP = région Berne 2 entière",/, "BE partiel + note");
+  for (const l of csv.split("\n").filter((x) => x.startsWith("2027,GE,"))) assert.match(l, /,complet,,/, "GE complet");
 });
 
 console.log(`donnees : ${n} tests passés`);

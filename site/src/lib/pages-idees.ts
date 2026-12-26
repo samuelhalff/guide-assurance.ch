@@ -1,3 +1,4 @@
+import { chemins, maj } from "@/lib/observatoire";
 /* Pages ajoutées le 23.11.2026 (rapport research/08, section B, idées 1, 4, 7 et 8) : adresses FR et EN, date du texte.
    Une seule liste, lue par le sitemap, les images de partage, llms.txt et la correspondance des langues. */
 import { ANNEE_BAROMETRE, CANTONS_BAROMETRE, DATE_PAGE_BAROMETRE, slugCanton } from "@/lib/barometre";
@@ -22,6 +23,8 @@ export type PageIdee = { fr: string; en: string; lastmod: string; titreFr: strin
 export function pagesIdees(): PageIdee[] {
   const outil = { rubriqueFr: "Outil gratuit", rubriqueEn: "Free tool" };
   return [
+    { ...chemins, lastmod: maj, titreFr: "Observatoire des primes maladie 2027", titreEn: "Health insurance data for 2027",
+      rubriqueFr: "Données", rubriqueEn: "Data" },
     { ...ROUTES_IDEES.rappels, lastmod: MAJ_IDEES, titreFr: "Vos échéances d’assurance dans votre agenda", titreEn: "Your insurance deadlines in your calendar", ...outil },
     {
       ...ROUTES_IDEES.barometre,

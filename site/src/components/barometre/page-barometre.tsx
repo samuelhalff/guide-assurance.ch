@@ -1,3 +1,4 @@
+import { chemins } from "@/lib/observatoire";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -100,6 +101,10 @@ export function PageBarometre({ l, code }: { l: Locale; code?: string }) {
         <div className="wrap">
           <Breadcrumbs items={miettes} locale={l} />
           <h1>{m.h1}</h1>
+          {(code === "GE" || code === "VD") && <p className="note-outil mt-4">
+            {fr ? "Vous travaillez ici et habitez en France ? Les moyennes de ce canton concernent ses résidents. " : "Do you work here and live in France? These averages are for residents of this canton. "}
+            <a href={chemins[l] + "#frontaliers"}>{fr ? "Voir les exemples de primes pour les frontaliers" : "See cross-border premium examples"}</a>
+          </p>}
           {code ? <BarometreCanton code={code} l={l} /> : <BarometreHub l={l} />}
         </div>
       </main>

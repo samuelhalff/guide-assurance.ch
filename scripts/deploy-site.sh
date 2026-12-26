@@ -44,7 +44,7 @@ fi
 
 # Contrôles en ligne (les adresses que vérifiait infra/deploy.sh) : un code autre que 200 fait échouer le passage.
 fail=0
-for u in / /simulateur-frontalier/ /lettre-resiliation/ /assurance-maladie/comparateur/ /en/health-insurance/compare/ \
+for u in / /frontaliers/ /en/cross-border-workers/ /en/cross-border-calculator/ /simulateur-frontalier/ /lettre-resiliation/ /assurance-maladie/comparateur/ /en/health-insurance/compare/ \
          /3e-pilier/taux-3a/ /3e-pilier/economie-impot/ /en/pillar-3a/interest-rates/ /en/pillar-3a/tax-savings/ \
          /data/primes-2027/GE.json /data/primes-2027/npa.json; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://guide-assurance.ch$u" || echo 000)
@@ -52,6 +52,20 @@ for u in / /simulateur-frontalier/ /lettre-resiliation/ /assurance-maladie/compa
   [[ "$code" == "200" ]] || fail=1
 done
 [[ $fail -eq 0 ]] || { echo "contrôle en ligne : au moins une page ne répond pas 200" >&2; exit 1; }
+
+# Après copie, contrôler les deux catalogues et comparer chaque export à la version construite.
+if [[ -z "${DRY_RUN:-}" ]]; then
+  for u in /donnees/ /en/data/; do
+    page=$(curl -fsS --retry 2 --max-time 30 "https://guide-assurance.ch$u")
+    grep -q 'DataCatalog' <<< "$page" || { echo "Catalogue absent $u" >&2; exit 1; }
+    echo "Catalogue OK $u"
+  done
+  for f in "$OUT"/data/observatoire/* "$OUT"/data/*.csv; do
+    u=${f#"$OUT"}
+    curl -fsS --retry 2 --max-time 30 "https://guide-assurance.ch$u" | cmp - "$f" || { echo "Export différent $u" >&2; exit 1; }
+    echo "Export OK $u"
+  done
+fi
 
 # IndexNow (Bing, et par lui Copilot, DuckDuckGo, Yahoo, Ecosia ; aussi Yandex, Seznam, Naver).
 if [[ -z "${INDEXNOW_KEY:-}" ]]; then

@@ -86,13 +86,18 @@ export const regionsDuCanton = (c: P.Canton) => REGIONS.filter((r) => r.canton =
 export const hashComparateur = (r: Region, p: ProfilType) =>
   `#${P.ecrireHashProfil({ lieu: { npa: r.npa, canton: r.canton, region: r.region, npaDeduit: true }, q: r.chefLieu, personnes: [{ naissance: String(p.naissance), franchise: p.franchise, accident: p.accident }] })}`;
 
-/* CSV : une ligne par région et par profil type (pages « par région », dépôt de données ouvertes). */
+/* CSV : une ligne par région et par profil type (pages « par région », dépôt de données ouvertes). Les colonnes
+   `territoire` et `note_territoire` signalent qu'un canton n'est couvert qu'en partie : le Jura bernois (39 communes)
+   est relevé seul, alors que la moyenne OFSP de Berne porte sur toute la région bernoise 2. */
 export function csvRegions(): string {
+  const territoire = (r: Region) => (r.communes.length === r.communesRegionEntiere ? "complet" : "partiel");
+  const noteTerritoire = (r: Region) =>
+    r.canton === "BE" ? `Jura bernois : ${r.communes.length} communes ; moyenne OFSP = région Berne 2 entière` : "";
   return csv(
-    ["annee", "canton", "region", "chef_lieu", "communes_listees", "population_2024", "classe_age", "franchise_chf", "accident", "offres", "prime_min_chf", "prime_q1_chf", "prime_mediane_chf", "prime_q3_chf", "prime_max_chf", "prime_moyenne_offres_chf", "prime_moyenne_estimee_ofsp_chf"],
+    ["annee", "canton", "region", "chef_lieu", "communes_listees", "territoire", "note_territoire", "population_2024", "classe_age", "franchise_chf", "accident", "offres", "prime_min_chf", "prime_q1_chf", "prime_mediane_chf", "prime_q3_chf", "prime_max_chf", "prime_moyenne_offres_chf", "prime_moyenne_estimee_ofsp_chf"],
     REGIONS.flatMap((r) =>
       r.profils.map((p) => [
-        P.ANNEE, r.canton, r.region, r.chefLieu, r.communes.length, r.population, p.classe, p.franchise, p.accident ? "avec" : "sans", p.n,
+        P.ANNEE, r.canton, r.region, r.chefLieu, r.communes.length, territoire(r), noteTerritoire(r), r.population, p.classe, p.franchise, p.accident ? "avec" : "sans", p.n,
         p.min, p.q1, p.mediane, p.q3, p.max, p.moyenne, r.primeMoyenneOfsp[p.classe],
       ]),
     ),

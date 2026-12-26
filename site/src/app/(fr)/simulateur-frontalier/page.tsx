@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { Exemples } from "@/components/donnees/observatoire";
+import { chemins } from "@/lib/observatoire";
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
 import { reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
@@ -24,7 +27,7 @@ const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
 const SOURCES = "les chiffres officiels de l’Urssaf et de l’OFSP. Le taux et l’abattement français pour 2027 restent provisoires.";
 const DESCRIPTION =
-  "LAMal et cotisation 2027 dans votre navigateur, selon les chiffres officiels de l’Urssaf et de l’OFSP. Taux et abattement français provisoires.";
+  "Comparez LAMal et cotisation française pour 2027 avec les chiffres officiels de l’Urssaf et de l’OFSP. Taux et abattement français provisoires.";
 
 export const metadata: Metadata = pageMetadata({ title: TITRE, description: DESCRIPTION, path: PATH });
 
@@ -97,7 +100,9 @@ export default function Page() {
         <div className="wrap">
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
-          <p className="intro">Vous vivez en France et travaillez à Genève ou dans le canton de Vaud ? Comparez les coûts de votre foyer en 2027 selon les chiffres officiels de l’Urssaf et de l’OFSP. Ce choix, en principe définitif, concerne les ressortissants suisses et de l’UE. Des règles particulières s’appliquent aux autres nationalités, dont celles de l’AELE et du Royaume-Uni.</p>
+          <p className="intro">Comparez les primes LAMal et la cotisation Urssaf de votre foyer pour 2027 avec les chiffres officiels de l’Urssaf et de l’OFSP. Vous vivez en France et travaillez en Suisse ? Préparez vos revenus 2025 en euros et les années de naissance de votre famille.</p>
+          <p className="note-outil"><a href="#exemples">Voir cinq exemples sans saisie</a> · <Link prefetch={false} href="/frontaliers/">Droit d’option et démarches</Link></p>
+          <p className="note-outil">Le choix est en principe définitif pour les ressortissants suisses ou de l’UE. Des règles particulières s’appliquent aux autres nationalités, dont celles de l’AELE et du Royaume-Uni.</p>
           <details className="confidentialite-outil">
             <summary>Calcul dans votre navigateur · Quelles données sont transmises ?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.fr}</p>
@@ -106,6 +111,11 @@ export default function Page() {
           <SimulateurFrontalier reserve={RESERVE} />
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
+          <section className="mt-10 space-y-4" id="exemples">
+            <h2>Comment le coût varie-t-il selon la situation du foyer ?</h2>
+            <Exemples l="fr" />
+            <a href={chemins.fr + "#frontaliers"}>Télécharger les exemples et consulter les sources</a>
+          </section>
           <FrontalierOption locale="fr" />
         </div>
 
