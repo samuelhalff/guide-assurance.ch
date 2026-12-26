@@ -70,16 +70,21 @@
     margin: 0; text-wrap: balance;
   }
   .cartouche .intro { margin: var(--s4) 0 0; color: var(--encre-2); font-size: 18px; max-width: 38ch; }
-  /* Formulaire du comparateur dans le cartouche : lieu + année côte à côte, bouton pleine largeur */
-  .comparer { margin: var(--s5) 0 0; }
-  .comparer-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3); align-items: end; }
-  .comparer .champ { margin: 0; }
-  .comparer .champ label { font: 600 16px/1.35 var(--narrow); }
-  @media (max-width: 359px) {
-    .comparer-champs { grid-template-columns: 1fr; }
+  /* Formulaire du comparateur dans le cartouche : champs empilés pleine largeur, côte à côte dès que le formulaire
+     dépasse 30rem (vers 600 px d'écran), bouton pleine largeur. Une seule famille (--sans) pour libellés, champs et
+     aide : seuls les libellés passent en gras. */
+  .comparer { margin: var(--s5) 0 0; container-type: inline-size; font-family: var(--sans); }
+  .comparer-champs { display: grid; grid-template-columns: 1fr; gap: var(--s3); align-items: end; }
+  @container (min-width: 30rem) {
+    .comparer-champs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   }
-  .comparer-err { font: 600 16px var(--narrow); color: var(--sentier-fonce); margin: var(--s2) 0 0; }
-  .comparer-defaut { font: 16px/1.4 var(--narrow); color: var(--encre-2); margin: var(--s2) 0 0; }
+  .comparer .champ { margin: 0; gap: 6px; }
+  .comparer .champ label { font: 600 16px/1.35 var(--sans); }
+  /* La flèche de liste que Safari et Chrome dessinent sur un champ relié à une datalist mordait sur le texte. */
+  .comparer input::-webkit-calendar-picker-indicator { display: none !important; }
+  .comparer input::-webkit-list-button { display: none !important; }
+  .comparer-err { font: 600 16px/1.4 var(--sans); color: var(--sentier-texte); margin: var(--s2) 0 0; }
+  .comparer-defaut { font: 16px/1.45 var(--sans); color: var(--encre-2); margin: var(--s3) 0 0; text-wrap: pretty; }
   .garantie {
     display: flex; align-items: flex-start; gap: 10px; margin: var(--s4) 0 0; padding-top: var(--s3);
     border-top: 1px solid var(--filet); font: 500 16px/1.45 var(--narrow); color: var(--encre);
