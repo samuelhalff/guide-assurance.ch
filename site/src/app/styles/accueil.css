@@ -83,7 +83,7 @@
   /* La flèche de liste que Safari et Chrome dessinent sur un champ relié à une datalist mordait sur le texte. */
   .comparer input::-webkit-calendar-picker-indicator { display: none !important; }
   .comparer input::-webkit-list-button { display: none !important; }
-  .comparer-err { font: 600 16px/1.4 var(--sans); color: var(--sentier-fonce); margin: var(--s2) 0 0; }
+  .comparer-err { font: 600 16px/1.4 var(--sans); color: var(--sentier-texte); margin: var(--s2) 0 0; }
   .comparer-defaut { font: 16px/1.45 var(--sans); color: var(--encre-2); margin: var(--s3) 0 0; text-wrap: pretty; }
   .garantie {
     display: flex; align-items: flex-start; gap: 10px; margin: var(--s4) 0 0; padding-top: var(--s3);

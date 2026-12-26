@@ -50,7 +50,8 @@ function chargerIndex() {
 type Libelles = { form: string; voir: string };
 
 /* Un seul anneau de focus, à l'encre (et non le halo bleu du composant Input, qui jurait avec le bouton rouge). */
-const FOCUS = "focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
+const FOCUS =
+  "focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-destructive dark:aria-invalid:focus-visible:border-destructive dark:aria-invalid:focus-visible:ring-destructive";
 
 export function FormulaireComparer({
   locale = "fr",
