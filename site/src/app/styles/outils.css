@@ -30,6 +30,11 @@
   .case { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; font-size: 16px; margin: var(--s2) 0 var(--s3); cursor: pointer; }
   .case small { display: block; font: 16px var(--narrow); color: var(--encre-2); }
   .note-outil { font: 16px var(--narrow); color: var(--encre-2); margin: 0; }
+  /* Simulateur frontalier : notes autour du formulaire et exemple sous le résultat, sans blocs collés. */
+  .intro + .reserve-provisoire { margin: var(--s2) 0 var(--s4); }
+  .outil-frontalier ~ .note-outil, .outil-frontalier ~ .confidentialite-outil { margin-top: var(--s3); }
+  .outil-frontalier .attente { margin-bottom: var(--s3); }
+  .outil-frontalier [data-slot="card-content"] > .note-outil { margin-top: var(--s2); }
   .aide-revenus { font: 16px var(--narrow); color: var(--encre-2); margin: 0 0 var(--s2); }
   .aide-revenus .depliable-titre { color: var(--lac-encre); min-height: 32px; }
   .aide-revenus p { margin: var(--s2) 0; }
