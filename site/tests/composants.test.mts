@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ChampRevenu, ResumeBarre } from "../src/components/outils/simulateur-frontalier.tsx";
 import { FormulaireDemande } from "../src/components/demande/formulaire-demande.tsx";
 import { Choix } from "../src/components/outils/choix.tsx";
+import { ChoixSegment } from "../src/components/outils/choix-segment.tsx";
 import { Subsides } from "../src/components/outils/subsides.tsx";
 import { SuitePrimes } from "../src/components/site/suite-primes.tsx";
 import { FrontalierOption, citationsFrontalier } from "../src/components/outils/frontalier-option.tsx";
@@ -46,6 +47,17 @@ t("simulateur : le champ revenu transmet la saisie telle quelle et signale un fo
   assert.doesNotMatch(simu, /maxLength=/, "pas de troncature par le navigateur");
   for (const h of simu.match(/onChange=\{\(e\) => [^\n]*\}/g) ?? []) assert.doesNotMatch(h, /\.slice\(|\.replace\(/, h);
   assert.match(simu, /<ChampRevenu id=\{`sf-r-\$\{p\.id\}`\}/, "le simulateur utilise ChampRevenu");
+});
+
+t("choix segmenté natif : légende, radios et état initial", () => {
+  const html = rendu(h(ChoixSegment<"mois" | "an">, { label: "Période", value: "an", options: [{ value: "mois", label: "Mois" }, { value: "an", label: "Année" }], onChange: () => {} }));
+  assert.match(html, /<legend[^>]*>Période<\/legend>/);
+  assert.equal((html.match(/type="radio"/g) ?? []).length, 2);
+  assert.equal((html.match(/checked=""/g) ?? []).length, 1);
+  assert.match(html, /<input[^>]*checked=""[^>]*value="an"|<input[^>]*value="an"[^>]*checked=""/);
+  assert.doesNotMatch(src("components/outils/choix-segment.tsx"), /@base-ui/);
+  assert.doesNotMatch(src("components/outils/comparateur-primes.tsx"), /ToggleGroup/);
+  assert.doesNotMatch(src("components/outils/subsides.tsx"), /ToggleGroup/);
 });
 
 t("liste native : le menu montre la valeur calculée, même après un choix fait avant l'hydratation", () => {
