@@ -70,7 +70,7 @@ export function Exemples({ l }: { l: Locale }) {
         ? `Par rapport à la cotisation française estimée, la prime LAMal la plus basse représente ${difference(seul)} par an pour l’adulte seul et ${difference(famille)} pour le couple avec deux enfants et un seul revenu. Dans cet exemple, chaque personne à charge ajoute une prime suisse. La cotisation française reste à ${chf(seul.urssaf_an_chf, l)} par an.`
         : `Compared with the estimated French contribution, the lowest LAMal premium costs ${difference(seul)} per year for a single adult and ${difference(famille)} for a single-income couple with two children. In this example each dependant adds a Swiss premium. The French contribution stays at ${chf(seul.urssaf_an_chf, l)} per year.`}
     </p>
-    <Table variant="chiffres">
+    <Table variant="chiffres" scrollLabel={fr ? "Comparaison des coûts annuels par foyer" : "Annual household cost comparison"}>
       <TableCaption>{fr ? "Coût annuel 2027 en CHF, arrondi au franc." : "Annual 2027 costs in CHF, rounded to whole francs."}</TableCaption>
       <TableHeader><TableRow>
         {(fr ? ["Foyer", "Assurés LAMal", "Urssaf estimée", "LAMal min.", "Médiane", "Max."] :
@@ -151,7 +151,7 @@ export function Observatoire({ l }: { l: Locale }) {
       </section>
       <section id="primes-ue" className="mt-10 space-y-4">
         <h2>{textes["primes-ue"][l][0]}</h2><p>{textes["primes-ue"][l][1]}</p>
-        <Table variant="chiffres">
+        <Table variant="chiffres" scrollLabel={fr ? "Primes mensuelles par pays" : "Monthly premiums by country"}>
           <TableCaption>{fr ? "Adultes dès 26 ans, CHF par mois en 2027, franchise de 300 CHF." : "Adults aged 26 and over, CHF per month in 2027, CHF 300 deductible."}</TableCaption>
           <TableHeader><TableRow>{(fr ? ["Pays", "Accidents", "Min.", "Médiane", "Max."] : ["Country", "Accident cover", "Min.", "Median", "Max."]).map(c => <TableHead scope="col" key={c}>{c}</TableHead>)}</TableRow></TableHeader>
           <TableBody>{extrait.map(r => <TableRow key={r.pays + r.accident}>
