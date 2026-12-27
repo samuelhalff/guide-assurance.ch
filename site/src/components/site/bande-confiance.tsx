@@ -12,7 +12,8 @@ import type { Locale } from "@/lib/i18n";
 import { ESPACE_FINE as N } from "@/lib/nombres";
 
 export type Signal = "ofsp" | "offres" | "pj" | "gratuit" | "navigateur";
-const TOUS: Signal[] = ["ofsp", "offres", "pj", "gratuit", "navigateur"];
+/* Accueil : primes maladie seulement ; « pj » reste sur la page de protection juridique. */
+const TOUS: Signal[] = ["ofsp", "offres", "gratuit", "navigateur"];
 
 const nombre = (x: number, l: Locale) =>
   l === "fr" ? String(x).replace(/\B(?=(\d{3})+(?!\d))/g, N) : String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ",");

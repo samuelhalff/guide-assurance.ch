@@ -6,14 +6,23 @@ import { dateLongue } from "@/lib/i18n";
 import { nombre } from "@/lib/nombres";
 import EU from "@/data/primes-eu-fr-2027.json";
 
-export function reserveProvisoire(annee: number, l: "fr" | "en"): string | null {
+/* Renvoi court (première phrase de la réserve) : avant le formulaire, dans les exemples et la FAQ du simulateur. */
+export function reserveCourte(annee: number, l: "fr" | "en"): string | null {
   if (!(PROVISOIRE[annee] ?? []).length) return null;
   const taux = Math.round(TAUX[annee] * 1000) / 10;
   const abattement = Math.round(0.25 * PASS[annee]);
   const le = dateLongue(PROVISOIRE_VERIFIE_LE, l);
   return l === "fr"
-    ? `Côté français, le taux de ${nombre(taux, 0, "fr")} % et l’abattement de ${nombre(abattement, 0, "fr")} € restent provisoires au ${le}. Le plafond ${annee} est fixé à ${nombre(PASS[annee], 0, "fr")} € (arrêté du 18 novembre 2026). Le calcul suppose le maintien des règles Urssaf de 2026, dont la déduction de 25 % du plafond.`
-    : `The French ${nombre(taux, 0, "en")}% rate and the €${nombre(abattement, 0, "en")} allowance remain provisional as of ${le}. The ${annee} ceiling is set at €${nombre(PASS[annee], 0, "en")} (order of 18 November 2026). The estimate assumes the 2026 Urssaf rules continue, including the 25% deduction from the ceiling.`;
+    ? `Côté français, le taux de ${nombre(taux, 0, "fr")} % et l’abattement de ${nombre(abattement, 0, "fr")} € restent provisoires au ${le}.`
+    : `The French ${nombre(taux, 0, "en")}% rate and the €${nombre(abattement, 0, "en")} allowance remain provisional as of ${le}.`;
+}
+
+export function reserveProvisoire(annee: number, l: "fr" | "en"): string | null {
+  const courte = reserveCourte(annee, l);
+  if (!courte) return null;
+  return l === "fr"
+    ? `${courte} Le plafond ${annee} est fixé à ${nombre(PASS[annee], 0, "fr")} € (arrêté du 18 novembre 2026). Le calcul suppose le maintien des règles Urssaf de 2026, dont la déduction de 25 % du plafond.`
+    : `${courte} The ${annee} ceiling is set at €${nombre(PASS[annee], 0, "en")} (order of 18 November 2026). The estimate assumes the 2026 Urssaf rules continue, including the 25% deduction from the ceiling.`;
 }
 
 /* Source de l'exemple chiffré du foyer frontalier (primes LAMal 2027 des résidents en France) : fichier Prämien_EU de

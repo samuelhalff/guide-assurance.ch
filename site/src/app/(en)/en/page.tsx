@@ -3,6 +3,9 @@ import { DATE_PRIMES } from "@/lib/date-primes";
 import { sourceExempleFoyer } from "@/lib/frontalier-reserve";
 import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
 import { nombre } from "@/lib/nombres";
+import { CANTONS, calcule } from "@/lib/engines/subsides";
+import { CONFIANCE } from "@/lib/confiance";
+import { LU_LE } from "@/lib/garanties-pj";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
@@ -124,8 +127,8 @@ const OUTILS_LISTE: OutilLigne[] = [
   },
   {
     href: OUTILS_EN.subsides,
-    chiffre: "Net premium",
-    legende: "Monthly premium after the cantonal subsidy",
+    chiffre: `${CANTONS.filter(calcule).length} cantons`,
+    legende: "Estimated monthly premium after the cantonal subsidy",
     titre: "Estimate my subsidy and net premium",
     texte: "Enter your income and the premium you found. The 2027 estimate covers Geneva, Vaud, Fribourg, Neuchâtel and Jura. For Valais, see the cantonal information.",
     cta: "Estimate my subsidy",
@@ -155,7 +158,7 @@ const OUTILS_3A: OutilLigne[] = [
   {
     href: "/en/pillar-3a/interest-rates/",
     chiffre: `${TAUX_MIN.toFixed(2)} to ${tauxEn(TAUX_MAX)}`,
-    legende: `pillar 3a account rates at ${COMPTES_3A.length} banks, read on ${dateCh(RELEVE_LE)}${reprises3a("en")}`,
+    legende: `pillar 3a account rates at ${COMPTES_3A.length} banks, read on ${dateCh(RELEVE_LE)}`,
     titre: "Pillar 3a interest rates",
     texte: "We read each bank's rate on its own page, with its conditions. The list runs from the highest rate to the lowest, and no bank pays to be listed.",
     cta: "See the rates",
@@ -207,8 +210,15 @@ export default function Home() {
             </div>
             <div className="grille">
               <div>
+                {DELAIS.points.length ? (
+                  <ul className="delais-points">
+                    {DELAIS.points.map((p) => (
+                      <li key={p.quand}><b>{p.quand}</b>{p.texte}</li>
+                    ))}
+                  </ul>
+                ) : <p className="texte">{DELAIS.texte}</p>}
                 <p className="texte">
-                  {DELAIS.texte} For basic insurance, the new insurer must accept you, whatever your health.
+                  For basic insurance, the new insurer must accept you, whatever your health.
                 </p>
                 <p className="texte">
                   Supplementary insurance (LCA, Insurance Contract Act) works differently. Because the new insurer can refuse you on health grounds, it is safer to wait for its written acceptance before you cancel. The law lets you cancel for the end of the third year of the contract, then of each year, with three months’ notice (art. 35a LCA).
@@ -272,7 +282,7 @@ export default function Home() {
               For this year’s figures, see the <Link href="/en/key-figures-2027/">key figures for 2027</Link>, the <Link href="/en/health-insurance/premium-barometer/">premium barometer</Link> by canton and <Link href="/en/health-insurance/premiums/regions/">premiums by region</Link>.
             </p>
             <p className="texte reperes">
-              For pillar 3a, the <Link href="/en/pillar-3a/interest-rates/history/">3a rate history</Link> follows every Monday survey and the <Link href="/en/pillar-3a/tax-savings/municipalities/">tax saving by municipality</Link> compares every municipality in French-speaking Switzerland, and <Link href="/en/vested-benefits/interest-rates/">vested benefits rates</Link> are read the same way as 3a rates.
+              For pillar 3a, the <Link href="/en/pillar-3a/interest-rates/history/">3a rate history</Link> follows every Monday survey and the <Link href="/en/pillar-3a/tax-savings/municipalities/">tax saving by municipality</Link> compares every municipality in French-speaking Switzerland, and <Link href="/en/vested-benefits/interest-rates/">vested benefits rates</Link> are read the same way as 3a rates.{reprises3a("en") ? ` 3a rate survey of ${dateCh(RELEVE_LE)}${reprises3a("en")}.` : null}
             </p>
             <p className="texte reperes">
               The <Link href="/en/news/">news</Link> reports new official figures with their sources, and <Link href="/en/renewal-reminders/">renewal reminders</Link> put the deadlines in your calendar.
@@ -380,6 +390,9 @@ export default function Home() {
                 ))}
               </tbody>
             </table>
+            <p className="texte reperes">
+              <a href={OUTILS_EN.garantiesPj}>{CONFIANCE.contratsPj} legal protection policies compared</a>: terms and conditions read on {dateCh(LU_LE)}.
+            </p>
           </div>
         </section>
 

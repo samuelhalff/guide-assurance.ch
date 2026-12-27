@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DATE_PRIMES } from "@/lib/date-primes";
 import { sourceExempleFoyer } from "@/lib/frontalier-reserve";
 import { ANNEE_FISCALE, PLAFONDS, type AnneePlafond } from "@/lib/engines/impot3a";
+import { CANTONS, calcule } from "@/lib/engines/subsides";
 import { PHRASE_PRIVEE_OUTILS } from "@/lib/champs-transmis";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
@@ -23,6 +24,8 @@ import { abs } from "@/lib/site";
 import { DATE_PAGE } from "@/lib/donnees";
 import { COMPTES_3A, RELEVE_LE, TAUX_MAX, TAUX_MIN, dateCh, reprises3a, tauxFr } from "@/lib/taux3a";
 import { OUTILS } from "@/lib/nav";
+import { CONFIANCE } from "@/lib/confiance";
+import { LU_LE } from "@/lib/garanties-pj";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -126,8 +129,8 @@ const OUTILS_LISTE: OutilLigne[] = [
   },
   {
     href: OUTILS.subsides,
-    chiffre: "Prime nette",
-    legende: "Prime mensuelle après déduction du subside cantonal",
+    chiffre: `${CANTONS.filter(calcule).length} cantons`,
+    legende: "Prime mensuelle estimée après déduction du subside cantonal",
     titre: "Estimer mon subside et ma prime nette",
     texte: "Saisissez votre revenu et la prime comparée. L’estimation 2027 couvre Genève, Vaud, Fribourg, Neuchâtel et le Jura. Pour le Valais, consultez les informations cantonales.",
     cta: "Estimer mon subside",
@@ -157,7 +160,7 @@ const OUTILS_3A: OutilLigne[] = [
   {
     href: "/3e-pilier/taux-3a/",
     chiffre: `${TAUX_MIN.toFixed(2).replace(".", ",")} à ${tauxFr(TAUX_MAX)}`,
-    legende: `taux des comptes 3a de ${COMPTES_3A.length} banques, relevés le ${dateCh(RELEVE_LE)}${reprises3a("fr")}`,
+    legende: `taux des comptes 3a de ${COMPTES_3A.length} banques, relevés le ${dateCh(RELEVE_LE)}`,
     titre: "Taux des comptes 3a",
     texte: "Nous relevons le taux de chaque banque sur sa propre page, avec ses conditions. La liste va du taux le plus élevé au plus bas, et aucune banque ne paie pour y figurer.",
     cta: "Voir les taux",
@@ -209,8 +212,15 @@ export default function Accueil() {
             </div>
             <div className="grille">
               <div>
+                {DELAIS.points.length ? (
+                  <ul className="delais-points">
+                    {DELAIS.points.map((p) => (
+                      <li key={p.quand}><b>{p.quand}</b>{p.texte}</li>
+                    ))}
+                  </ul>
+                ) : <p className="texte">{DELAIS.texte}</p>}
                 <p className="texte">
-                  {DELAIS.texte} Pour l’assurance de base, la nouvelle caisse doit vous accepter, quel que soit votre état de santé.
+                  Pour l’assurance de base, la nouvelle caisse doit vous accepter, quel que soit votre état de santé.
                 </p>
                 <p className="texte">
                   Une complémentaire (LCA) se résilie autrement. Comme le nouvel assureur peut vous refuser en raison de votre santé, mieux vaut attendre son acceptation écrite avant de résilier. La loi permet de résilier pour la fin de la troisième année du contrat, puis de chaque année, avec trois mois de préavis (art. 35a LCA).
@@ -274,7 +284,7 @@ export default function Accueil() {
               Pour les chiffres de l’année, voyez les <Link href="/chiffres-cles-2027/">chiffres clés 2027</Link>, le <Link href="/assurance-maladie/barometre-primes/">baromètre des primes</Link> canton par canton et les <Link href="/assurance-maladie/primes/regions/">primes par région</Link>.
             </p>
             <p className="texte reperes">
-              Côté 3e pilier, l’<Link href="/3e-pilier/taux-3a/historique/">historique des taux 3a</Link> suit chaque relevé du lundi et l’<Link href="/3e-pilier/economie-impot/communes/">économie d’impôt par commune</Link> compare toutes les communes romandes, et les <Link href={OUTILS.tauxLibrePassage}>taux de libre passage</Link> sont relevés comme ceux du 3a.
+              Côté 3e pilier, l’<Link href="/3e-pilier/taux-3a/historique/">historique des taux 3a</Link> suit chaque relevé du lundi et l’<Link href="/3e-pilier/economie-impot/communes/">économie d’impôt par commune</Link> compare toutes les communes romandes, et les <Link href={OUTILS.tauxLibrePassage}>taux de libre passage</Link> sont relevés comme ceux du 3a.{reprises3a("fr") ? ` Relevé des taux 3a du ${dateCh(RELEVE_LE)}${reprises3a("fr")}.` : null}
             </p>
             <p className="texte reperes">
               Les <Link href="/actualites/">actualités</Link> signalent les nouveaux chiffres officiels, sources à l’appui, et les <Link href="/rappels-echeances/">rappels d’échéance</Link> ajoutent les dates limites à votre agenda.
@@ -382,6 +392,9 @@ export default function Accueil() {
                 ))}
               </tbody>
             </table>
+            <p className="texte reperes">
+              <a href={OUTILS.garantiesPj}>{CONFIANCE.contratsPj} contrats de protection juridique comparés</a>{N}: conditions générales lues le {dateCh(LU_LE)}.
+            </p>
           </div>
         </section>
 

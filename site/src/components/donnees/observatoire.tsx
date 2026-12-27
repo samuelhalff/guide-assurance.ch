@@ -13,7 +13,7 @@ import { chf, nombre, pct } from "@/lib/nombres";
 import { cheminBarometre } from "@/lib/pages-idees";
 import { infoCanton } from "@/lib/barometre";
 import { OUTILS, OUTILS_EN, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
-import { reserveProvisoire } from "@/lib/frontalier-reserve";
+import { reserveCourte, reserveProvisoire } from "@/lib/frontalier-reserve";
 
 const titres = { fr: "Observatoire des primes maladie 2027", en: "Health insurance data for 2027" };
 const descriptions = {
@@ -40,10 +40,11 @@ export function metaObservatoire(l: Locale) {
     frPath: chemins.fr, enPath: chemins.en });
 }
 
-export function Exemples({ l }: { l: Locale }) {
+/* bref : sur le simulateur, la réserve complète est déjà à côté du résultat. */
+export function Exemples({ l, bref = false }: { l: Locale; bref?: boolean }) {
   const fr = l === "fr";
   const taux = nombre(change, 2, l);
-  const reserve = reserveProvisoire(annee, l);
+  const reserve = (bref ? reserveCourte : reserveProvisoire)(annee, l);
   const seul = cas.find(c => c.profil === "seul")!;
   const famille = cas.find(c => c.profil === "famille")!;
   const difference = (c: typeof seul) => {

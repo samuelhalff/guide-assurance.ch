@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ porte: st
   const { porte } = await params;
   const sujet = estPorte(porte) ? PORTES_DEF[porte].sujet.fr : "vos assurances";
   return {
-    title: { absolute: "Votre demande | Guide Assurance" },
+    title: { absolute: "Demander un rappel en 3 étapes | Guide Assurance" },
     description: `Décrivez votre besoin pour ${sujet} en trois étapes. Un conseiller d’un courtier partenaire vous rappelle pour comparer les offres avec vous, sans frais ni engagement.`,
     robots: { index: false, follow: false },
   };

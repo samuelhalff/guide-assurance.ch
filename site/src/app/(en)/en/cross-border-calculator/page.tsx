@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Exemples } from "@/components/donnees/observatoire";
 import { chemins } from "@/lib/observatoire";
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
-import { reserveProvisoire } from "@/lib/frontalier-reserve";
+import { reserveCourte, reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -23,6 +23,7 @@ import { OUTILS, OUTILS_EN } from "@/lib/nav";
 /* English version of /simulateur-frontalier/: same engine, English interface. */
 /* Chiffres français provisoires : dits à côté du simulateur, pas seulement dans la FAQ. */
 const RESERVE = reserveProvisoire(2027, "en");
+const COURTE = reserveCourte(2027, "en");
 const PATH = OUTILS_EN.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "LAMal or French health insurance? Cross-border calculator";
@@ -52,7 +53,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "How does Urssaf calculate the contribution?",
-    a: ["The calculator applies the 2026 Urssaf rate of 8% to your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027): for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", ...(RESERVE ? [RESERVE] : [])],
+    a: ["The calculator applies the 2026 Urssaf rate of 8% to your income from the year before last, after an allowance of 25% of the annual social security ceiling (€12,225 in 2027): for €60,000 of 2025 income, (60,000 − 12,225) × 8% = €3,822 in 2027. Capital income (net rents, interest, dividends, capital gains) counts too. Each cross-border worker in the household declares and pays their own contribution; dependants are attached with no contribution.", ...(COURTE ? [`${COURTE} 2027 ceiling: order of 18 November 2026.`] : [])],
     src: <>Source: Urssaf, “Travail en Suisse : déclarer vos revenus” (Working in Switzerland: declaring your income).</>,
   },
   {
@@ -102,14 +103,14 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} locale="en" />
           <h1>Cross-border worker: LAMal or French health insurance?</h1>
           <p className="intro">Compare your household’s Swiss premiums and estimated French contributions for 2027 using official figures from Urssaf and the FOPH. If you live in France and work in Switzerland, have your 2025 income in euros and your family’s birth years to hand.</p>
+          {COURTE ? <p className="note-outil reserve-provisoire">{COURTE}</p> : null}
+          <SimulateurFrontalier reserve={RESERVE} locale="en" />
           <p className="note-outil"><a href="#exemples">See five examples without entering data</a> · <Link prefetch={false} href="/en/cross-border-workers/">Eligibility and forms</Link></p>
           <p className="note-outil">The choice is generally final for Swiss and EU nationals. Special rules apply to other nationalities, including EFTA and UK nationals.</p>
           <details className="confidentialite-outil">
             <summary>Calculated in your browser · What data is shared?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.en}</p>
           </details>
-          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
-          <SimulateurFrontalier reserve={RESERVE} locale="en" />
           <BandeConfiance locale="en" signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil
             locale="en"
@@ -119,7 +120,7 @@ export default function Page() {
           />
           <section className="mt-10 space-y-4" id="exemples">
             <h2>How does household composition affect the cost?</h2>
-            <Exemples l="en" />
+            <Exemples l="en" bref />
             <a href={chemins.en + "#frontaliers"}>Download the examples and check the sources</a>
           </section>
           <FrontalierOption locale="en" />
