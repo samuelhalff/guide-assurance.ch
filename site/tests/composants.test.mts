@@ -9,6 +9,7 @@ import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChampRevenu, ResumeBarre } from "../src/components/outils/simulateur-frontalier.tsx";
 import { FormulaireDemande } from "../src/components/demande/formulaire-demande.tsx";
+import { Choix } from "../src/components/outils/choix.tsx";
 import { Subsides } from "../src/components/outils/subsides.tsx";
 import { SuitePrimes } from "../src/components/site/suite-primes.tsx";
 import { FrontalierOption, citationsFrontalier } from "../src/components/outils/frontalier-option.tsx";
@@ -45,6 +46,15 @@ t("simulateur : le champ revenu transmet la saisie telle quelle et signale un fo
   assert.doesNotMatch(simu, /maxLength=/, "pas de troncature par le navigateur");
   for (const h of simu.match(/onChange=\{\(e\) => [^\n]*\}/g) ?? []) assert.doesNotMatch(h, /\.slice\(|\.replace\(/, h);
   assert.match(simu, /<ChampRevenu id=\{`sf-r-\$\{p\.id\}`\}/, "le simulateur utilise ChampRevenu");
+});
+
+t("liste native : le menu montre la valeur calculée, même après un choix fait avant l'hydratation", () => {
+  const cantons = [{ value: "GE", label: "Genève" }, { value: "VD", label: "Vaud" }];
+  const html = rendu(h(Choix<string>, { id: "c", value: "VD", options: cantons, onChange: () => {} }));
+  assert.match(html, /<option value="VD" selected="">Vaud<\/option>/);
+  const choix = src("components/outils/choix.tsx");
+  assert.match(choix, /useLayoutEffect\(\(\) => \{[^}]*champ\.current\.selectedIndex = index;\s+\}, \[\]\)/, "réalignement au montage");
+  assert.match(choix, /<select\s+ref=\{champ\}/);
 });
 
 t("simulateur : résumé de la barre, nom accessible = texte visible", () => {

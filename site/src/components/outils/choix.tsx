@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { ChevronDownIcon } from "lucide-react";
 
 export type Option<V extends string | number> = { value: V; label: string };
@@ -14,14 +15,23 @@ export type ChoixProps<V extends string | number> = {
   labelledBy?: string;
 };
 
-/* Le sélecteur natif fonctionne avant l’hydratation, y compris au clavier et sur mobile.
+/* Le sélecteur natif s'ouvre dès l'arrivée du HTML, mais l'outil ne connaît que les choix faits après l'hydratation.
+   Un choix plus précoce, ou rétabli par le navigateur au rechargement, resterait affiché sans être calculé (« Vaud » au
+   menu, Genève dans le résultat). Au montage, le menu revient donc à la valeur que l'outil utilise. Reprendre le choix
+   (onChange) effacerait un texte saisi au même moment et compterait une utilisation à chaque rechargement.
    L’index permet de restituer le type d’origine (p. ex. franchise numérique ou code texte). */
 export function Choix<V extends string | number>({
   id, name, value, options, onChange, disabled, describedBy, labelledBy,
 }: ChoixProps<V>) {
+  const champ = useRef<HTMLSelectElement>(null);
+  useLayoutEffect(() => {
+    const index = options.findIndex((o) => o.value === value);
+    if (champ.current && index >= 0) champ.current.selectedIndex = index;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="relative w-full min-w-0">
       <select
+        ref={champ}
         id={id}
         name={name}
         value={value}
