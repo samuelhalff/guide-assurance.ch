@@ -121,7 +121,7 @@
   --doc-fond: #FFFFFF;
   --doc-encre: #111111;
   --doc-filet: #C9CEC4;
-  --doc-vide: #8C9286;
+  --doc-vide: #62685C; /* 5.11:1 on the document placeholder background */
   --doc-vide-fond: #F1F2EF;
   --sentier-lien: #B01C25;
   --sentier-teinte: #FBF1EF;
