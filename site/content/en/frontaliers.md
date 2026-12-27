@@ -26,7 +26,7 @@ landing:
     - "Where you and your family get treatment"
     - "Your spouse’s and children’s situation"
 sources:
-  - { label: "CLEISS, cross-border healthcare and registration", url: "https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html" }
+  - { label: "CLEISS, cross-border healthcare and registration", url: "https://www.cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html" }
   - { label: "Vaud, how to notify OVAM", url: "https://www.vd.ch/prestation/demande-frontaliers" }
   - { label: "CLEISS, option right of France-Switzerland cross-border workers", url: "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html" }
   - { label: "ameli.fr, universal health protection (PUMa)", url: "https://www.ameli.fr/assure/droits-demarches/principes/protection-universelle-maladie" }
@@ -105,7 +105,7 @@ How does a spouse working in France or Switzerland affect the comparison? [Five 
 
 With **LAMal**, ask **your Swiss health insurer for form S1** and submit it to the CPAM where you live. You can then receive care in France under French rules. Swiss rules apply to care in Switzerland.
 
-With **French health insurance**, some care in Switzerland is also covered. For non-urgent outpatient care, check the French reimbursement rate and how much you will have to pay yourself. Before planned treatment, ask your CPAM whether you need prior approval (S2). [CLEISS explains coverage in both countries](https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html).
+With **French health insurance**, some care in Switzerland is also covered. For non-urgent outpatient care, check the French reimbursement rate and how much you will have to pay yourself. Before planned treatment, ask your CPAM whether you need prior approval (S2). [CLEISS explains coverage in both countries](https://www.cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html).
 
 ## What can you compare?
 

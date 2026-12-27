@@ -38,7 +38,7 @@ export function ChoixSegment<V extends string>({
               onChange={() => { if (value !== option.value) onChange(option.value); }}
               className="peer sr-only"
             />
-            <span className={`flex h-full min-h-12 cursor-pointer items-center justify-center whitespace-normal border border-input bg-champ px-3 py-2 text-center text-base leading-tight text-foreground hover:bg-muted peer-checked:border-foreground peer-checked:bg-foreground peer-checked:font-semibold peer-checked:text-background peer-focus-visible:relative peer-focus-visible:z-10 peer-focus-visible:outline-none peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 forced-colors:peer-checked:outline forced-colors:peer-checked:outline-2 forced-colors:peer-checked:outline-offset-[-3px] ${i === 0 ? "rounded-l-lg" : "-ml-px"} ${i === options.length - 1 ? "rounded-r-lg" : ""}`}>
+            <span className={`flex h-full min-h-12 cursor-pointer items-center justify-center whitespace-normal border border-input bg-champ px-3 py-2 text-center text-base leading-tight text-foreground hover:bg-muted peer-checked:border-foreground peer-checked:bg-foreground peer-checked:hover:bg-foreground peer-checked:font-semibold peer-checked:text-background peer-focus-visible:relative peer-focus-visible:z-10 peer-focus-visible:outline-none peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50 forced-colors:peer-checked:outline forced-colors:peer-checked:outline-2 forced-colors:peer-checked:outline-offset-[-3px] ${i === 0 ? "rounded-l-lg" : "-ml-px"} ${i === options.length - 1 ? "rounded-r-lg" : ""}`}>
               {option.label}
             </span>
           </label>
