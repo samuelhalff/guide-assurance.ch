@@ -10,7 +10,7 @@ import { CtaOffres } from "@/components/outils/cta-offres";
 import { Choix } from "@/components/outils/choix";
 import { Depliable } from "@/components/controle-depliable";
 import { Interrupteur } from "@/components/controle-interrupteur";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ChoixSegment } from "@/components/outils/choix-segment";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -442,34 +442,24 @@ export function Subsides({ locale }: { locale: Locale }) {
                 <>
                   <fieldset>
                     <legend>{t.situation}</legend>
-                    <ToggleGroup
-                      variant="outline"
-                      size="champ"
-                      spacing={0}
-                      className="w-full"
-                      aria-label={t.situation}
-                      value={[couple]}
-                      onValueChange={(v) => { if (v[0]) { setCouple(v[0] as "seul" | "couple"); toucher(); } }}
-                    >
-                      <ToggleGroupItem value="seul" className="flex-1">{t.seul}</ToggleGroupItem>
-                      <ToggleGroupItem value="couple" className="flex-1">{t.couple}</ToggleGroupItem>
-                    </ToggleGroup>
+                    <ChoixSegment<"seul" | "couple">
+                      stretch
+                      label={t.situation}
+                      value={couple}
+                      options={[{ value: "seul", label: t.seul }, { value: "couple", label: t.couple }]}
+                      onChange={(v) => { setCouple(v); toucher(); }}
+                    />
                   </fieldset>
                   {canton === "FR" && couple === "couple" ? (
                     <fieldset>
                       <legend>{t.etatCivil}</legend>
-                      <ToggleGroup
-                        variant="outline"
-                        size="champ"
-                        spacing={0}
-                        className="w-full"
-                        aria-label={t.etatCivil}
-                        value={[concubins ? "concubins" : "maries"]}
-                        onValueChange={(v) => { if (v[0]) { setConcubins(v[0] === "concubins"); toucher(); } }}
-                      >
-                        <ToggleGroupItem value="maries" className="h-auto min-h-12 flex-1 self-stretch whitespace-normal px-2 py-2 text-center">{t.maries}</ToggleGroupItem>
-                        <ToggleGroupItem value="concubins" className="h-auto min-h-12 flex-1 self-stretch whitespace-normal px-2 py-2 text-center">{t.concubins}</ToggleGroupItem>
-                      </ToggleGroup>
+                      <ChoixSegment<"maries" | "concubins">
+                        stretch
+                        label={t.etatCivil}
+                        value={concubins ? "concubins" : "maries"}
+                        options={[{ value: "maries", label: t.maries }, { value: "concubins", label: t.concubins }]}
+                        onChange={(v) => { setConcubins(v === "concubins"); toucher(); }}
+                      />
                     </fieldset>
                   ) : null}
                   <fieldset>
@@ -501,18 +491,13 @@ export function Subsides({ locale }: { locale: Locale }) {
                   {vd ? (
                     <fieldset>
                       <legend>{tv.mode}</legend>
-                      <ToggleGroup
-                        variant="outline"
-                        size="champ"
-                        spacing={0}
-                        className="w-full"
-                        aria-label={tv.mode}
-                        value={[vdMode]}
-                        onValueChange={(v) => { if (v[0]) { setVdMode(v[0] as "taxation" | "rdu"); toucher(); } }}
-                      >
-                        <ToggleGroupItem value="taxation" className="h-auto min-h-12 flex-1 self-stretch whitespace-normal px-2 py-2 text-center">{tv.taxation}</ToggleGroupItem>
-                        <ToggleGroupItem value="rdu" className="h-auto min-h-12 flex-1 self-stretch whitespace-normal px-2 py-2 text-center">{tv.rdu}</ToggleGroupItem>
-                      </ToggleGroup>
+                      <ChoixSegment<"taxation" | "rdu">
+                        stretch
+                        label={tv.mode}
+                        value={vdMode}
+                        options={[{ value: "taxation", label: tv.taxation }, { value: "rdu", label: tv.rdu }]}
+                        onChange={(v) => { setVdMode(v); toucher(); }}
+                      />
                     </fieldset>
                   ) : null}
                   {vdTaxation ? (

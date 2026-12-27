@@ -20,7 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ChoixSegment } from "@/components/outils/choix-segment";
 import { chf as chfBase, nombre as formaterNombre, ESPACE_FINE as T, INSECABLE as NB } from "@/lib/nombres";
 
 /* Comparateur de primes LAMal 2027. Les données du canton sont chargées à la demande (public/data/primes-2027) ;
@@ -823,18 +823,13 @@ export function ComparateurPrimes({ locale = "fr", donneesDu }: { locale?: Local
                 <label htmlFor="cp-modele">{t.modele}</label>
                 <Choix id="cp-modele" value={filtre} onChange={setFiltre} options={(["tous", ...typesPresents] as P.Filtre[]).map((f) => ({ value: f, label: t.filtres[f] }))} />
               </div>
-              <ToggleGroup
+              <ChoixSegment<"mois" | "an">
                 className="periode"
-                variant="outline"
-                size="champ"
-                spacing={0}
-                aria-label={t.affichage}
-                value={[parAn ? "an" : "mois"]}
-                onValueChange={(v) => { if (v[0]) setParAn(v[0] === "an"); }}
-              >
-                <ToggleGroupItem value="mois">{t.periodeCourt.mois}</ToggleGroupItem>
-                <ToggleGroupItem value="an">{t.periodeCourt.an}</ToggleGroupItem>
-              </ToggleGroup>
+                label={t.affichage}
+                value={parAn ? "an" : "mois"}
+                options={[{ value: "mois", label: t.periodeCourt.mois }, { value: "an", label: t.periodeCourt.an }]}
+                onChange={(v) => setParAn(v === "an")}
+              />
             </div>
             <Case className="case caisse-case" checked={avecCaisse} onChange={setAvecCaisse}>
               {t.ecartCaisse}<small>{t.caisseAide}</small>
