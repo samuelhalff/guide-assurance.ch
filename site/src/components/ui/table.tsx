@@ -5,11 +5,14 @@ import { cn } from "cn"
    Les styles des lignes (tr), cellules (td) et en-têtes (th) ne sont plus recopiés dans chaque balise : ils sont posés une
    fois pour toutes les tables dans app/styles/tableaux.css (sélecteurs sur [data-slot=table], mêmes déclarations, même
    priorité que les classes d'origine : une classe passée à TableRow, TableHead ou TableCell les remplace toujours). */
-function Table({ className, variant = "default", ...props }: React.ComponentProps<"table"> & { variant?: "default" | "chiffres" }) {
+function Table({ className, variant = "default", scrollLabel, ...props }: React.ComponentProps<"table"> & { variant?: "default" | "chiffres"; scrollLabel?: string }) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      tabIndex={scrollLabel ? 0 : undefined}
+      role={scrollLabel ? "region" : undefined}
+      aria-label={scrollLabel}
     >
       <table
         data-slot="table"
