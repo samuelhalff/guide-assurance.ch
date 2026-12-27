@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ porte: st
   const { porte } = await params;
   const sujet = estPorte(porte) ? PORTES_DEF[porte].sujet.en : "your insurance";
   return {
-    title: { absolute: "Your request | Guide Assurance" },
+    title: { absolute: "Request a call back in 3 steps | Guide Assurance" },
     description: `Describe what you need for ${sujet} in three steps. An adviser from a partner broker then calls you back to compare offers with you, at no cost and with no commitment.`,
     robots: { index: false, follow: false },
   };

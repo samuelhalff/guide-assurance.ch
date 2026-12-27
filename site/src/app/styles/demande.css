@@ -6,6 +6,11 @@
   .page-demande > main { flex: 1 0 auto; }
   .tete-demande .wrap { justify-content: space-between; flex-wrap: nowrap; min-height: 58px; }
   .demande { max-width: 600px; padding-top: var(--s5); padding-bottom: var(--s8); }
+  /* Grand écran : le formulaire tient dans une carte centrée. */
+  @media (min-width: 900px) {
+    .page-demande > main { display: flex; flex-direction: column; justify-content: center; padding-block: var(--s6); }
+    .page-demande > main > .demande { width: 100%; max-width: 664px; margin-inline: auto; padding: var(--s6); background: var(--papier); border: 1px solid var(--filet); border-radius: var(--r); }
+  }
   .demande-form section { display: grid; gap: var(--s5); }
   .demande-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .demande-form legend { padding: 0; margin: 0 0 var(--s3); }

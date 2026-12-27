@@ -24,7 +24,7 @@ export type TextesDelais = {
   /* Paragraphes Markdown du guide assurance maladie (« Quand changer de caisse maladie ? »). */
   paragraphes: string;
   /* Accueil : titre et texte de la section, échéance LAMal mise en avant (la prochaine encore possible). */
-  accueil: { titre: string; texte: string; echeance: { date: string; an: string; quoi: string } };
+  accueil: { titre: string; texte: string; points: { quand: string; texte: string }[]; echeance: { date: string; an: string; quoi: string } };
 };
 
 export function textesDelais(today: Date, l: Locale): TextesDelais {
@@ -66,17 +66,25 @@ export function textesDelais(today: Date, l: Locale): TextesDelais {
   /* Accueil : l'échéance mise en avant est la prochaine encore possible ; sa condition est dite quand elle en a une. */
   const proche = julAvant ? jul : jan;
   const jj = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+  /* Délai passé : trois points datés (échéance passée, 1er juillet sous condition, prochain 1er janvier). */
+  const quand = (c: Changement) => (en ? `On ${date(c.debut, l)}` : `Au ${date(c.debut, l)}`);
+  const points = !echu ? [] : [
+    { quand: quand(echu), texte: phraseEchu },
+    ...(julAvant ? [{ quand: quand(jul), texte: phraseJul }] : []),
+    { quand: quand(jan), texte: en
+      ? `Otherwise, the next change is on ${date(jan.debut, l)}, with a letter received by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} (art. 7 para. 2 LAMal).`
+      : `Sinon, le prochain changement est au ${date(jan.debut, l)}, avec une lettre reçue au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} (art. 7, al. 2, LAMal).` },
+  ];
   const accueil = {
     titre: echu
       ? en ? `When can you still change health insurer after ${dateTexte(echu.dl, l, { annee: false })}?` : `Quand changer de caisse maladie après le ${dateTexte(echu.dl, l, { annee: false })}${N}?`
       : en ? `When is the deadline to change health insurer for ${jan.debut.getFullYear()}?` : `Jusqu’à quand changer de caisse maladie pour ${jan.debut.getFullYear()}${N}?`,
     texte: echu
-      ? [phraseEchu, julAvant ? phraseJul : "", en
-          ? `Otherwise, the next change is on ${date(jan.debut, l)}, with a letter received by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} (art. 7 para. 2 LAMal).`
-          : `Sinon, le prochain changement est au ${date(jan.debut, l)}, avec une lettre reçue au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} (art. 7, al. 2, LAMal).`].filter(Boolean).join(" ")
+      ? points.map((p) => p.texte).join(" ")
       : en
         ? `Your insurer must receive your cancellation letter by ${jour(jan.dl, l)} at the latest${weekEnd(jan, l)} for a change on ${date(jan.debut, l)} (art. 7 LAMal).`
         : `Votre caisse doit recevoir votre lettre de résiliation au plus tard le ${jour(jan.dl, l)}${weekEnd(jan, l)} pour un changement au ${date(jan.debut, l)} (art. 7 LAMal).`,
+    points,
     echeance: {
       date: jj(proche.dl),
       an: `.${proche.dl.getFullYear()}`,

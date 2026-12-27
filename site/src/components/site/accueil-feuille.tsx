@@ -5,7 +5,7 @@ import { outils } from "@/lib/nav";
 import { aujourdhuiZurich } from "@/lib/engines/delais";
 import { suivre } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
-import { DEMANDE, TEXTE_RAPPEL } from "@/lib/demande";
+import { TEXTE_RAPPEL } from "@/lib/demande";
 import { FormulaireComparer } from "@/components/site/formulaire-comparer";
 import { IconeTelephone, LienRappel } from "@/components/demande/lien-rappel";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,9 +87,7 @@ export function AccueilFeuille({ cartes, saisonInitiale, locale = "fr" }: { cart
           <IconeTelephone size={18} />
           <span>
             {TEXTE_RAPPEL[locale].accueilQ}{" "}
-            <a href={DEMANDE[locale]}>{locale === "fr" ? "Demander un rappel en 3 étapes" : "Request a call back in 3 steps"}</a>
-            {locale === "fr" ? " ou utiliser le " : " or use the "}
-            <LienRappel locale={locale} emplacement="accueil">{locale === "fr" ? "formulaire court" : "short form"}</LienRappel>.
+            <LienRappel locale={locale} emplacement="accueil">{locale === "fr" ? "Demander un rappel" : "Request a call back"}</LienRappel>.
             {locale === "fr" ? " Un seul courtier partenaire vous rappelle, gratuitement et sans engagement." : " One partner broker calls you back, free of charge and with no obligation."}
           </span>
         </p>

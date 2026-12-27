@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Exemples } from "@/components/donnees/observatoire";
 import { chemins } from "@/lib/observatoire";
 import { PHRASE_PRIVEE_FRONTALIER } from "@/lib/champs-transmis";
-import { reserveProvisoire } from "@/lib/frontalier-reserve";
+import { reserveCourte, reserveProvisoire } from "@/lib/frontalier-reserve";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -22,6 +22,7 @@ import { OUTILS } from "@/lib/nav";
 
 /* Chiffres français provisoires : dits à côté du simulateur, pas seulement dans la FAQ. */
 const RESERVE = reserveProvisoire(2027, "fr");
+const COURTE = reserveCourte(2027, "fr");
 const PATH = OUTILS.simulateur;
 const URL_ = abs(PATH);
 const TITRE = "Frontalier : LAMal ou assurance française ? Simulateur 2027";
@@ -51,7 +52,7 @@ const FAQ: FaqOutil[] = [
   },
   {
     q: "Comment l’Urssaf calcule-t-elle la cotisation ?",
-    a: ["Le simulateur applique le taux Urssaf 2026 de 8 % à vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027) : pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", ...(RESERVE ? [RESERVE] : [])],
+    a: ["Le simulateur applique le taux Urssaf 2026 de 8 % à vos revenus de l’avant-dernière année, après un abattement de 25 % du plafond annuel de la sécurité sociale (12 225 € en 2027) : pour 60 000 € de revenus 2025, (60 000 − 12 225) × 8 % = 3 822 € en 2027. Les revenus du patrimoine (loyers nets, intérêts, dividendes, plus-values) comptent aussi. Chaque frontalier du foyer déclare et paie sa propre cotisation ; les personnes à charge sont rattachées sans cotisation.", ...(COURTE ? [`${COURTE} Plafond 2027 : arrêté du 18 novembre 2026.`] : [])],
     src: <>Source : Urssaf, « Travail en Suisse : déclarer vos revenus ».</>,
   },
   {
@@ -101,19 +102,19 @@ export default function Page() {
           <Breadcrumbs items={MIETTES} />
           <h1>Frontalier : LAMal ou assurance maladie française ?</h1>
           <p className="intro">Comparez les primes LAMal et la cotisation Urssaf de votre foyer pour 2027 avec les chiffres officiels de l’Urssaf et de l’OFSP. Vous vivez en France et travaillez en Suisse ? Préparez vos revenus 2025 en euros et les années de naissance de votre famille.</p>
+          {COURTE ? <p className="note-outil reserve-provisoire">{COURTE}</p> : null}
+          <SimulateurFrontalier reserve={RESERVE} />
           <p className="note-outil"><a href="#exemples">Voir cinq exemples sans saisie</a> · <Link prefetch={false} href="/frontaliers/">Droit d’option et démarches</Link></p>
           <p className="note-outil">Le choix est en principe définitif pour les ressortissants suisses ou de l’UE. Des règles particulières s’appliquent aux autres nationalités, dont celles de l’AELE et du Royaume-Uni.</p>
           <details className="confidentialite-outil">
             <summary>Calcul dans votre navigateur · Quelles données sont transmises ?</summary>
             <p className="prive">{PHRASE_PRIVEE_FRONTALIER.fr}</p>
           </details>
-          {RESERVE ? <p className="note-outil reserve-provisoire">{RESERVE}</p> : null}
-          <SimulateurFrontalier reserve={RESERVE} />
           <BandeConfiance signaux={["ofsp", "gratuit"]} compacte />
           <PartagerOutil path={PATH} title="Frontalier : LAMal ou assurance française ?" text={`Comparer la LAMal et l’assurance maladie française pour un foyer frontalier avec ${SOURCES}`} />
           <section className="mt-10 space-y-4" id="exemples">
             <h2>Comment le coût varie-t-il selon la situation du foyer ?</h2>
-            <Exemples l="fr" />
+            <Exemples l="fr" bref />
             <a href={chemins.fr + "#frontaliers"}>Télécharger les exemples et consulter les sources</a>
           </section>
           <FrontalierOption locale="fr" />
