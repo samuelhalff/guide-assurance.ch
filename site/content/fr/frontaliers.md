@@ -25,7 +25,7 @@ landing:
     - "Où vous et votre famille vous faites soigner"
     - "La situation de votre conjoint et de vos enfants"
 sources:
-  - { label: "CLEISS, soins et inscription du frontalier", url: "https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html" }
+  - { label: "CLEISS, soins et inscription du frontalier", url: "https://www.cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html" }
   - { label: "Vaud, démarches auprès de l’OVAM", url: "https://www.vd.ch/prestation/demande-frontaliers" }
   - { label: "CLEISS, droit d’option des frontaliers France-Suisse", url: "https://www.cleiss.fr/faq/droit_d_option_des_frontaliers_france-suisse.html" }
   - { label: "ameli.fr, la protection universelle maladie (PUMa)", url: "https://www.ameli.fr/assure/droits-demarches/principes/protection-universelle-maladie" }
@@ -104,7 +104,7 @@ Que change un conjoint qui travaille en France ou en Suisse ? Les [cinq exempl
 
 Avec la **LAMal**, demandez le formulaire **S1 à votre assureur suisse** et remettez-le à la CPAM de votre lieu de résidence. Vous pouvez alors faire valoir vos droits en France selon les règles françaises. Pour les soins en Suisse, les règles de la LAMal s’appliquent.
 
-Avec l’**assurance française**, certains soins en Suisse sont aussi pris en charge. Pour une consultation ambulatoire non urgente, vérifiez le tarif de remboursement français et le reste à charge. Avant des soins programmés, demandez à votre CPAM si une autorisation préalable (S2) est nécessaire. Le [CLEISS précise les conditions de prise en charge](https://cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html).
+Avec l’**assurance française**, certains soins en Suisse sont aussi pris en charge. Pour une consultation ambulatoire non urgente, vérifiez le tarif de remboursement français et le reste à charge. Avant des soins programmés, demandez à votre CPAM si une autorisation préalable (S2) est nécessaire. Le [CLEISS précise les conditions de prise en charge](https://www.cleiss.fr/particuliers/je_reside_en_france_et_travaille_en_suisse.html).
 
 ## Ce qui se compare
 
