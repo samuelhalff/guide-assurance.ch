@@ -92,3 +92,15 @@ Après publication, vérifier l’indexation puis comparer les requêtes hors ma
 | Observatoire | Comparer les coûts de son foyer | Simulateur et sources des sept séries | Nouvelle page |
 
 Le guide traite la démarche administrative. Le simulateur compare les coûts selon la composition du foyer. Les dates de référence des séries sont distinctes de la mise à jour éditoriale. Contrôler les téléchargements à chaque déploiement.
+
+## 28.12.2026 — Assurance choses (FR/EN) et clarté du rappel LAMal
+
+Une seule page éditoriale rafraîchie : /entreprises/assurance-choses/ et sa traduction /en/business/property-insurance/. Signal GSC initial : requête « assurance choses entreprise », 5 impressions, position moyenne 13 (19–25 décembre). Échantillon trop faible pour inférer un effet. Titre, H1, URL et maillage conservés.
+
+Le bloc de rappel distingue les pièces utiles pour obtenir une offre des informations nécessaires à la prise de contact. La FAQ de sous-assurance précise le prorata et la possibilité d'une convention contraire (art. 51a al. 2 LCA). La résiliation après sinistre est précisée pour le dommage partiel (art. 42 al. 1 LCA) ; l'ECA Vaud confirme la couverture incendie et éléments naturels. Sources ajoutées. Pas de nouvelle affirmation sur le Jura bernois sans vérification.
+
+Correctif transversal de transparence : le bloc du comparateur LAMal indique que le filtre de modèle et la caisse actuelle ne sont pas transmis. Contrat de demande, données transmises, règles de résidence et consentements inchangés. Les événements navigateur ne prouvent pas à eux seuls la réception d'une demande côté serveur.
+
+Suivi à 4–6 semaines : impressions, clics et demandes réelles, sans extrapoler de cet échantillon. Aucune action externe.
+
+Correction fonctionnelle complémentaire : si Turnstile échoue au chargement, le visiteur peut relancer la vérification sans perdre ses saisies. Les jetons restent obligatoires ; aucune demande fictive envoyée. L'incidence de ce défaut en production n'est pas mesurée.
