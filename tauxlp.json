@@ -1,6 +1,8 @@
 {
- "dernier_releve": "2026-12-21T06:43:58+01:00",
- "dernier_statut": "ok",
- "dernier_message": "aucun changement",
- "dernier_succes": "2026-12-21T06:43:58+01:00"
+ "dernier_releve": "2026-12-28T06:57:12+01:00",
+ "dernier_statut": "publie",
+ "dernier_message": "Publié sur guide-assurance.ch le 28.12.2026 à 06:57, valeurs vérifiées en ligne.",
+ "dernier_succes": "2026-12-28T06:57:12+01:00",
+ "publication_en_attente": null,
+ "derniere_publication": "2026-12-28T06:57:12+01:00"
 }
