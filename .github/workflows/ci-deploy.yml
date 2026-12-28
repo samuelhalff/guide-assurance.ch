@@ -65,6 +65,9 @@ jobs:
         working-directory: site
         run: npm test
 
+      - name: Tests du contrôle d’indexabilité en ligne
+        run: python3 scripts/test_check_live_indexability.py
+
       - name: Données ouvertes à jour (data/csv)
         working-directory: site
         run: node --no-warnings scripts/donnees-ouvertes.mts ../data/csv && git diff --exit-code -- ../data/csv

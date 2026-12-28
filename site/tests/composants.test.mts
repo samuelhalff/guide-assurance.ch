@@ -19,6 +19,7 @@ import { outils } from "../src/lib/nav.ts";
 import { DEMANDE, RAPPEL, TEXTE_CTA } from "../src/lib/demande.ts";
 import { FormulaireRappel } from "../src/components/demande/formulaire-rappel.tsx";
 import { chargerTurnstile } from "../src/components/demande/turnstile.tsx";
+import { demander, ErreurAssistant, sujetCaptureAffiche } from "../src/lib/assistant.ts";
 import { CaptureRappel } from "../src/components/demande/capture-rappel.tsx";
 import { OffreComparateur, validationNpa } from "../src/components/outils/offre-comparateur.tsx";
 import { LettreResiliation } from "../src/components/outils/lettre-resiliation.tsx";
@@ -205,4 +206,35 @@ for (const locale of ["fr", "en"] as const) {
   }
 }
 
+/* Protocole de l'assistant : échec explicite, aucun envoi sans jeton configuré, flux complet seulement.
+   Le fetch factice n'appelle jamais le serveur ; les événements sont testés en mémoire. */
+{
+  const ancienFetch = globalThis.fetch;
+  const ancienneCle = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const corps = { locale: "fr" as const, messages: [{ role: "user" as const, content: "Question" }] };
+  let appels = 0;
+  let flux = "";
+  globalThis.fetch = async () => { appels++; return new Response(flux, { status: 200 }); };
+  try {
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "test-local";
+    await assert.rejects(demander(corps, () => {}), (e) => e instanceof ErreurAssistant && e.code === "turnstile_pending");
+    assert.equal(appels, 0);
+    const session = { ...corps, session: "test-local" };
+    const reception: string[] = [];
+    flux = '{"t":"d","v":"Réponse"}\n{"t":"done","notice":"","offer":null}';
+    await demander(session, (e) => reception.push(e.t));
+    assert.deepEqual(reception, ["d", "done"]);
+    for (flux of ["", '{"t":"d","v":"Partiel"}\n', '{"t":"d","v":"Partiel"}\n{"t":"error","error":"server"}\n', '{"t":"done","notice":"","offer":null}\n', '{"t":"d","v":12}\n']) {
+      await assert.rejects(demander(session, () => {}), (e) => e instanceof ErreurAssistant && e.code === "incomplete");
+    }
+    assert.deepEqual(sujetCaptureAffiche("prevoyance", "fr"), { code: "prevoyance", label: "Prévoyance, 3e pilier" });
+    assert.equal(sujetCaptureAffiche("prevoyance", "en").code, "prevoyance");
+    assert.equal(sujetCaptureAffiche("invalide", "fr").code, "inconnu");
+    n++;
+  } finally {
+    globalThis.fetch = ancienFetch;
+    if (ancienneCle === undefined) delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    else process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = ancienneCle;
+  }
+}
 console.log(`composants : ${n} tests OK`);

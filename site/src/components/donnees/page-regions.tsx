@@ -11,6 +11,8 @@ import { abs } from "@/lib/site";
 import { DATE_PRIMES, DATE_PAGE_DONNEES, LICENCE_DONNEES } from "@/lib/donnees";
 import { dateLongue, type Locale } from "@/lib/i18n";
 import { OUTILS, OUTILS_EN, PAGES_DONNEES, PAGES_DONNEES_EN } from "@/lib/nav";
+import { CANTONS_BAROMETRE } from "@/lib/barometre";
+import { cheminBarometre } from "@/lib/pages-idees";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /* Primes LAMal 2027 par région de prime (idée 9 du rapport 08). Une seule page, une section ancrée par région :
@@ -301,6 +303,10 @@ export function PageRegions({ locale }: { locale: Locale }) {
                 ))}
               </TableBody>
             </Table>
+            <p className="source-outil">
+              {locale === "fr" ? "Évolution annuelle des primes moyennes par canton (OFSP) : " : "Annual changes in average premiums by canton (FOPH): "}
+              {CANTONS_BAROMETRE.map((c, i) => <span key={c.code}>{i ? ", " : ""}<a href={cheminBarometre(c.code, locale)}>{c[locale]}</a></span>)}.
+            </p>
             <Telechargement href={CSV} libelle={t.csv} detail={t.csvDetail} />
           </section>
 

@@ -1,6 +1,6 @@
 /* Assistant : textes, appel de /api/assistant (flux NDJSON) et rendu sûr du markdown des réponses.
    La conversation reste dans l'onglet (sessionStorage) : rien n'est enregistré côté serveur. */
-import { PORTES_DEF, type Porte } from "@shared/demande/portes";
+import { PORTES_DEF, PORTE_RAPPEL, RAPPEL_SUJET_DEFAUT, type Porte } from "@shared/demande/portes";
 import { ESPACE_FINE as N } from "./nombres.ts";
 
 
@@ -25,7 +25,8 @@ export const TEXTE_ASSISTANT = {
     piedLien: "Confidentialité",
     piedHref: "/confidentialite/#assistant",
     captureTitre: "Un courtier peut vous rappeler pour vous faire des offres sur ce point",
-    captureTexte: "Votre nom et votre numéro suffisent. Rien de cette conversation ne lui est transmis.",
+    captureTexte: "Vos messages ne sont pas transmis au courtier. Le sujet ci-dessous est déduit de votre échange ou de la page consultée.",
+    captureSujet: "Sujet transmis",
     captureBouton: "Être rappelé",
     captureComplet: `Vous préférez décrire votre situation${N}?`,
     captureCompletLien: "Remplir la demande complète",
@@ -44,7 +45,9 @@ export const TEXTE_ASSISTANT = {
       session: "Cette conversation a atteint sa limite de 20 messages. Commencez-en une nouvelle.",
       quotidien: "L’assistant a atteint sa limite du jour. Nos guides restent à votre disposition.",
       indisponible: "L’assistant est momentanément indisponible. Nos guides restent à votre disposition.",
-      verification: "La vérification anti-robot n’a pas abouti. Réessayez dans un instant.",
+      verificationPrete: "Vérification terminée. Vous pouvez envoyer votre question.",
+      verification: "La vérification anti-robot n’est pas terminée. Votre question reste saisie : réessayez après la vérification.",
+      incomplete: "La réponse a été interrompue. Elle n’est pas complète : réessayez.",
       long: "Votre message est trop long (600 caractères au plus).",
     },
   },
@@ -68,7 +71,8 @@ export const TEXTE_ASSISTANT = {
     piedLien: "Privacy",
     piedHref: "/en/privacy/#assistant",
     captureTitre: "A broker can call you back with offers on this",
-    captureTexte: "Your name and number are enough. Nothing from this conversation is passed on.",
+    captureTexte: "Your messages are not passed on to the broker. The topic below is inferred from your conversation or the page you are viewing.",
+    captureSujet: "Topic passed on",
     captureBouton: "Call me back",
     captureComplet: "Would you rather describe your situation?",
     captureCompletLien: "Fill in the full request",
@@ -87,7 +91,9 @@ export const TEXTE_ASSISTANT = {
       session: "This conversation has reached its limit of 20 messages. Start a new one.",
       quotidien: "The assistant has reached its daily limit. Our guides are still available.",
       indisponible: "The assistant is temporarily unavailable. Our guides are still available.",
-      verification: "The anti-robot check did not complete. Try again in a moment.",
+      verificationPrete: "Check complete. You can send your question.",
+      verification: "The anti-robot check is not complete. Your question is still here: try again after the check.",
+      incomplete: "The answer was interrupted. It is not complete: please try again.",
       long: "Your message is too long (600 characters at most).",
     },
   },
@@ -107,6 +113,13 @@ export type Message = {
 };
 
 export { captureAOuvrir, estOffreRappel, estReponseUtile, porteDeChemin, sujetRappel } from "./assistant-capture.ts";
+
+/* Même code pour le sujet visible et la demande ; un code inconnu ne part jamais. */
+export function sujetCaptureAffiche(code: string | undefined, locale: "fr" | "en") {
+  const choix = PORTES_DEF[PORTE_RAPPEL].besoin.choix;
+  const sujet = choix.find((c) => c.code === code) ?? choix.find((c) => c.code === RAPPEL_SUJET_DEFAUT)!;
+  return { code: sujet.code, label: sujet.label[locale] };
+}
 
 /* Puces lisibles des critères repris dans le formulaire. */
 export function pucesOffre(o: Offre, locale: "fr" | "en"): string[] {
@@ -130,8 +143,12 @@ export type Evt =
   | { t: "error"; error: string };
 
 export class ErreurAssistant extends Error {
-  constructor(public code: string, public status: number) {
+  readonly code: string;
+  readonly status: number;
+  constructor(code: string, status: number) {
     super(code);
+    this.code = code;
+    this.status = status;
   }
 }
 
@@ -141,6 +158,7 @@ export async function demander(
   surEvt: (e: Evt) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !corps.session && !corps.turnstileToken) throw new ErreurAssistant("turnstile_pending", 0);
   const res = await fetch("/api/assistant", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -159,21 +177,45 @@ export async function demander(
   const lecteur = res.body.getReader();
   const dec = new TextDecoder();
   let tampon = "";
-  for (;;) {
-    const { value, done } = await lecteur.read();
-    if (done) break;
-    tampon += dec.decode(value, { stream: true });
-    let nl: number;
-    while ((nl = tampon.indexOf("\n")) !== -1) {
-      const ligne = tampon.slice(0, nl).trim();
-      tampon = tampon.slice(nl + 1);
-      if (!ligne) continue;
-      try {
-        surEvt(JSON.parse(ligne) as Evt);
-      } catch {
-        /* ligne incomplète ou invalide : ignorée */
+  let termine = false;
+  let texteRecu = "";
+  function traiter(ligne: string) {
+    if (!ligne.trim()) return;
+    let e: Evt;
+    try { e = JSON.parse(ligne) as Evt; }
+    catch { throw new ErreurAssistant("incomplete", res.status); }
+    if (!e || typeof e !== "object" || termine || e.t === "error") throw new ErreurAssistant("incomplete", res.status);
+    if (!["start", "d", "replace", "done"].includes(e.t)) throw new ErreurAssistant("incomplete", res.status);
+    if (e.t === "d" || e.t === "replace") {
+      if (typeof e.v !== "string") throw new ErreurAssistant("incomplete", res.status);
+      texteRecu = e.t === "replace" ? e.v : texteRecu + e.v;
+    }
+    if (e.t === "start" && (typeof e.session !== "string" || !e.session)) throw new ErreurAssistant("incomplete", res.status);
+    if (e.t === "done") {
+      if (!texteRecu.trim()) throw new ErreurAssistant("incomplete", res.status);
+      termine = true;
+    }
+    surEvt(e);
+  }
+  try {
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      tampon += dec.decode(value, { stream: true });
+      let nl: number;
+      while ((nl = tampon.indexOf("\n")) !== -1) {
+        const ligne = tampon.slice(0, nl);
+        tampon = tampon.slice(nl + 1);
+        traiter(ligne);
       }
     }
+    traiter(tampon + dec.decode());
+    if (!termine) throw new ErreurAssistant("incomplete", res.status);
+  } catch (e) {
+    await lecteur.cancel().catch(() => {});
+    throw e;
+  } finally {
+    lecteur.releaseLock();
   }
 }
 

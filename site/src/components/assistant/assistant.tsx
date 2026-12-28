@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { suivre } from "@/lib/analytics";
 import { DEMANDE, RAPPEL, ecrirePreremplissage, lienDemande, rappelSousCondition } from "@/lib/demande";
-import { PORTE_RAPPEL, RAPPEL_SUJET_DEFAUT } from "@shared/demande/portes-cles";
+import { PORTE_RAPPEL } from "@shared/demande/portes-cles";
 import {
   TEXTE_ASSISTANT,
   ErreurAssistant,
@@ -21,6 +21,7 @@ import {
   lireFil,
   pucesOffre,
   sujetRappel,
+  sujetCaptureAffiche,
   type Inline,
   type Message,
   type Offre,
@@ -45,6 +46,7 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
   const [session, setSession] = useState(initial.session);
   const [saisie, setSaisie] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [verification, setVerification] = useState<"attente" | "prete" | null>(null);
   const jeton = useRef<string | null>(null);
   const resetTurnstile = useRef<(() => void) | null>(null);
   const fil = useRef<HTMLDivElement>(null);
@@ -63,6 +65,7 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
 
   const surJeton = useCallback((v: string | null) => {
     jeton.current = v;
+    setVerification((etat) => v && etat === "attente" ? "prete" : !v && etat === "prete" ? "attente" : etat);
   }, []);
 
   /* Premier message : attend le jeton Turnstile (10 s au plus). */
@@ -86,6 +89,13 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
       setMessages((ms) => [...ms, { role: "assistant", content: t.erreurs.long, erreur: true }]);
       return;
     }
+    /* Tant que le contrôle n'est pas terminé, ne pas envoyer ni effacer la question. */
+    if (SITE_KEY && !session && !jeton.current) {
+      setSaisie(q);
+      setVerification("attente");
+      return;
+    }
+    setVerification(null);
     const historique = [...messages.filter((m) => !m.erreur && m.content), { role: "user" as const, content: q }]
       .map((m) => ({ role: m.role, content: (m.content + (m.offre ? MARQUE_OFFRE : "")).slice(0, 4000) }))
       .slice(-40);
@@ -93,14 +103,18 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
     setSaisie("");
     setEnCours(true);
     let sess = session;
+    let reponseComplete = false;
+    let requetePartie = false;
     const essai = async (deuxieme: boolean): Promise<void> => {
-      const turnstileToken = sess ? undefined : await attendreJeton();
-      if (!sess) {
-        /* Jeton à usage unique : on le consomme et on en prépare un autre pour une éventuelle nouvelle session. */
-        jeton.current = null;
-        resetTurnstile.current?.();
-      }
       try {
+        const turnstileToken = sess ? undefined : await attendreJeton();
+        if (SITE_KEY && !sess && !turnstileToken) throw new ErreurAssistant("turnstile_pending", 0);
+        if (!sess && turnstileToken) {
+          /* Jeton à usage unique ; ne jamais reset un défi encore en cours (sans jeton). */
+          jeton.current = null;
+          resetTurnstile.current?.();
+        }
+        requetePartie = true;
         await demander({ locale, messages: historique, session: sess, turnstileToken }, (e) => {
           if (e.t === "start") {
             sess = e.session;
@@ -108,8 +122,9 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
           } else if (e.t === "d") majDernier((m) => ({ ...m, content: m.content + e.v }));
           else if (e.t === "replace") majDernier((m) => ({ ...m, content: e.v }));
           else if (e.t === "done") majDernier((m) => ({ ...m, notice: e.notice, offre: e.offer }));
-          else if (e.t === "error") majDernier((m) => ({ ...m, content: m.content || t.erreurs.reseau, erreur: !m.content }));
+
         });
+        reponseComplete = true;
       } catch (err) {
         const code = err instanceof ErreurAssistant ? err.code : "reseau";
         if (!deuxieme && (code === "turnstile_required" || code === "turnstile_failed")) {
@@ -128,23 +143,29 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
                   ? t.erreurs.indisponible
                   : code.startsWith("turnstile")
                     ? t.erreurs.verification
+                    : code === "incomplete"
+                      ? t.erreurs.incomplete
                     : code === "too_large"
                       ? t.erreurs.long
                       : t.erreurs.reseau;
-        majDernier(() => ({ role: "assistant", content: msg, erreur: true }));
+        if (code === "turnstile_pending") {
+          setMessages((ms) => ms.slice(0, -2));
+          setSaisie((v) => v || q);
+          setVerification("attente");
+        } else majDernier(() => ({ role: "assistant", content: msg, erreur: true }));
       }
     };
     await essai(false);
     setEnCours(false);
     /* Bloc de demande en ligne, une fois par conversation (2e réponse utile, ou offre de rappel de l'assistant).
-       Sujet : code déterministe (porte de l'offre ou des pages citées) ; rien de la conversation ne part avec la demande. */
-    setMessages((ms) => {
+       Sujet : code déterministe et affiché (porte de l'offre ou des pages citées) ; aucun message de la conversation ne part. */
+    if (reponseComplete) setMessages((ms) => {
       if (!captureAOuvrir(ms)) return ms;
       const copie = ms.slice();
       copie[copie.length - 1] = { ...copie[copie.length - 1], capture: "ouverte", captureSujet: sujetRappel(ms, window.location.pathname) };
       return copie;
     });
-    suivre("assistant_message", { n: historique.filter((m) => m.role === "user").length });
+    if (requetePartie) suivre("assistant_message", { n: historique.filter((m) => m.role === "user").length });
     /* Sur téléphone, pas de retour au champ : le clavier cacherait la réponse. */
     if (window.matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => champ.current?.focus({ preventScroll: true }));
   };
@@ -158,6 +179,7 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
     setEnvoyesIci([]);
     setMessages([]);
     setSession(undefined);
+    setVerification(null);
     ecrireFil({ messages: [] });
     champ.current?.focus();
   };
@@ -228,9 +250,9 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
                       idBase={`assistant-capture-${i}`}
                       className="capture-etroit assistant-capture"
                       titre={t.captureTitre}
-                      intro={<p>{t.captureTexte}</p>}
+                      intro={<><p>{t.captureTexte}</p><p><strong>{t.captureSujet}: </strong>{sujetCaptureAffiche(m.captureSujet, locale).label}</p></>}
                       bouton={t.captureBouton}
-                      demande={() => ({ porte: PORTE_RAPPEL, besoin: [m.captureSujet ?? RAPPEL_SUJET_DEFAUT] })}
+                      demande={() => ({ porte: PORTE_RAPPEL, besoin: [sujetCaptureAffiche(m.captureSujet, locale).code] })}
                       confirmerResidence={rappelSousCondition(m.captureSujet)}
                       evenements={{ vue: "assistant_offre_vue", envoyee: "assistant_offre_envoyee" }}
                       complet={{ question: t.captureComplet, texte: t.captureCompletLien, href: m.offre ? lienDemande(locale, m.offre.porte) : DEMANDE[locale], onClick: m.offre ? () => ecrirePreremplissage({ porte: m.offre!.porte, besoin: m.offre!.besoin, npa: m.offre!.npa, birthYear: m.offre!.birthYear, householdSize: m.offre!.householdSize }) : undefined }}
@@ -271,6 +293,7 @@ export function Assistant({ locale, ouvert, onOuvert, retour }: {
 
           {SITE_KEY && !session && <Turnstile siteKey={SITE_KEY} locale={locale} action="assistant" onToken={surJeton} resetRef={resetTurnstile} />}
 
+          {verification && <p role="status" className="assistant-mention">{verification === "prete" ? t.erreurs.verificationPrete : t.erreurs.verification}</p>}
           <form
             className="assistant-saisie"
             onSubmit={(e) => {

@@ -104,3 +104,11 @@ Correctif transversal de transparence : le bloc du comparateur LAMal indique que
 Suivi à 4–6 semaines : impressions, clics et demandes réelles, sans extrapoler de cet échantillon. Aucune action externe.
 
 Correction fonctionnelle complémentaire : si Turnstile échoue au chargement, le visiteur peut relancer la vérification sans perdre ses saisies. Les jetons restent obligatoires ; aucune demande fictive envoyée. L'incidence de ce défaut en production n'est pas mesurée.
+
+## 28.12.2026 — Indexabilité réelle et assistant
+
+Relevé de départ (Search Console à 06:19 UTC) : 95/140 URLs indexées ; les 35 anciennes exclusions noindex ont toutes leur dernier crawl au 22.11, 7 URLs inconnues et 3 découvertes non indexées. Aucun décalage canonical. Les contrôles locaux couvrent le HTML ; le contrôle de déploiement vérifie désormais sur toutes les URLs publiques le statut HTTP 200 direct, les directives robots du HTML et du proxy, canonical et hreflang, ainsi que l'identité du sitemap et robots.txt avec le build. Les formulaires et widgets échantillonnés doivent toujours rester noindex. Ce contrôle ne mesure pas l'indexation Google.
+
+Maillage ciblé, une page existante FR/EN déjà indexée (primes par région) : liens contextuels vers les six baromètres cantonaux, dont Genève et Neuchâtel (inconnus de Google en FR). Les liens distinguent les statistiques des offres par région de l'évolution annuelle de la prime moyenne cantonale. Pas de nouveau titre, URL, contenu chiffré ni date de fraîcheur artificielle.
+
+L'assistant conserve la question en attente de vérification, refuse d'envoyer sans jeton configuré/session et écarte les réponses incomplètes ; les messages ne passent pas au courtier, le sujet de rappel déduit est affiché avant l'envoi. La politique de confidentialité FR/EN a été alignée. Pas de modification des règles de résidence ni du contrat privé. Vérification du trafic et des demandes à 4–6 semaines, sans attribuer causalement un mouvement de position au seul maillage.
