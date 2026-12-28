@@ -18,6 +18,7 @@ import { BandeConfiance } from "../src/components/site/bande-confiance.tsx";
 import { outils } from "../src/lib/nav.ts";
 import { DEMANDE, RAPPEL, TEXTE_CTA } from "../src/lib/demande.ts";
 import { FormulaireRappel } from "../src/components/demande/formulaire-rappel.tsx";
+import { chargerTurnstile } from "../src/components/demande/turnstile.tsx";
 import { CaptureRappel } from "../src/components/demande/capture-rappel.tsx";
 import { OffreComparateur, validationNpa } from "../src/components/outils/offre-comparateur.tsx";
 import { LettreResiliation } from "../src/components/outils/lettre-resiliation.tsx";
@@ -98,6 +99,8 @@ t("bloc d'offres : case obligatoire et NPA demandé, prérempli seulement par le
   assert.match(html, /id="offre-comparateur-npa"[^>]*value=""/);
   const avec = rendu(h(OffreComparateur, { locale: "en", profil: { npa: "1202", personnes: [{ annee: 1990, franchise: 300, accident: false }] }, ecartAn: null, npaDansRegion: () => true }));
   assert.match(avec, /id="offre-comparateur-npa"[^>]*value="1202"/);
+  assert.ok(html.includes("Le filtre de modèle et votre caisse actuelle ne sont pas transmis."));
+  assert.ok(avec.includes("Your model filter and current insurer are not sent."));
   /* Profil sans personne transmissible : ni formulaire ni case. */
   const aucun = rendu(h(OffreComparateur, { locale: "fr", profil: { npa: "1201", personnes: [{ annee: AN + 1, franchise: 0, accident: true }] }, ecartAn: null, npaDansRegion: () => true }));
   assert.ok(!aucun.includes("offre-comparateur-npa"));
@@ -165,6 +168,40 @@ for (const locale of ["fr", "en"] as const) {
     const css = readFileSync(new URL(`${f}.css`, dossier), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const brut = css.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\((?!0 0 0 \/)[^)]*\)/g);
     assert.equal(brut, null, `${f}.css : couleur hors jetons ${brut}`);
+  }
+}
+
+/* Turnstile : jamais de jeton simulé ; seulement le transport du script dans un DOM factice. */
+{
+  type Script = { onload: (() => void) | null; onerror: (() => void) | null; remove: () => void };
+  const scripts: Script[] = [];
+  let retraits = 0;
+  const w: { turnstile?: Window["turnstile"] } = {};
+  const d = {
+    createElement: () => ({ onload: null, onerror: null, remove: () => { retraits++; } }),
+    head: { appendChild: (s: Script) => { scripts.push(s); } },
+  };
+  Object.assign(globalThis, { window: w, document: d });
+  try {
+    const premier = chargerTurnstile();
+    assert.equal(chargerTurnstile(), premier, "une seule tentative partagée");
+    scripts[0].onerror!();
+    await assert.rejects(premier);
+    assert.equal(retraits, 1);
+    const incomplet = chargerTurnstile();
+    scripts[1].onload!();
+    await assert.rejects(incomplet);
+    assert.equal(retraits, 2);
+    const deuxieme = chargerTurnstile();
+    const api = { render: () => "widget", reset: () => {}, remove: () => {} };
+    w.turnstile = api;
+    scripts[2].onload!();
+    assert.equal(await deuxieme, api);
+    assert.equal(await chargerTurnstile(), api);
+    n++;
+  } finally {
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "document");
   }
 }
 
