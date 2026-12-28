@@ -1,15 +1,15 @@
 URL: https://www.sgkb.ch/de/privatkunden/konten-karten-zahlen/konten-zum-sparen/freizuegigkeitskonto
-Relevé: 2026-11-24T12:43:15+00:00
+Relevé: 2026-12-28T05:54:28+00:00
 Méthode: http
 Extrait retenu: Zinssatz Freizügigkeitskonto 0.05 %
 Validité: -
-Lignes 100-304 sur 304 (texte normalisé)
+Lignes 104-308 sur 308 (texte normalisé)
 ------------------------------------------------------------------------
 Meine Anlagewelt
 Anlagemagazin /sicht
 Konjunktur Ostschweiz
-Immobilienmarkt
 Finanzmärkte und Prognosen
+Immobilienmarkt
 Unsere Empfehlungen
 Unsere Positionierung
 Anlagestrategien

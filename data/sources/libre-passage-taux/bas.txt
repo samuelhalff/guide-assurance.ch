@@ -1,9 +1,9 @@
 URL: https://www.bas.ch/fr/conditions-pour-personnes-privees
-Relevé: 2026-11-24T12:43:12+00:00
+Relevé: 2026-12-28T05:48:54+00:00
 Méthode: http
 Extrait retenu: Compte de libre passage BAS 2 Taux d'intérêt 0.050 %
 Validité: -
-Lignes 140-369 sur 369 (texte normalisé)
+Lignes 139-349 sur 349 (texte normalisé)
 ------------------------------------------------------------------------
 Décomptes Décompte individuel pour chaque transaction
 Extraits Extraits annuels pour le compte de fonds et le dépôt-titres de fonds.
@@ -148,25 +148,6 @@ Durée 8 ans 0.55 %
 Durée 9 ans 0.65 %
 Durée 10 ans 0.70 %
 *La durée choisie est ferme.
-Livraison et dépôt des obligations de caisse BAS
-Mise sous dépôt
-Avec un compte BAS, la mise sous dépôt auprès de la BAS est gratuite.
-Livraison
-Nous ne proposons pas la livraison physique d'obligations de caisse BAS et d'obligations de caisse d'encouragement BAS. En effet, la protection des dépôts de la clientèle bancaire ne couvre les obligations de caisse que lorsqu'elles sont mises sous dépôt auprès de la banque émettrice.
-Obligation de caisse BAS Nouveaux fonds
-Obligation de caisse BAS Nouveaux fonds
-Taux d'intérêt
-Durée* Taux d'intérêt
-Durée 2 ans 0.30 %
-Durée 3 ans 0.35 %
-Durée 5 ans 0.50 %
-Durée 7 ans 0.75 %
-Durée 10 ans 1.00 %
-*La durée choisie est ferme.
-Le taux d'intérêt étant fixé pour toute la durée
-Le taux d'intérêt étant fixé pour toute la durée d'une obligation de caisse, vous ne pourrez pas bénéficier d'une éventuelle augmentation du niveau général des taux. Les obligations de caisse ne se négocient pas en bourse et ne peuvent être livrées physiquement.
-Offre pour les nouveaux fonds
-L'offre est valable pour les obligations de caisse souscrites grâce à l'apport de nouveaux fonds que vous déposez à la BAS dès le 1er avril Elle court jusqu'à fin 2026 au plus tard, sous réserve de modification des taux d'intérêts sur le marché et des besoins en fonds de la BAS.
 Livraison et dépôt des obligations de caisse BAS
 Mise sous dépôt
 Avec un compte BAS, la mise sous dépôt auprès de la BAS est gratuite.

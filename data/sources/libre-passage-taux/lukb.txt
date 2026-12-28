@@ -1,9 +1,9 @@
 URL: https://www.lukb.ch/private/vorsorgen/produkte/freizuegigkeitskonto-saeule-2
-Relevé: 2026-11-24T12:43:15+00:00
+Relevé: 2026-12-28T05:54:29+00:00
 Méthode: http
 Extrait retenu: Konditionen Zinssatz 0.050%
 Validité: -
-Lignes 29-239 sur 239 (texte normalisé)
+Lignes 31-248 sur 248 (texte normalisé)
 ------------------------------------------------------------------------
 Passwort vergessen
 Support
@@ -21,7 +21,7 @@ Zahlen & Sparen
 Konten
 Karten
 Mobile Payment
-Digital Banking & Zahlungsverkehr
+Währungsrechner
 Topthemen
 Kinder
 Unter 26-Jährige
@@ -114,7 +114,7 @@ Vorsorgeprodukte
 Freizügigkeitskonto 2. Säule
 Wenn Sie Ihr Pensionskassenguthaben kurzfristig oder vorübergehend (z.B. zwischen zwei Anstellungen ohne PK-Anschluss) sicher für die berufliche Vorsorge anlegen oder «parkieren» möchten.
 Termin vereinbaren
-Begünstigungsordnung ändern
+Begünstigung regeln
 Ihre Vorteile
 Wenn Sie keiner Pensionskasse angeschlossen sind oder überschüssiges Pensionskassenguthaben anlegen wollen, eignet sich das Freizügigkeitskonto 2. Säule. Ihr Freizügigkeitsguthaben ist durch die Staatsgarantie geschützt.
 Kostenlose Kontoführung
@@ -133,8 +133,10 @@ siehe Reglement Seiten 5 & 6
 Es gelten die Auszahlungsbestimmungen gemäss Reglement der Freizügigkeitsstiftung 2. Säule der LUKB.
 Die Zinssätze können von der LUKB jederzeit angepasst werden. Sie berücksichtigt insbesondere auch die Entscheide der Zentralbanken und nachhaltige Veränderungen am Geld- und Kapitalmarkt. Die aktuellen Zinssätze und Dienstleistungspreise finden Sie auf der Seite Preise & Konditionen. Im Übrigen gelten die Basisdokumente.
 Begünstigung im Todesfall
-Das Vorsorgeguthaben wird mit dem Tod des Vorsorgenehmers fällig. Die Ansprüche auf das Vorsorgeguthaben sind gesetzlich geregelt und im Reglement unter Ziffer 3.2 festgehalten. Der Vorsorgenehmer kann, unter Einhaltung der gesetzlichen Bestimmungen, begünstigte Personen bestimmen und deren Ansprüche näher bezeichnen.
-Jetzt Begünstigung im Todesfall regeln.
+Stirbt die vorsorgenehmende Person, wird das Vorsorgeguthaben fällig und an die begünstigten Personen ausbezahlt. Mit einer Begünstigungsordnung kann der Vorsorgenehmer im Rahmen der gesetzlichen Vorgaben festlegen, wer begünstigt wird und in welchem Umfang diese Personen am Vorsorgeguthaben beteiligt sind.
+Reglement «Freizügigkeitsstiftung 2. Säule» bis 31. Mai 2027
+Begünstigung im Todesfall regeln
+Regelung bis 31. Mai 2027
 Kategorie 1
 Ehepartner/in oder eingetragene/r Partner/in sowie Nachkommen gemäss Grafik
 Kein Ausschluss von begünstigten Personen möglich
@@ -155,11 +157,16 @@ Kategorie 4
 Bei Fehlen einer begünstigten Person aus Kategorie 1 bis 3
 Kein Ausschluss von begünstigten Personen möglich
 Individuelle Zuweisung der Ansprüche, ansonsten Verteilung nach Köpfen zu gleichen Teilen
+Ab 1. Juni 2027: Anpassung der Begünstigungsregelung
+Die Begünstigungsordnung ändert sich per 1. Juni 2027. Was sich ändert und was Sie tun sollten, finden Sie auf der folgenden Seite:
+2. Säule: Anpassung der Begünstigungsregelung
+Reglement «Freizügigkeitsstiftung 2. Säule» ab 1. Juni 2027
 Downloads & weiterführende Links
 Produktübersicht Freizügigkeitskonto 2. Säule (PDF)
 Antrag «Eröffnung Freizügigkeitskonto 2. Säule» (PDF)
 Zinssätze im Überblick (PDF)
-Reglement «Freizügigkeitsstiftung 2. Säule» (PDF)
+Reglement «Freizügigkeitsstiftung 2. Säule» bis 31. Mai 2027 (PDF)
+Reglement «Freizügigkeitsstiftung 2. Säule» ab 1. Juni 2027 (PDF)
 Anlagereglement «Freizügigkeitsstiftung 2. Säule» (PDF)
 Vorbezug von Vorsorgeguthaben (WEF) (PDF)
 Ergänzende Lösungen
@@ -204,7 +211,7 @@ Ihre LUKB
 Jobs & Karriere
 Medien
 Nachhaltigkeit
-English Window
+Information in English
 Sponsoring & Engagements
 Weitere Dienste
 Strukturierte Produkte

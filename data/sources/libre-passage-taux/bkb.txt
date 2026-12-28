@@ -1,9 +1,9 @@
 URL: https://www.bkb.ch/de/privatkunden/vorsorge/vorsorgekonten/freizuegigkeitskonto
-Relevé: 2026-11-24T12:43:14+00:00
+Relevé: 2026-12-28T05:54:25+00:00
 Méthode: http
 Extrait retenu: Zinsen Zinsen 0,050 %, keine Verzinsungslimite
 Validité: -
-Lignes 651-890 sur 949 (texte normalisé)
+Lignes 638-877 sur 936 (texte normalisé)
 ------------------------------------------------------------------------
 Magazin Chancen
 Folgen Sie uns

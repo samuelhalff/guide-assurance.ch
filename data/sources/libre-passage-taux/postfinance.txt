@@ -1,5 +1,5 @@
 URL: https://www.postfinance.ch/fr/particuliers/prevoyance/compte-libre-passage.html
-Relevé: 2026-11-24T12:43:08+00:00
+Relevé: 2026-12-28T05:43:12+00:00
 Méthode: http
 Extrait retenu: Taux d'intérêt actuel pour la solution de compte: 0,00%
 Validité: -

@@ -1,9 +1,9 @@
 URL: https://www.blkb.ch/privatpersonen/konten/konten/vorsorge/freizuegigkeitskonto
-Relevé: 2026-11-24T12:43:15+00:00
+Relevé: 2026-12-28T05:54:27+00:00
 Méthode: http
 Extrait retenu: Das Freizügigkeitskonto zum Deponieren von Pensionskassen-Guthaben. Zinssatz 0.025%
 Validité: -
-Lignes 150-383 sur 383 (texte normalisé)
+Lignes 152-385 sur 385 (texte normalisé)
 ------------------------------------------------------------------------
 Konten
 Karten
@@ -181,7 +181,7 @@ Spezielle Aufwendungen
 (z.B. Abklärungen bei anderen Vorsorgeeinrichtungen)
 CHF 100.–/h (zuzüglich MwSt.)
 Downloads
-Factsheet Freizügigkeitskonto und -depot
+Factsheet: Freizügigkeitskonto und -depot
 PDF, 475 KB
 Jetzt downloaden
 Preise und Konditionen Private

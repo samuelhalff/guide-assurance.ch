@@ -1,10 +1,12 @@
 URL: https://www.cic.ch/fr/solutions/tarifs/taux-d-interet.html
-Relevé: 2026-11-24T12:43:14+00:00
+Relevé: 2026-12-28T05:48:55+00:00
 Méthode: http
 Extrait retenu: Compte de libre passage* CHF 0,15 %
 Validité: valable dès le 1er mai 2025
-Lignes 96-258 sur 258 (texte normalisé)
+Lignes 90-252 sur 252 (texte normalisé)
 ------------------------------------------------------------------------
+Changer de banque
+Multibanking
 left
 Conditions et tarifs
 Taux d'intérêt sur les comptes
@@ -20,7 +22,7 @@ Votre carrière
 Votre carrière
 Nos offres d'emploi
 CIC eLounge
-français
+Français
 Deutsch
 Français
 English
@@ -46,8 +48,6 @@ Nos offres d'emploi
 Nos publications
 Newsletter
 Rapport annuel 2025
-Nous contacter
-CIC Live – un canal de conseil numérique
 Placements
 Solutions de placement
 Produits de placement

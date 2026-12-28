@@ -1,5 +1,5 @@
 URL: https://www.valiant.ch/fr/clients-prives/prevoyance-produits-de-prevoyance-compte-de-libre-passage
-Relevé: 2026-11-24T12:43:12+00:00
+Relevé: 2026-12-28T05:48:52+00:00
 Méthode: http
 Extrait retenu: Taux d'intérêt de 0,010%
 Validité: Dernier ajustement des taux: le 15 juillet 2026

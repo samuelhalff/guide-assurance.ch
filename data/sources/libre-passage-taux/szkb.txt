@@ -1,5 +1,5 @@
 URL: https://www.szkb.ch/private/vorsorgen/sparen-3-freizuegigkeit/freizuegigkeitskonto
-Relevé: 2026-11-24T12:43:15+00:00
+Relevé: 2026-12-28T05:54:29+00:00
 Méthode: http
 Extrait retenu: Konditionen & Voraussetzungen Zinssatz 0.010%
 Validité: -

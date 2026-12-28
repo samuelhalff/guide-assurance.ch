@@ -1,9 +1,9 @@
 URL: https://www.zkb.ch/de/private/vorsorge/3saeule-freizuegigkeit/freizuegigkeitskonto.html
-Relevé: 2026-11-24T12:43:14+00:00
+Relevé: 2026-12-28T05:48:56+00:00
 Méthode: http
 Extrait retenu: Der Zinssatz beträgt 0,010% unbeschränkt
 Validité: -
-Lignes 1-156 sur 156 (texte normalisé)
+Lignes 1-153 sur 153 (texte normalisé)
 ------------------------------------------------------------------------
 Freizügigkeitskonto: Vorsorgegelder bei der ZKB deponieren
 Zum Hauptinhalt springen
@@ -127,13 +127,10 @@ Zinsen & Preise
 Jobs & Karriere
 Events
 Private Banking Deutschland
-Newsletter
-Immobilien
-Kundenmagazin ZH
-KMU aktuell
-Zürcher Wirtschaft im Fokus
-Strukturierte Produkte
-Freizeitvorteile
+Wichtige Services
+Pakete im Vergleich
+eBanking
+Steuerrechner
 Apps
 ZKB Mobile Banking App
 frankly – die Säule 3a App
@@ -149,7 +146,7 @@ Familienrechner
 Steuerrechner
 Steuerrechner Eigenheim
 Steuerrechner Sparen 3
-frankly Säule 3a Rechner
+Säule 3a Vermögensrechner
 Anlage-Check
 Solaranlagenrechner
 Wärmepumpenrechner

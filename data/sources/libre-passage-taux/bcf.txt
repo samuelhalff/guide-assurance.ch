@@ -1,5 +1,5 @@
 URL: https://www.bcf.ch/fr/prives/prevoyance-et-assurances/comptes-de-prevoyance/compte-libre-passage
-Relevé: 2026-11-24T12:43:11+00:00
+Relevé: 2026-12-28T05:48:47+00:00
 Méthode: http
 Extrait retenu: Tarifs et conditions Monnaie CHF Taux d'intérêt 0.200%
 Validité: -

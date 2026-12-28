@@ -1,5 +1,5 @@
 URL: https://www.bcn.ch/prives/prevoyance/comptes-de-prevoyance/libre-passage-swisscanto
-Relevé: 2026-11-24T12:43:11+00:00
+Relevé: 2026-12-28T05:48:49+00:00
 Méthode: http
 Extrait retenu: Taux d'intérêt créditeur 0,0500%
 Validité: -

@@ -1,5 +1,5 @@
 URL: https://www.migrosbank.ch/fr/personnes-privees/prevoyance/compte-libre-passage.html
-Relevé: 2026-11-24T12:43:10+00:00
+Relevé: 2026-12-28T05:43:14+00:00
 Méthode: http
 Extrait retenu: Compte de libre passage: 0,05%
 Validité: -
@@ -221,7 +221,7 @@ Close language options
 De
 Fr
 It
-© 2026 Banque Migros SA
+© 2027 Banque Migros SA
 Protection des données
 Informations légales
 Impressum
@@ -237,7 +237,7 @@ Blog
 Instagram
 Youtube
 Linkedin
-© 2026 Banque Migros SA
+© 2027 Banque Migros SA
 Votre appel a été lancé
 Veuillez noter que cet appel est transmis de manière non cryptée, comme lors d'un entretien téléphonique normal.
 1

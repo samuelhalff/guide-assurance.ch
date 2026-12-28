@@ -1,5 +1,5 @@
 URL: https://www.gkb.ch/de/private/vorsorgen-planen/produkte/freizuegigkeitskonto
-Relevé: 2026-11-24T12:43:15+00:00
+Relevé: 2026-12-28T05:54:30+00:00
 Méthode: playwright
 Extrait retenu: Kontoführung Zinssatz 0.010 %
 Validité: -
