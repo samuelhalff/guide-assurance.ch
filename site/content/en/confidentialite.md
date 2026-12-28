@@ -59,7 +59,7 @@ If you fill in the form to be called back, West Bay SA stores what you enter (ne
 - The request is passed only to a partner insurance broker in French-speaking Switzerland, which calls you back and becomes the controller from then on. Its name is given to you on request. Apart from the review invitation described in the next point, it is passed to no other company.
 - If you gave your e-mail address, Guide Assurance sends you a confirmation of your request and passes your name, e-mail address and request reference to Trustpilot, which then invites you to review our service.
 - The supplementary health covers you are interested in (hospital, dental) are only processed with your separate express consent, and stored encrypted.
-- No analytics tool receives what you type in the form. Analytics tools are not loaded on its pages.
+- No analytics tool receives what you type in the form. Unless you have declined, one analytics tool records page views and form steps there, without setting a cookie or recording the session on those pages. It may reuse the analytics identifier from your visit to the site.
 - Requests are hosted in Switzerland. Internal notifications go through a business e-mail service. A bot check confirms the request comes from a person. The list of processors is available on request.
 - A request with no follow-up is anonymised after 18 months. Proof of consent is kept separately for 5 years. Encrypted backups are deleted after 30 days.
 - You can withdraw your consent at any time by writing to {{CONTACT_EMAIL}}.

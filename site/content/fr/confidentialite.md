@@ -39,7 +39,7 @@ Si vous remplissez le formulaire pour être rappelé, West Bay SA enregistre ce 
 - La demande est transmise seulement à un courtier en assurances partenaire, en Suisse romande, qui vous rappelle et devient responsable du traitement pour la suite. Son nom vous est communiqué sur demande. En dehors de l’invitation à laisser un avis décrite au point suivant, elle n’est transmise à aucune autre entreprise.
 - Si vous avez donné votre e-mail, Guide Assurance vous envoie une confirmation de votre demande et transmet votre nom, votre e-mail et la référence de la demande à Trustpilot, qui vous invite ensuite à laisser un avis sur notre service.
 - Les complémentaires santé qui vous intéressent (hospitalisation, soins dentaires) ne sont traitées qu’avec votre accord exprès séparé, et enregistrées chiffrées.
-- Aucun outil de mesure ne reçoit ce que vous saisissez dans le formulaire. Les outils de mesure d’audience ne sont pas chargés sur ses pages.
+- Aucun outil de mesure ne reçoit ce que vous saisissez dans le formulaire. Sauf refus de votre part, un outil de mesure y relève les pages vues et les étapes du formulaire, sans y déposer de cookie ni enregistrer la session. Il peut reprendre l’identifiant de mesure de votre visite sur le site.
 - Les demandes sont hébergées en Suisse. Les notifications internes passent par une messagerie professionnelle. Une protection contre les robots vérifie que l’envoi vient d’une personne. La liste des sous-traitants est communiquée sur demande.
 - Une demande sans suite est anonymisée après 18 mois. La preuve de votre accord est conservée séparément 5 ans. Les copies de sauvegarde chiffrées sont effacées après 30 jours.
 - Vous pouvez retirer votre accord à tout moment en écrivant à {{CONTACT_EMAIL}}.
