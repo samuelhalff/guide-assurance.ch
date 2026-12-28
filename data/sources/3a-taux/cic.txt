@@ -1,10 +1,12 @@
 URL: https://www.cic.ch/fr/solutions/tarifs/taux-d-interet.html
-Relevé: 2026-12-21T05:33:27+00:00
+Relevé: 2026-12-28T05:38:22+00:00
 Méthode: http
 Extrait retenu: Compte de prévoyance 3a CHF 0,60 %
 Validité: valable dès le 1er mai 2025
-Lignes 93-258 sur 258 (texte normalisé)
+Lignes 87-252 sur 252 (texte normalisé)
 ------------------------------------------------------------------------
+left
+Services
 CIC eLounge
 Changer de banque
 Multibanking
@@ -49,8 +51,6 @@ Nos offres d'emploi
 Nos publications
 Newsletter
 Rapport annuel 2025
-Nous contacter
-CIC Live – un canal de conseil numérique
 Placements
 Solutions de placement
 Produits de placement

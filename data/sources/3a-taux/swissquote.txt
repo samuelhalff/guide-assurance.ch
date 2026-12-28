@@ -1,5 +1,5 @@
 URL: https://www.swissquote.com/fr-ch/private/invest/products/3a-easy
-Relevé: 2026-12-21T05:33:27+00:00
+Relevé: 2026-12-28T05:38:22+00:00
 Méthode: http
 Extrait retenu: Stratégie d'épargne 3a Frais d'administration Aucuns frais Montant minimum de dépôt CHF 100 Taux d'intérêt 0.10 %
 Validité: -
@@ -74,6 +74,7 @@ Un 3a à jour de vos cotisations
 Rattrapez vos années 3a partiellement cotisées depuis 2025 pour bénéficier d'avantages fiscaux supplémentaires. En savoir plus
 Devenir client-e
 En 3 étapes seulement
+Ouvrir un compte Activer 3a Easy
 1. Ouvrir un compte
 Ouvrez votre compte Swissquote en quelques minutes.
 Déjà client-e ? Vous pouvez passer directement à l'étape suivante.
@@ -81,7 +82,6 @@ Déjà client-e ? Vous pouvez passer directement à l'étape suivante.
 Activez votre solution via la section « Plan » de l'app ou de la plateforme web. Déjà titulaire d'un pilier 3a ? Cliquez sur « Ajouter de l'argent » et suivez le processus de transfert.
 3. Choisir votre stratégie et suivre son évolution
 Sélectionnez la stratégie qui correspond à vos objectifs — 3a Easy s'occupe du reste.
-Ouvrir un compte Activer 3a Easy
 Inspiration
 Maîtriser son 3ᵉ pilier
 Webinaires

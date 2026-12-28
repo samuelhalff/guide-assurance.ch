@@ -1,12 +1,12 @@
-URL: https://www.bcge.ch/documents/395713/396740/BCGE_brochure_taux_comptes.pdf/1284c47e-0573-3d1c-f519-85fc84db35c4?t=1793376331105
+URL: https://www.bcge.ch/documents/395713/396740/BCGE_brochure_taux_comptes.pdf/1284c47e-0573-3d1c-f519-85fc84db35c4?t=1797845080621
 Page de départ: https://www.bcge.ch/fr/taux-des-comptes
-Relevé: 2026-12-21T05:33:04+00:00
+Relevé: 2026-12-28T05:32:35+00:00
 Méthode: pdf (http)
 Extrait retenu: Epargne 3 (3 e pilier) 0.25 %
-Validité: en vigueur 01.11.2026
+Validité: en vigueur 10.12.2026
 Lignes 1-48 sur 48 (texte normalisé)
 ------------------------------------------------------------------------
-Taux 1 en vigueur 01.11.2026
+Taux 1 en vigueur 10.12.2026
 Type de compte Taux d'intérêt Limite de rémunération
 1. Comptes privés
 BCGE Privé CHF 3 0.00 % illimitée
@@ -38,7 +38,7 @@ BCGE Entreprises USD 0.00 % 5/6 illimitée
 0 – 2 mios 2 mios – 5 mios Au-delà
 BCGE Corporate CHF 0.00 % 5/6 0.00 % 5/6 0.00 % 5/6 5'000'000
 BCGE Corporate EUR 0.00 % 5/6 1.70 % 5/6 0.00 % 5/6 5'000'000
-BCGE Corporate USD 0.00 % 5/6 2.85 % 5/6 0.00 % 5/6 5'000'000
+BCGE Corporate USD 0.00 % 5/6 3.10 % 5/6 0.00 % 5/6 5'000'000
 5. Comptes d'épargne pour sociétés
 BCGE Horizon Entreprises 1 mois CHF 0.00 % 3 500'000
 BCGE Horizon Entreprises 1 mois EUR 1.25 % 2 500'000

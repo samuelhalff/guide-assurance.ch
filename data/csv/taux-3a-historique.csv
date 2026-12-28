@@ -101,3 +101,20 @@ date_releve,id_compte,banque,taux_pct,taux_valable_des,statut,lu_le
 2026-12-21,ubs,UBS,0.1,2026-06-24,verifie,2026-12-21
 2026-12-21,bcv,BCV,0.05,,verifie,2026-12-21
 2026-12-21,postfinance,PostFinance,0.05,,verifie,2026-12-21
+2026-12-28,ca-next-bank,CA next bank,0.65,2026-08-01,verifie,2026-12-28
+2026-12-28,cic,Banque CIC,0.6,2025-05-01,verifie,2026-12-28
+2026-12-28,bcf,BCF,0.4,,verifie,2026-12-28
+2026-12-28,wir,Banque WIR,0.3,2026-10-21,repris,2026-11-22
+2026-12-28,bcge,BCGE,0.25,2026-12-10,verifie,2026-12-28
+2026-12-28,bcn,BCN,0.25,,verifie,2026-12-28
+2026-12-28,bas,ABS,0.2,,verifie,2026-12-28
+2026-12-28,cler,Banque Cler,0.2,,verifie,2026-12-28
+2026-12-28,migros,Banque Migros,0.2,,verifie,2026-12-28
+2026-12-28,raiffeisen,Raiffeisen,0.2,2026-02-01,verifie,2026-12-28
+2026-12-28,valiant,Valiant,0.2,2026-09-22,verifie,2026-12-28
+2026-12-28,bcvs,BCVs,0.15,,verifie,2026-12-28
+2026-12-28,bcj,BCJ,0.1,2026-09-01,verifie,2026-12-28
+2026-12-28,swissquote,Swissquote,0.1,,verifie,2026-12-28
+2026-12-28,ubs,UBS,0.1,2026-06-24,verifie,2026-12-28
+2026-12-28,bcv,BCV,0.05,,repris,2026-11-22
+2026-12-28,postfinance,PostFinance,0.05,,verifie,2026-12-28
