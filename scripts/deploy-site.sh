@@ -67,6 +67,12 @@ if [[ -z "${DRY_RUN:-}" ]]; then
   done
 fi
 
+# Contrôles sur toutes les URL réellement servies (y compris les en-têtes HTTP du proxy).
+# Le dry-run n'a pas publié cet export : ne pas comparer à la production.
+if [[ -z "${DRY_RUN:-}" ]]; then
+  python3 "$ROOT/scripts/check_live_indexability.py" "$OUT"
+fi
+
 # IndexNow (Bing, et par lui Copilot, DuckDuckGo, Yahoo, Ecosia ; aussi Yandex, Seznam, Naver).
 if [[ -z "${INDEXNOW_KEY:-}" ]]; then
   echo "IndexNow : INDEXNOW_KEY absent, rien envoyé"

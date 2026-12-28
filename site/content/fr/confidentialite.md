@@ -4,7 +4,7 @@ title: "Politique de confidentialité"
 description: "{{MESURE_DESCRIPTION}}"
 h1: "Politique de confidentialité"
 rubrique: legal
-updated: 2026-12-25
+updated: 2026-12-28
 sources:
   - { label: "Loi fédérale sur la protection des données, nLPD (Fedlex)", url: "https://www.fedlex.admin.ch/eli/cc/2022/491/fr" }
 faq:
@@ -50,12 +50,12 @@ Si vous remplissez le formulaire pour être rappelé, West Bay SA enregistre ce 
 
 L’assistant répond à vos questions à partir des guides du site, sans conseil personnalisé.
 
-- Vos messages de la conversation en cours passent par notre serveur vers un service d’IA hébergé en Europe, qui rédige la réponse. Votre adresse IP sert seulement à limiter le nombre de messages et n’est pas enregistrée.
-- Guide Assurance n’enregistre pas les conversations et ne les relie à aucune demande de rappel. Le prestataire d’IA peut les garder 30 jours au plus pour détecter les abus, puis les efface. Il ne s’en sert pas pour entraîner ses modèles.
+- Vos messages de la conversation en cours passent par notre serveur vers un service d’IA hébergé en Europe, qui rédige la réponse. Votre adresse IP sert à limiter le nombre de messages et est communiquée à Cloudflare Turnstile pour la vérification anti-robot. Elle n’est pas enregistrée dans les conversations.
+- Guide Assurance n’enregistre pas les conversations. Si vous demandez un rappel depuis l’assistant, le sujet proposé à partir de votre échange ou de la page consultée est indiqué avant l’envoi et transmis avec la demande, mais les messages de la conversation ne sont pas transmis au courtier. Le prestataire d’IA peut les garder 30 jours au plus pour détecter les abus, puis les efface. Il ne s’en sert pas pour entraîner ses modèles.
 - La conversation reste dans l’onglet ouvert, pour que vous la retrouviez en changeant de page. Elle disparaît quand vous fermez l’onglet ou cliquez sur « Nouvelle conversation ».
 - N’écrivez dans le chat ni information de santé ni coordonnées. L’assistant ne les demande pas. Si vous voulez être rappelé, il ouvre le formulaire de rappel, où vous vérifiez vos réponses et donnez votre accord.
-- Au premier message, une vérification anti-robot confirme que l’envoi vient d’une personne.
-- Seuls l’ouverture de l’assistant, le nombre de messages et le passage au formulaire sont comptés, sans le contenu des messages.
+- À l’ouverture de l’assistant, Cloudflare Turnstile effectue une vérification anti-robot nécessaire avant l’envoi du premier message.
+- Les événements de mesure concernent l’ouverture de l’assistant, les envois de messages, l’affichage et l’envoi du bloc de rappel ainsi que le passage au formulaire (avec le type de demande). La conversion peut également être mesurée dans Google Analytics, sans le contenu des messages ni les coordonnées saisies.
 
 ## Journaux du serveur
 

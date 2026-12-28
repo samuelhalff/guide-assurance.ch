@@ -65,14 +65,14 @@ for (const f of fichiers(OUT)) {
   const iB = apres.search(/<body[\s>]/);
   // Corps sans scripts (charge RSC self.__next_f, JSON-LD), styles ni gabarits : ce que voit le lecteur
   const body = apres.slice(iB).replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, '');
-  const robots = [...head.matchAll(/<meta\b[^>]*\bname="robots"[^>]*>/gi)].map((m) => attrs(m[0]).content ?? '');
+  const robots = [...head.matchAll(/<meta\b[^>]*\bname="(?:robots|googlebot|bingbot|googlebot-news|oai-searchbot|claudebot)"[^>]*>/gi)].map((m) => attrs(m[0]).content ?? '');
   const ld: unknown[] = [];
   for (const m of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try { ld.push(JSON.parse(m[1])); } catch (e) { ko(R3, url, `JSON-LD non parsable (${(e as Error).message})`); }
   }
   pages.set(url, {
     url, html, head, body, apres, ld,
-    noindex: robots.some((c) => /noindex/i.test(c)),
+    noindex: robots.some((c) => /(?<![\w-])(?:noindex|none)(?![\w-])/i.test(c.replace(/\bmax-image-preview\s*:\s*none\b/gi, ""))),
     lang: /<html\b[^>]*\blang="([^"]+)"/.exec(html)?.[1] ?? '',
     liens: [...head.matchAll(/<link\b[^>]*>/gi)].map((m) => attrs(m[0])),
     liensApres: [...apres.matchAll(/<link\b[^>]*>/gi)].map((m) => attrs(m[0])),
