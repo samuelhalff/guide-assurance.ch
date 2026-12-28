@@ -14,6 +14,7 @@
 //  6. noms accessibles : aria-label contenant le texte visible, listes déroulantes nommées (détail en §6 plus bas).
 //  7. tableaux : tableaux du contenu empilables sur mobile (data-label), pas de renseignement répété (détail en §7).
 //  8. CSS : barres flottantes cachées quand un champ a le focus, marge de défilement ; fil d'Ariane sans mot coupé.
+//  10. maillage : chaque URL du sitemap est accessible depuis l’accueil en trois liens HTML suivables au plus.
 //  9. rappel sous condition : aucun lien vers le formulaire d’une porte au public surtout en France avant la condition de résidence.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -29,6 +30,7 @@ const ko = (regle: string, page: string, msg: string) => { if (!echecs.has(regle
 const R1 = '1. canonical', R2 = '2. hreflang', R3 = '3. JSON-LD', R4 = '4. FAQPage visible', R5 = '5. sitemap / llms.txt';
 const R6 = '6. noms accessibles', R7 = '7. tableaux', R8 = '8. éléments flottants et fil';
 const R9 = '9. rappel sous condition';
+const R10 = '10. maillage HTML du sitemap';
 
 /* ---------- Lecture des pages ---------- */
 function* fichiers(dir: string): Generator<string> {
@@ -233,6 +235,35 @@ for (const loc of locs) {
   if (p.noindex) ko(R5, '/sitemap.xml', `<loc> ${loc} est noindex`);
 }
 const dansSitemap = new Set(locs);
+if (dansSitemap.size !== locs.length) ko(R5, '/sitemap.xml', 'URL en double dans le sitemap');
+
+/* Maillage : uniquement les ancres HTML du corps, hors scripts, styles, templates et commentaires.
+   Les hreflang, liens JSON-LD, liens externes et pages noindex ne constituent pas un chemin de navigation. */
+const profondeur = new Map<string, number>([['/', 0]]);
+const aExplorer = ['/'];
+for (let i = 0; i < aExplorer.length; i++) {
+  const chemin = aExplorer[i];
+  const page = pages.get(chemin);
+  if (!page || page.noindex || !dansSitemap.has(SITE + chemin)) continue;
+  for (const m of page.body.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<a\b[^>]*>/gi)) {
+    const a = attrs(m[0]);
+    if (!a.href || /(?:^|\s)nofollow(?:\s|$)/i.test(a.rel ?? '')) continue;
+    let cible: URL;
+    try { cible = new URL(a.href, SITE + chemin); } catch { continue; }
+    if (cible.origin !== SITE || cible.search || !dansSitemap.has(SITE + cible.pathname)) continue;
+    if (pages.get(cible.pathname)?.noindex || profondeur.has(cible.pathname)) continue;
+    profondeur.set(cible.pathname, profondeur.get(chemin)! + 1);
+    aExplorer.push(cible.pathname);
+  }
+}
+for (const loc of dansSitemap) {
+  if (!loc.startsWith(SITE + '/')) continue;
+  const chemin = loc.slice(SITE.length);
+  const distance = profondeur.get(chemin);
+  if (distance === undefined) ko(R10, chemin, 'aucun chemin par les ancres HTML depuis l’accueil');
+  else if (distance > 3) ko(R10, chemin, `profondeur ${distance} (maximum 3)`);
+}
+
 for (const p of pages.values()) if (!p.noindex && !dansSitemap.has(SITE + p.url)) ko(R5, p.url, 'page indexable absente du sitemap');
 for (const nom of ['llms.txt', 'llms-full.txt']) {
   const f = join(OUT, nom);
@@ -360,7 +391,7 @@ for (const p of pages.values()) {
 /* ---------- Bilan ---------- */
 const ms = Math.round(performance.now() - t0);
 const total = [...echecs.values()].reduce((a, l) => a + l.length, 0);
-for (const r of [R1, R2, R3, R4, R5, R6, R7, R8, R9]) {
+for (const r of [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10]) {
   const l = echecs.get(r) ?? [];
   console.log(`${l.length ? 'ÉCHEC' : 'OK   '} ${r}${l.length ? ` (${l.length})` : ''}`);
   for (const m of l) console.log('  - ' + m);
