@@ -251,7 +251,7 @@ export default function Home() {
           <div className="wrap">
             <h2 className="titre" id="outils-titre">Which tools should you use before changing insurance?</h2>
             <p className="texte">The tools below are free and need no sign-up. {PHRASE_PRIVEE_OUTILS.en}</p>
-            <ol className="outils-liste">
+            <ul className="outils-liste" role="list">
               {[...OUTILS_LISTE, ...OUTILS_3A].map((o) => (
                 <li key={o.href}>
                   <a className="outil-ligne" href={o.href}>
@@ -277,7 +277,7 @@ export default function Home() {
               <li className="bientot-ligne">
                 <b>Which deductible should you choose?</b> A tool in preparation will show the level of costs above which the low deductible pays off.
               </li>
-            </ol>
+            </ul>
             <p className="texte reperes">
               For this year’s figures, see the <Link href="/en/key-figures-2027/">key figures for 2027</Link>, the <Link href="/en/health-insurance/premium-barometer/">premium barometer</Link> by canton and <Link href="/en/health-insurance/premiums/regions/">premiums by region</Link>.
             </p>
