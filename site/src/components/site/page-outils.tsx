@@ -456,7 +456,7 @@ const Fleche = () => (
 
 function Liste({ items, apres }: { items: Ligne[]; apres?: Record<string, React.ReactNode> }) {
   return (
-    <ol className="outils-liste hub-liste">
+    <ul className="outils-liste hub-liste" role="list">
       {items.map((o) => (
         <li key={o.href}>
           <a className="outil-ligne" href={o.href}>
@@ -476,7 +476,7 @@ function Liste({ items, apres }: { items: Ligne[]; apres?: Record<string, React.
           {apres?.[o.href]}
         </li>
       ))}
-    </ol>
+    </ul>
   );
 }
 
