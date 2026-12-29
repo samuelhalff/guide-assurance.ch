@@ -253,7 +253,7 @@ export default function Accueil() {
           <div className="wrap">
             <h2 className="titre" id="outils-titre">Quels outils utiliser avant de changer d’assurance{N}?</h2>
             <p className="texte">Les outils ci-dessous sont gratuits et sans inscription. {PHRASE_PRIVEE_OUTILS.fr}</p>
-            <ol className="outils-liste">
+            <ul className="outils-liste" role="list">
               {[...OUTILS_LISTE, ...OUTILS_3A].map((o) => (
                 <li key={o.href}>
                   <a className="outil-ligne" href={o.href}>
@@ -279,7 +279,7 @@ export default function Accueil() {
               <li className="bientot-ligne">
                 <b>Quelle franchise choisir{N}?</b> Un outil en préparation indiquera le montant de frais à partir duquel la franchise basse devient rentable.
               </li>
-            </ol>
+            </ul>
             <p className="texte reperes">
               Pour les chiffres de l’année, voyez les <Link href="/chiffres-cles-2027/">chiffres clés 2027</Link>, le <Link href="/assurance-maladie/barometre-primes/">baromètre des primes</Link> canton par canton et les <Link href="/assurance-maladie/primes/regions/">primes par région</Link>.
             </p>
