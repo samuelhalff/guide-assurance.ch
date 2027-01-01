@@ -9,10 +9,10 @@
   "https://www.ne.ch/sites/default/files/2026-11/ACE_Subsides_2027.pdf": "c909623baf61b73b26f2141d8939bdd2dc2486340e8dbe66f6fac81bd761fa85",
   "https://www.ecasjura.ch/Htdocs/Files/v/541cd94ec24dffb7fc02171685bae264d91cd58fd7914cfc04fa4371e612e6cb.pdf/Arrete-2027-avec-annexes.pdf?download=1": "7e4a4dc5930317e29a573ec1ebdd2a80869b7d3b36e6e56469c5ddd6ab6d867a",
   "https://www.jura.ch/fr/Autorites/Administration/CHA/SIC/Centre-medias/Communiques-2026/Subsides-des-primes-de-l-assurance-maladie-dans-le-canton-du-Jura-pour-2027.html": "69728dfd9dc57917c366b9f464d6e341d90b010c769c750002d8d4d11ffb0c95",
-  "https://www.avsvalais.ch/fr/Assurances/RIP-Reduction-individuelle-des-primes-caisse-maladie.html": "4e7189cb5ed649cc26b4a599cd59db96e4d9adb86bab4fe2d175c408cc176d5c"
+  "https://www.avsvalais.ch/fr/Assurances/RIP-Reduction-individuelle-des-primes-caisse-maladie.html": "450d2f386f47f7fc2ddfab54e62676175c8a1489e45ae43d80b177cce967bb47"
  },
- "dernier_releve": "2026-12-01T07:47:44+01:00",
- "dernier_statut": "ok",
- "dernier_message": "10 sources identiques, témoins présents, Valais 2027 non publié",
- "dernier_succes": "2026-12-01T07:47:44+01:00"
+ "dernier_releve": "2027-01-01T07:57:40+01:00",
+ "dernier_statut": "alerte",
+ "dernier_message": "1 témoins absents, 1 sources modifiées, 5 illisibles, Valais 2027 : oui",
+ "dernier_succes": "2027-01-01T07:57:40+01:00"
 }
