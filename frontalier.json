@@ -1,6 +1,6 @@
 {
- "dernier_releve": "2026-12-01T06:52:15+01:00",
- "dernier_statut": "ok",
- "dernier_message": "PASS 2026 confirmé (48 060 €), identique au simulateur; primes UE : fichier OFSP du 2026-09-29, identique aux données du site",
+ "dernier_releve": "2027-01-01T06:50:45+01:00",
+ "dernier_statut": "echec",
+ "dernier_message": "erreur imprévue : https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html : <urlopen error timed out>",
  "dernier_succes": "2026-12-01T06:52:15+01:00"
 }
