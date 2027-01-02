@@ -1,5 +1,5 @@
 {
- "dernier_releve": "2027-01-01T06:50:45+01:00",
+ "dernier_releve": "2027-01-02T13:41:40+01:00",
  "dernier_statut": "echec",
  "dernier_message": "erreur imprévue : https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html : <urlopen error timed out>",
  "dernier_succes": "2026-12-01T06:52:15+01:00"
